@@ -2583,7 +2583,7 @@
         compare.hidden = false;
         compare.innerHTML = `<b>${premium} zł miesięcznie to ${daily} zł dziennie.</b>
           <p>Za tę składkę masz dostęp do leczenia o wartości do 2 000 000 EUR, z organizacją
-          leczenia i podróży po stronie Further. Wniosek przechodzi ocenę ryzyka, dlatego
+          leczenia i podróży po stronie Further. Wniosek podlega ocenie ryzyka, dlatego
           ostateczna decyzja należy do towarzystwa.</p>`;
       }
     }
