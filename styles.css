@@ -2153,7 +2153,7 @@ body.welcome-open .priority-bar { display: none; }
   background: rgba(255, 255, 255, .07);
 }
 .advisor-dossier h3 { margin: 2px 0 0; color: #fff; font-size: 22px; }
-.advisor-dossier .ad-kicker {
+.advisor-dossier .dossier-kicker {
   margin: 0;
   font-size: 11px;
   font-weight: 700;
@@ -2161,37 +2161,37 @@ body.welcome-open .priority-bar { display: none; }
   text-transform: uppercase;
   color: #f5c877;
 }
-.advisor-dossier .ad-role { margin-top: 3px; font-size: 13px; color: rgba(255, 255, 255, .75); }
-.advisor-dossier .ad-facts { margin: 12px 0 0; display: grid; gap: 8px; }
-.advisor-dossier .ad-facts div { display: grid; gap: 2px; }
-.advisor-dossier .ad-facts dt {
+.advisor-dossier .dossier-role { margin-top: 3px; font-size: 13px; color: rgba(255, 255, 255, .75); }
+.advisor-dossier .dossier-facts { margin: 12px 0 0; display: grid; gap: 8px; }
+.advisor-dossier .dossier-facts div { display: grid; gap: 2px; }
+.advisor-dossier .dossier-facts dt {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, .6);
 }
-.advisor-dossier .ad-facts dd { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .9); }
-.advisor-dossier .ad-facts dd a { color: #f5a623; font-weight: 700; }
-.advisor-dossier .ad-note { margin-top: 12px; font-size: 12.5px; color: rgba(255, 255, 255, .7); max-width: 62ch; }
-.advisor-dossier .ad-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.advisor-dossier .ad-actions .btn { background: #f5a623; color: #1b1b1b; }
-.advisor-dossier .ad-actions .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
-.advisor-dossier .ad-head { display: flex; align-items: center; gap: 14px; }
-.advisor-dossier .ad-photo {
+.advisor-dossier .dossier-facts dd { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .9); }
+.advisor-dossier .dossier-facts dd a { color: #f5a623; font-weight: 700; }
+.advisor-dossier .dossier-note { margin-top: 12px; font-size: 12.5px; color: rgba(255, 255, 255, .7); max-width: 62ch; }
+.advisor-dossier .dossier-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.advisor-dossier .dossier-actions .btn { background: #f5a623; color: #1b1b1b; }
+.advisor-dossier .dossier-actions .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
+.advisor-dossier .dossier-head { display: flex; align-items: center; gap: 14px; }
+.advisor-dossier .dossier-photo {
   width: 84px; height: 84px; flex: 0 0 auto;
   border-radius: 50%; object-fit: cover;
   border: 2px solid rgba(255, 255, 255, .35);
   background: #fff;
 }
-.advisor-dossier .ad-lead { margin: 14px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .85); max-width: 64ch; }
-.advisor-dossier .ad-services { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
-.advisor-dossier .ad-services li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid rgba(245, 166, 35, .6); }
-.advisor-dossier .ad-services b { color: #fff; font-size: 14px; }
-.advisor-dossier .ad-services span { font-size: 13px; color: rgba(255, 255, 255, .8); max-width: 62ch; }
+.advisor-dossier .dossier-lead { margin: 14px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .85); max-width: 64ch; }
+.advisor-dossier .dossier-services { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.advisor-dossier .dossier-services li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid rgba(245, 166, 35, .6); }
+.advisor-dossier .dossier-services b { color: #fff; font-size: 14px; }
+.advisor-dossier .dossier-services span { font-size: 13px; color: rgba(255, 255, 255, .8); max-width: 62ch; }
 @media (max-width: 480px) {
-  .advisor-dossier .ad-head { gap: 12px; }
-  .advisor-dossier .ad-photo { width: 64px; height: 64px; }
+  .advisor-dossier .dossier-head { gap: 12px; }
+  .advisor-dossier .dossier-photo { width: 64px; height: 64px; }
 }
 
 /* =========================================================
