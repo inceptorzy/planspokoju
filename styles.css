@@ -279,6 +279,11 @@ p { margin: 0; }
 .advisor-card .advisor-contact small { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.7); }
 .advisor-card .advisor-contact b { font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif; font-size: 22px; color: #fff; }
 .advisor-card .advisor-contact a { color: #f5a623; font-weight: 700; text-decoration: none; font-size: 18px; }
+.advisor-card .advisor-contact .btn {
+  justify-self: start; margin-top: 4px;
+  background: #f5a623; color: #1b1b1b; font-weight: 700;
+}
+.advisor-card .karta-doradcy { grid-column: 1 / -1; margin-top: 6px; }
 
 /* ---------- Wspólne elementy modułów ---------- */
 
