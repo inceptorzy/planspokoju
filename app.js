@@ -3072,11 +3072,11 @@
 
   /* Dossier doradcy: krótka karta zamiast samego numeru telefonu. */
   function initAdvisorDossier() {
-    const btn = $("#advisor-dossier-btn");
-    const box = $("#advisor-dossier");
+    const btn = $("#karta-doradcy-btn");
+    const box = $("#karta-doradcy");
     if (!btn || !box) return;
 
-    const close = $("#advisor-dossier-close");
+    const close = $("#karta-doradcy-close");
 
     btn.addEventListener("click", () => {
       const open = box.hidden;

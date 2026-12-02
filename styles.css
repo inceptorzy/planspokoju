@@ -2145,15 +2145,15 @@ body.welcome-open .priority-bar { display: none; }
 #expenses-form.is-lump .quick-note { display: none; }
 
 /* Moduł 4: dossier doradcy pokazywane po kliknięciu. */
-.advisor-dossier {
+.karta-doradcy {
   margin-top: 18px;
   padding: 18px 20px;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, .22);
   background: rgba(255, 255, 255, .07);
 }
-.advisor-dossier h3 { margin: 2px 0 0; color: #fff; font-size: 22px; }
-.advisor-dossier .dossier-kicker {
+.karta-doradcy h3 { margin: 2px 0 0; color: #fff; font-size: 22px; }
+.karta-doradcy .karta-kicker {
   margin: 0;
   font-size: 11px;
   font-weight: 700;
@@ -2161,37 +2161,37 @@ body.welcome-open .priority-bar { display: none; }
   text-transform: uppercase;
   color: #f5c877;
 }
-.advisor-dossier .dossier-role { margin-top: 3px; font-size: 13px; color: rgba(255, 255, 255, .75); }
-.advisor-dossier .dossier-facts { margin: 12px 0 0; display: grid; gap: 8px; }
-.advisor-dossier .dossier-facts div { display: grid; gap: 2px; }
-.advisor-dossier .dossier-facts dt {
+.karta-doradcy .karta-role { margin-top: 3px; font-size: 13px; color: rgba(255, 255, 255, .75); }
+.karta-doradcy .karta-facts { margin: 12px 0 0; display: grid; gap: 8px; }
+.karta-doradcy .karta-facts div { display: grid; gap: 2px; }
+.karta-doradcy .karta-facts dt {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, .6);
 }
-.advisor-dossier .dossier-facts dd { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .9); }
-.advisor-dossier .dossier-facts dd a { color: #f5a623; font-weight: 700; }
-.advisor-dossier .dossier-note { margin-top: 12px; font-size: 12.5px; color: rgba(255, 255, 255, .7); max-width: 62ch; }
-.advisor-dossier .dossier-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.advisor-dossier .dossier-actions .btn { background: #f5a623; color: #1b1b1b; }
-.advisor-dossier .dossier-actions .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
-.advisor-dossier .dossier-head { display: flex; align-items: center; gap: 14px; }
-.advisor-dossier .dossier-photo {
+.karta-doradcy .karta-facts dd { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .9); }
+.karta-doradcy .karta-facts dd a { color: #f5a623; font-weight: 700; }
+.karta-doradcy .karta-note { margin-top: 12px; font-size: 12.5px; color: rgba(255, 255, 255, .7); max-width: 62ch; }
+.karta-doradcy .karta-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.karta-doradcy .karta-actions .btn { background: #f5a623; color: #1b1b1b; }
+.karta-doradcy .karta-actions .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
+.karta-doradcy .karta-head { display: flex; align-items: center; gap: 14px; }
+.karta-doradcy .karta-photo {
   width: 84px; height: 84px; flex: 0 0 auto;
   border-radius: 50%; object-fit: cover;
   border: 2px solid rgba(255, 255, 255, .35);
   background: #fff;
 }
-.advisor-dossier .dossier-lead { margin: 14px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .85); max-width: 64ch; }
-.advisor-dossier .dossier-services { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
-.advisor-dossier .dossier-services li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid rgba(245, 166, 35, .6); }
-.advisor-dossier .dossier-services b { color: #fff; font-size: 14px; }
-.advisor-dossier .dossier-services span { font-size: 13px; color: rgba(255, 255, 255, .8); max-width: 62ch; }
+.karta-doradcy .karta-lead { margin: 14px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .85); max-width: 64ch; }
+.karta-doradcy .karta-services { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.karta-doradcy .karta-services li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid rgba(245, 166, 35, .6); }
+.karta-doradcy .karta-services b { color: #fff; font-size: 14px; }
+.karta-doradcy .karta-services span { font-size: 13px; color: rgba(255, 255, 255, .8); max-width: 62ch; }
 @media (max-width: 480px) {
-  .advisor-dossier .dossier-head { gap: 12px; }
-  .advisor-dossier .dossier-photo { width: 64px; height: 64px; }
+  .karta-doradcy .karta-head { gap: 12px; }
+  .karta-doradcy .karta-photo { width: 64px; height: 64px; }
 }
 
 /* =========================================================
