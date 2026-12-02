@@ -2216,33 +2216,14 @@ h1 em { font-style: italic; }
 
 .topbar { background: rgba(247, 244, 238, .93); border-bottom: 1px solid var(--line); }
 
-.brand-lockup { display: block; line-height: 1; }
-
-.brand-kicker {
-  display: flex; align-items: baseline; gap: 7px;
-  font: 700 9.5px/1 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
-  letter-spacing: .18em; text-transform: uppercase; color: var(--navy-2);
-}
-.brand-kicker b {
-  padding: 3px 5px 3px 6px;
-  background: var(--navy-2); color: var(--paper);
-  letter-spacing: .1em;
-}
-
-.brand-word {
-  display: block; margin-top: 6px; padding: 4px 0 5px;
-  border-top: 2px solid var(--navy-2); border-bottom: 2px solid var(--navy-2);
-  font: 700 20px/1 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
-  letter-spacing: -.02em; text-transform: uppercase; color: var(--navy-2);
-}
+.brand-lockup { display: block; width: 168px; height: auto; }
 
 @media (max-width: 720px) {
-  .brand-kicker { display: none; }
-  .brand-word { margin-top: 0; font-size: 17px; }
+  .brand-lockup { width: 144px; }
 }
 
 @media (max-width: 400px) {
-  .brand-word { font-size: 13px; padding: 3px 0 4px; border-width: 1.5px; }
+  .brand-lockup { width: 120px; }
 }
 
 .ink-horizon {
