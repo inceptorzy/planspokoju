@@ -2177,6 +2177,22 @@ body.welcome-open .priority-bar { display: none; }
 .advisor-dossier .ad-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .advisor-dossier .ad-actions .btn { background: #f5a623; color: #1b1b1b; }
 .advisor-dossier .ad-actions .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
+.advisor-dossier .ad-head { display: flex; align-items: center; gap: 14px; }
+.advisor-dossier .ad-photo {
+  width: 84px; height: 84px; flex: 0 0 auto;
+  border-radius: 50%; object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, .35);
+  background: #fff;
+}
+.advisor-dossier .ad-lead { margin: 14px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .85); max-width: 64ch; }
+.advisor-dossier .ad-services { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.advisor-dossier .ad-services li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid rgba(245, 166, 35, .6); }
+.advisor-dossier .ad-services b { color: #fff; font-size: 14px; }
+.advisor-dossier .ad-services span { font-size: 13px; color: rgba(255, 255, 255, .8); max-width: 62ch; }
+@media (max-width: 480px) {
+  .advisor-dossier .ad-head { gap: 12px; }
+  .advisor-dossier .ad-photo { width: 64px; height: 64px; }
+}
 
 /* =========================================================
    Warstwa 2026: spokojna redakcja i horyzont spokoju

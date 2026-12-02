@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Krzysztof Gonet">
+  <circle cx="120" cy="120" r="120" fill="#005CA9"/>
+  <circle cx="120" cy="120" r="112" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+  <text x="120" y="120" fill="#ffffff" font-family="Source Sans 3, Arial, Helvetica, sans-serif" font-size="96" font-weight="700" text-anchor="middle" dominant-baseline="central" letter-spacing="2">KG</text>
+</svg>
