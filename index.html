@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003b6c">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<link rel="preload" href="assets/fonts/source-sans-3-400-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plan spokoju">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Plan spokoju: cztery kroki do bezpieczeństwa finansowego">
+<meta property="og:description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
+<meta property="og:url" content="https://planspokoju.pl/index.html">
+<meta property="og:image" content="https://planspokoju.pl/assets/og.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
+<meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
+<link rel="stylesheet" href="styles.css?v=88">
+</head>
+<body>
+<a class="skip-link" href="#main">Przejdź do treści</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html" aria-label="planspokoju.pl, strona główna">
+      <span class="brand-lockup">
+        <span class="brand-kicker">4 etapy <b>1 plan</b></span>
+        <span class="brand-word">planspokoju.pl</span>
+      </span>
+    </a>
+    <nav class="steps" aria-label="Moduły analizy">
+      <a href="modul-1-ryzyko.html" data-step="1"><span>1</span>Ryzyko</a>
+      <a href="modul-2-wydatki.html" data-step="2"><span>2</span>Wydatki</a>
+      <a href="modul-3-luka.html" data-step="3"><span>3</span>Ochrona</a>
+      <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Wniosek</a>
+    </nav>
+  </div>
+</header>
+
+<section class="welcome" id="welcome" aria-labelledby="welcome-title" hidden>
+  <div class="wrap welcome-in">
+    <header class="welcome-head">
+      <p class="eyebrow">Zanim zaczniemy</p>
+      <h1 id="welcome-title">Co jest dla Ciebie <em>naprawdę ważne</em>?</h1>
+      <blockquote class="welcome-quote">
+        <p>„Niełatwo jest cieszyć się każdą chwilą szczęścia i spokoju. Doceniamy je dopiero, gdy szczęście pryska, a spokój zmienia się w rozpacz.”</p>
+        <footer>Erich Maria Remarque, <cite>Trzej towarzysze</cite></footer>
+      </blockquote>
+      <p class="welcome-lead">
+        Kilka pytań i jedno kliknięcie na każde. Karta z odpowiedzią od razu trafia
+        na lewo albo na prawo, więc widzisz swoje priorytety bez notowania.
+      </p>
+    </header>
+
+    <div class="welcome-board">
+      <section class="welcome-col is-left" aria-labelledby="welcome-left-title">
+        <h2 id="welcome-left-title">Bardzo ważne</h2>
+        <div class="welcome-cards" id="welcome-left"></div>
+        <p class="welcome-empty" id="welcome-left-empty">Tu pojawią się rzeczy, które są dla Ciebie najważniejsze.</p>
+      </section>
+
+      <div class="welcome-stage" aria-live="polite">
+        <p class="welcome-count" id="welcome-count">Pytanie 1 z 5</p>
+        <h2 class="welcome-q" id="welcome-q">Jak ważna jest Twoja stabilność finansowa?</h2>
+        <p class="welcome-sub" id="welcome-sub">Wybierz odpowiedź. Karta trafi do jednej z kolumn.</p>
+        <div class="welcome-actions" id="welcome-actions">
+          <button class="btn welcome-btn" type="button" data-pick="high">Bardzo ważne</button>
+          <button class="btn ghost welcome-btn" type="button" data-pick="low">Mniej ważne</button>
+        </div>
+        <button class="btn welcome-btn" type="button" id="welcome-finish" hidden>Przejdź do planu →</button>
+      </div>
+
+      <section class="welcome-col is-right" aria-labelledby="welcome-right-title">
+        <h2 id="welcome-right-title">Mniej ważne</h2>
+        <div class="welcome-cards" id="welcome-right"></div>
+        <p class="welcome-empty" id="welcome-right-empty">Tu trafią rzeczy, które mogą poczekać.</p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+  <section class="landing" id="moduly">
+    <div class="wrap landing-grid">
+
+      <div class="hero">
+        <p class="eyebrow">Twój plan spokoju</p>
+        <h1>Spokój, który mieści się w <em>czterech krokach</em>.</h1>
+        <div class="ink-horizon" aria-hidden="true"></div>
+        <p class="hero-lead">
+          W 15 do 20 minut policzysz, ile ochrony naprawdę potrzebujesz, ile już masz
+          i jak dopasować ją do swojego budżetu. Bez konta i bez zobowiązań.
+        </p>
+        <div class="hero-actions">
+          <a class="btn accent" href="modul-1-ryzyko.html" data-start-link>Zacznij od pierwszego kroku →</a>
+          <button class="btn ghost" type="button" id="start-over" hidden>Zacznij od początku</button>
+        </div>
+        <div class="progress-strip">
+          <b>Twój postęp</b>
+          <div class="track" id="progress-track" role="progressbar" aria-label="Ukończone moduły" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="progress-fill"></i></div>
+          <span class="pct" id="progress-pct" aria-live="polite">0 z 4 modułów</span>
+          <span class="eta" id="progress-eta">około 15 do 20 minut</span>
+        </div>
+
+        <details class="bmi-caveat how-it-works">
+          <summary>Jak to działa?</summary>
+          <p>
+            Każdy krok kończy się konkretnym wynikiem: lista Twoich czynników ryzyka,
+            kwota miesięcznych potrzeb, luka w ochronie w złotówkach i przewidywana
+            ścieżka wniosku.
+          </p>
+          <p>
+            Możesz przerwać w dowolnym miejscu i wrócić tam, gdzie skończysz.
+          </p>
+        </details>
+      </div>
+
+      <div class="tile-grid">
+
+        <a class="tile" href="modul-1-ryzyko.html" data-tile="1">
+          <div class="tile-top">
+            <span class="tile-num">1</span>
+            <span class="tile-state" data-tile-state>Start</span>
+          </div>
+          <h3>Poznaj swoje ryzyko</h3>
+          <div class="tile-more">
+            <p class="tile-kicker">Analiza ryzyka zdrowotnego</p>
+            <p class="desc">
+              Sprawdzisz, które czynniki trybu życia, pracy i środowiska dotyczą Ciebie i jak
+              przekładają się na nowotwór, zawał i udar. Bez procentów.
+            </p>
+            <div class="tile-foot">
+              <span class="tile-cta" data-tile-cta>Rozpocznij</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tile" href="modul-2-wydatki.html" data-tile="2">
+          <div class="tile-top">
+            <span class="tile-num">2</span>
+            <span class="tile-state" data-tile-state>Zablokowany</span>
+          </div>
+          <h3>Policz swoje wydatki</h3>
+          <div class="tile-more">
+            <p class="tile-kicker">Analiza wydatków</p>
+            <p class="desc">
+              Zobaczysz, ile naprawdę potrzebujesz każdego miesiąca, bez zgadywania
+              i bez pomijania drobnych abonamentów.
+            </p>
+            <div class="tile-foot">
+              <span class="tile-cta" data-tile-cta>Rozpocznij</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tile" href="modul-3-luka.html" data-tile="3">
+          <div class="tile-top">
+            <span class="tile-num">3</span>
+            <span class="tile-state" data-tile-state>Zablokowany</span>
+          </div>
+          <h3>Ochrona Twoich wydatków</h3>
+          <div class="tile-more">
+            <p class="tile-kicker">Analiza ochrony wydatków</p>
+            <p class="desc">
+              Dowiesz się, ile ochrony już masz, a ile brakuje, w złotówkach,
+              nie w ogólnikach. Konkretna liczba daje spokój.
+            </p>
+            <div class="tile-foot">
+              <span class="tile-cta" data-tile-cta>Rozpocznij</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tile" href="modul-4-zdolnosc.html" data-tile="4">
+          <div class="tile-top">
+            <span class="tile-num">4</span>
+            <span class="tile-state" data-tile-state>Zablokowany</span>
+          </div>
+          <h3>Ocena wniosku</h3>
+          <div class="tile-more">
+            <p class="tile-kicker">Jak przejdzie Twój wniosek</p>
+            <p class="desc">
+              Odpowiesz na pytania z klasycznej ankiety i zobaczysz, jak może zostać
+              oceniony Twój wniosek oraz co przygotować, aby uniknąć rozczarowania.
+            </p>
+            <div class="tile-foot">
+              <span class="tile-cta" data-tile-cta>Rozpocznij</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+
+    </div>
+  </section>
+
+  <section class="extra-band" aria-label="Moduł dodatkowy">
+    <div class="wrap">
+      <div class="extra-card">
+        <div>
+          <p class="extra-kicker">Uzupełnienie</p>
+          <h2>Koszty leczenia</h2>
+          <p>
+            Wydatki i dochód to jedno, rachunek za leczenie to drugie. Zobacz, co obejmuje
+            dostęp do leczenia za granicą i ile kosztuje miesięcznie. Moduł jest dostępny
+            od razu, bez wypełniania poprzednich kroków.
+          </p>
+          <div class="extra-plan" id="extra-plan" hidden>
+            <p class="extra-plan-title">Plan dodatkowy wybrany</p>
+            <p id="extra-plan-names"></p>
+            <p>Razem: <b id="extra-plan-total">0 zł</b> miesięcznie</p>
+          </div>
+        </div>
+        <a class="extra-link" href="modul-koszty-leczenia.html">Zobacz moduł dodatkowy →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="advisor-band">
+    <div class="wrap">
+      <div class="advisor-card">
+        <div>
+          <p class="eyebrow" style="color:#f3dfb4">Zwieńczenie: Twój indywidualny plan</p>
+          <h2>Twój indywidualny plan powstaje z czterech liczb.</h2>
+          <p>
+            Cztery kroki przechodzisz sam, we własnym tempie. Na końcu doradca
+            bierze Twoje wyniki i układa z nich indywidualny plan ochrony: zakres,
+            sumy i składkę dopasowane do Twojej sytuacji.
+          </p>
+        </div>
+        <div class="advisor-contact">
+          <small>Twój doradca</small>
+          <b>Krzysztof Gonet</b>
+          <a href="tel:+48510464331">510 464 331</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>
+      <b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji.
+      Zakres ochrony określają warunki umowy.
+    </p>
+    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a></p>
+    <p>
+      Doradca: Krzysztof Gonet · tel. <a href="tel:+48510464331">510 464 331</a><br>
+      <button type="button" class="reset-link" id="reset-progress">Wyczyść mój postęp</button>
+    </p>
+    <div class="data-tools">
+      <button type="button" class="reset-link" id="export-data">Pobierz kopię danych</button>
+      <button type="button" class="reset-link" id="import-data">Wczytaj kopię</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+    <p class="data-msg" id="data-msg" role="status" hidden></p>
+    <p class="foot-rights">© 2026 planspokoju.pl · Wszelkie prawa zastrzeżone.</p>
+  </div>
+</footer>
+
+<script src="app.js?v=96"></script>
+</body>
+</html>

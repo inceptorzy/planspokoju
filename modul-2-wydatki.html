@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003b6c">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<link rel="preload" href="assets/fonts/source-sans-3-400-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plan spokoju">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Moduł 2: Analiza wydatków | Plan spokoju">
+<meta property="og:description" content="Cztery krótkie kroki do spokoju: ryzyko, wydatki, ochrona i ocena wniosku. Bez konta i bez wysyłania danych.">
+<meta property="og:url" content="https://planspokoju.pl/modul-2-wydatki.html">
+<meta property="og:image" content="https://planspokoju.pl/assets/og.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Moduł 2: Analiza wydatków | Plan spokoju</title>
+<link rel="stylesheet" href="styles.css?v=88">
+</head>
+<body data-page="expenses">
+<a class="skip-link" href="#main">Przejdź do treści</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html" aria-label="planspokoju.pl, strona główna">
+      <span class="brand-lockup">
+        <span class="brand-kicker">4 etapy <b>1 plan</b></span>
+        <span class="brand-word">planspokoju.pl</span>
+      </span>
+    </a>
+    <nav class="steps" aria-label="Moduły analizy">
+      <a href="modul-1-ryzyko.html" data-step="1"><span>1</span>Ryzyko</a>
+      <a href="modul-2-wydatki.html" data-step="2"><span>2</span>Wydatki</a>
+      <a href="modul-3-luka.html" data-step="3"><span>3</span>Ochrona</a>
+      <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Wniosek</a>
+    </nav>
+  </div>
+</header>
+
+<section class="locked-screen" id="locked-screen" hidden>
+  <div class="wrap">
+    <div class="locked-card">
+      <div class="lock-icon" aria-hidden="true">🔒</div>
+      <h1>Ten moduł jeszcze na Ciebie czeka</h1>
+      <p id="locked-text">Moduły odblokowują się po kolei. Najpierw ukończ poprzedni krok.</p>
+      <a class="btn" id="locked-back" href="modul-1-ryzyko.html">Wróć do poprzedniego kroku</a>
+    </div>
+  </div>
+</section>
+
+<main id="module-body">
+  <section class="module">
+    <div class="wrap">
+      <div class="module-head">
+        <p class="eyebrow">Moduł 2 z 4 · Analiza wydatków</p>
+        <h1>Ile naprawdę potrzebujesz co miesiąc?</h1>
+        <p class="lead">
+          Przejdź po kolei po kategoriach. W każdej wpisz sumę z wyciągu albo
+          rozwiń szczegóły i policz pozycje dokładniej. Zobaczysz pełną kwotę,
+          której potrzebujesz co miesiąc, i to, które kategorie są większe, niż myślisz.
+        </p>
+        <blockquote class="welcome-quote">
+          <p>„Uważaj na drobne wydatki. Mała dziura zatopi wielki statek.”</p>
+          <footer>Benjamin Franklin</footer>
+        </blockquote>
+        <details class="bmi-caveat">
+          <summary>Co z tego zyskasz?</summary>
+          <p>Pełną, uczciwą kwotę swoich miesięcznych potrzeb i jasny obraz struktury
+          wydatków. Bez zgadywania i bez pomijania drobnych abonamentów, które
+          znikają z konta po cichu.</p>
+        </details>
+      </div>
+
+      <form id="expenses-form" style="margin-top:30px" novalidate>
+        <div class="exp-layout">
+          <div class="exp-form">
+            <div class="exp-step-head">
+              <span class="exp-step-count" id="exp-step-count">Krok 1 z 3</span>
+              <div class="exp-step-track" id="exp-step-track" role="progressbar" aria-label="Postęp modułu wydatków" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><i id="exp-step-fill"></i></div>
+              <span class="exp-step-note" id="exp-step-note">Najpierw trzy największe kategorie</span>
+            </div>
+
+            <div class="exp-step" data-exp-step="1">
+            <div class="quick-note">
+              <b>Uzupełnij każdą kategorię albo wpisz 0, jeśli w danej kategorii nic nie wydajesz.</b>
+              Szczegóły rozwiń tylko tam, gdzie chcesz policzyć dokładniej.
+              <span class="live-count" id="exp-counter">Uzupełniono 0 z 10 kategorii.</span>
+            </div>
+
+            <div class="lump-toggle">
+              <label class="exp-check">
+                <input type="checkbox" id="e-lump">
+                <span><b>Znam kwotę swoich wydatków</b><br>Wpiszę jedną sumę miesięczną, bez rozbijania na kategorie.</span>
+              </label>
+              <div class="exp-row" id="lump-row" hidden>
+                <label for="e-lump-total">Twoje miesięczne wydatki razem</label>
+                <input id="e-lump-total" inputmode="decimal" placeholder="np. 8 000">
+              </div>
+              <p class="hint lump-note">Jedna kwota wystarczy, żeby policzyć ochronę. Bez kategorii nie zobaczysz jednak struktury wydatków ani tego, która kategoria Cię zaskakuje.</p>
+            </div>
+
+            <section class="exp-cat" data-cat="jedzenie">
+              <div class="exp-cat-head">
+                <div><h3>Jedzenie</h3><span class="sub">zakupy i jedzenie poza domem</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-jedzenie">Cała kategoria</label>
+                  <input id="c-jedzenie" data-cat-total inputmode="decimal" placeholder="np. 2 200">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-jedzenie">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-jedzenie" hidden>
+                  <div class="exp-row"><label for="e-food">Zakupy spożywcze</label><input id="e-food" data-exp="jedzenie" inputmode="decimal" placeholder="np. 1 800"></div>
+                  <div class="exp-row"><label for="e-out">Jedzenie poza domem</label><input id="e-out" data-exp="jedzenie" inputmode="decimal" placeholder="np. 400"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="exp-cat" data-cat="mieszkanie">
+              <div class="exp-cat-head">
+                <div><h3>Mieszkanie i rachunki</h3><span class="sub">dach nad głową</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-mieszkanie">Cała kategoria</label>
+                  <input id="c-mieszkanie" data-cat-total inputmode="decimal" placeholder="np. 3 400">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-mieszkanie">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-mieszkanie" hidden>
+                  <div class="exp-row"><label for="e-rent">Czynsz lub rata kredytu</label><input id="e-rent" data-exp="mieszkanie" inputmode="decimal" placeholder="np. 2 500"></div>
+                  <div class="exp-row"><label for="e-energy">Prąd, gaz, ogrzewanie</label><input id="e-energy" data-exp="mieszkanie" inputmode="decimal" placeholder="np. 600"></div>
+                  <div class="exp-row"><label for="e-water">Woda i śmieci</label><input id="e-water" data-exp="mieszkanie" inputmode="decimal" placeholder="np. 180"></div>
+                  <div class="exp-row"><label for="e-net">Internet, telefon i inne opłaty</label><input id="e-net" data-exp="mieszkanie" inputmode="decimal" placeholder="np. 150"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="exp-cat" data-cat="transport">
+              <div class="exp-cat-head">
+                <div><h3>Transport</h3><span class="sub">dojazdy i auto</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-transport">Cała kategoria</label>
+                  <input id="c-transport" data-cat-total inputmode="decimal" placeholder="np. 900">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-transport">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-transport" hidden>
+                  <div class="exp-row"><label for="e-fuel">Paliwo</label><input id="e-fuel" data-exp="transport" inputmode="decimal" placeholder="np. 600"></div>
+                  <div class="exp-row"><label for="e-city">Komunikacja miejska</label><input id="e-city" data-exp="transport" inputmode="decimal" placeholder="np. 120"></div>
+                  <div class="exp-row"><label for="e-car">Serwis, OC, parking</label><input id="e-car" data-exp="transport" inputmode="decimal" placeholder="np. 250"></div>
+                </div>
+              </div>
+            </section>
+
+            <div class="exp-step-nav">
+              <button class="btn accent" type="button" data-exp-next="2">Dalej: pozostałe kategorie →</button>
+            </div>
+            </div>
+
+            <div class="exp-step" data-exp-step="2" hidden>
+            <p class="exp-step-lead">Siedem pozostałych kategorii. Wpisz 0 tam, gdzie nic nie wydajesz.</p>
+
+            <section class="exp-cat" data-cat="zdrowie">
+              <div class="exp-cat-head">
+                <div><h3>Zdrowie</h3><span class="sub">leki i opieka</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-zdrowie">Cała kategoria</label>
+                  <input id="c-zdrowie" data-cat-total inputmode="decimal" placeholder="np. 300">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-zdrowie">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-zdrowie" hidden>
+                  <div class="exp-row"><label for="e-meds">Leki i suplementy</label><input id="e-meds" data-exp="zdrowie" inputmode="decimal" placeholder="np. 120"></div>
+                  <div class="exp-row"><label for="e-visits">Wizyty i badania prywatne</label><input id="e-visits" data-exp="zdrowie" inputmode="decimal" placeholder="np. 200"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="exp-cat" data-cat="ochrona">
+              <div class="exp-cat-head">
+                <div><h3>Ochrona i składki</h3><span class="sub">to, co już odkładasz na spokój</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-ochrona">Cała kategoria</label>
+                  <input id="c-ochrona" data-cat-total inputmode="decimal" placeholder="np. 250">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-ochrona">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-ochrona" hidden>
+                  <div class="exp-row"><label for="e-life">Ochrona życia</label><input id="e-life" data-exp="ochrona" inputmode="decimal" placeholder="np. 100"></div>
+                  <div class="exp-row"><label for="e-health">Zdrowotne lub szpitalne</label><input id="e-health" data-exp="ochrona" inputmode="decimal" placeholder="np. 80"></div>
+                  <div class="exp-row"><label for="e-other-policy">Mieszkanie, OC i inne umowy</label><input id="e-other-policy" data-exp="ochrona" inputmode="decimal" placeholder="np. 70"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="exp-cat" data-cat="rodzina">
+              <div class="exp-cat-head">
+                <div><h3>Dzieci i rodzina</h3><span class="sub">osoby, na których Ci zależy</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-rodzina">Cała kategoria</label>
+                  <input id="c-rodzina" data-cat-total inputmode="decimal" placeholder="np. 650">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-rodzina">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-rodzina" hidden>
+                  <div class="exp-row"><label for="e-school">Szkoła lub przedszkole</label><input id="e-school" data-exp="rodzina" inputmode="decimal" placeholder="np. 400"></div>
+                  <div class="exp-row"><label for="e-activities">Zajęcia dodatkowe</label><input id="e-activities" data-exp="rodzina" inputmode="decimal" placeholder="np. 250"></div>
+                </div>
+                <div class="exp-extra">
+                  <label class="exp-check"><input type="checkbox" id="e-800plus"> Odlicz świadczenie 800+ od wydatków na dzieci</label>
+                  <p class="hint" style="margin-top:6px">800+ nie zależy od dochodu i nie jest opodatkowane. Odejmujemy je, bo realnie pokrywa część kosztów dzieci.</p>
+                  <div class="exp-row" id="children-row" hidden>
+                    <label for="e-children">Liczba dzieci objętych świadczeniem</label>
+                    <input id="e-children" inputmode="numeric" placeholder="np. 2">
+                  </div>
+                  <p class="hint" id="e-800plus-note" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="exp-cat" data-cat="rozrywka">
+              <div class="exp-cat-head">
+                <div><h3>Rozrywka i kultura</h3><span class="sub">to, co daje radość</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-rozrywka">Cała kategoria</label>
+                  <input id="c-rozrywka" data-cat-total inputmode="decimal" placeholder="np. 700">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-rozrywka">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-rozrywka" hidden>
+                  <div class="exp-row"><label for="e-restaurants">Restauracje i wyjścia</label><input id="e-restaurants" data-exp="rozrywka" inputmode="decimal" placeholder="np. 400"></div>
+                  <div class="exp-row"><label for="e-travel">Podróże i weekendy</label><input id="e-travel" data-exp="rozrywka" inputmode="decimal" placeholder="np. 300"></div>
+                  <div class="exp-row"><label for="e-hobby">Hobby i kultura</label><input id="e-hobby" data-exp="rozrywka" inputmode="decimal" placeholder="np. 150"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="exp-cat" data-cat="abonamenty">
+              <div class="exp-cat-head">
+                <div><h3>Abonamenty</h3><span class="sub">małe kwoty, które wracają co miesiąc</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-abonamenty">Cała kategoria</label>
+                  <input id="c-abonamenty" data-cat-total inputmode="decimal" placeholder="np. 280">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-abonamenty">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-abonamenty" hidden>
+                  <div class="exp-row"><label for="e-streaming">Streaming i aplikacje</label><input id="e-streaming" data-exp="abonamenty" inputmode="decimal" placeholder="np. 120"></div>
+                  <div class="exp-row"><label for="e-gym">Siłownia i sport</label><input id="e-gym" data-exp="abonamenty" inputmode="decimal" placeholder="np. 100"></div>
+                  <div class="exp-row"><label for="e-subs">Inne subskrypcje</label><input id="e-subs" data-exp="abonamenty" inputmode="decimal" placeholder="np. 60"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="exp-cat" data-cat="przyjemnosci">
+              <div class="exp-cat-head">
+                <div><h3>Przyjemności</h3><span class="sub">kategoria z drugim dnem</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-przyjemnosci">Cała kategoria</label>
+                  <input id="c-przyjemnosci" data-cat-total inputmode="decimal" placeholder="np. 450">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-przyjemnosci">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-przyjemnosci" hidden>
+                  <div class="exp-row"><label for="e-coffee">Kawa i przekąski</label><input id="e-coffee" data-exp="przyjemnosci" inputmode="decimal" placeholder="np. 150"></div>
+                  <div class="exp-row"><label for="e-sweets-drink">Słodycze i słodzone napoje</label><input id="e-sweets-drink" data-exp="przyjemnosci" inputmode="decimal" placeholder="np. 150"></div>
+                  <div class="exp-row"><label for="e-fastfood">Fast food</label><input id="e-fastfood" data-exp="przyjemnosci" inputmode="decimal" placeholder="np. 250"></div>
+                  <div class="exp-row"><label for="e-alcohol">Alkohol, tytoń i inne przyjemności</label><input id="e-alcohol" data-exp="przyjemnosci" inputmode="decimal" placeholder="np. 600"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="exp-cat" data-cat="zobowiazania">
+              <div class="exp-cat-head">
+                <div><h3>Zobowiązania</h3><span class="sub">stałe raty poza mieszkaniem</span></div>
+                <span class="sum" data-subtotal>0 zł</span>
+              </div>
+              <div class="exp-cat-body">
+                <div class="exp-sum-row">
+                  <label for="c-zobowiazania">Cała kategoria</label>
+                  <input id="c-zobowiazania" data-cat-total inputmode="decimal" placeholder="np. 900">
+                </div>
+                <button class="exp-toggle" type="button" data-toggle aria-expanded="false" aria-controls="rows-zobowiazania">Rozwiń szczegóły</button>
+                <div class="exp-rows" id="rows-zobowiazania" hidden>
+                  <div class="exp-row"><label for="e-loans">Raty kredytów i pożyczek</label><input id="e-loans" data-exp="zobowiazania" inputmode="decimal" placeholder="np. 700"></div>
+                  <div class="exp-row"><label for="e-alimony">Alimenty lub opieka</label><input id="e-alimony" data-exp="zobowiazania" inputmode="decimal" placeholder="np. 0"></div>
+                  <div class="exp-row"><label for="e-other">Inne stałe wydatki</label><input id="e-other" data-exp="zobowiazania" inputmode="decimal" placeholder="np. 200"></div>
+                </div>
+              </div>
+            </section>
+
+            <div class="exp-step-nav">
+              <button class="btn ghost" type="button" data-exp-back="1">← Wstecz</button>
+            </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn accent" type="submit">Pokaż moją strukturę wydatków →</button>
+              <span class="hint">Wpisuj kwoty brutto, które faktycznie wychodzą z Twojego konta.</span>
+            </div>
+            <p class="form-msg" id="expenses-msg" hidden role="status"></p>
+          </div>
+
+          <aside class="exp-side">
+            <div class="total-card">
+              <small>Twoje miesięczne potrzeby</small>
+              <div class="total" id="exp-total">0 <span>zł</span></div>
+              <p>Twoje miesięczne potrzeby. Tę liczbę przeniesiemy do analizy ochrony, żeby policzyć, ile ochrony naprawdę potrzebujesz.</p>
+              <div class="year">W skali roku: <b id="exp-year">0 zł</b></div>
+            </div>
+            <div class="card" style="padding:20px">
+              <p class="hint" style="font-size:13px" id="exp-side-hint">
+                <b style="color:var(--ink)">Zero to też odpowiedź.</b> Uzupełnij każdą kategorię
+                albo wpisz 0, jeśli w danej kategorii nic nie wydajesz.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </form>
+
+      <section class="result" id="expenses-result" hidden>
+        <div class="result-head">
+          <div>
+            <h2 class="result-title" id="exp-result-title">Twoja struktura wydatków</h2>
+            <p class="result-lead" id="exp-lead" aria-live="polite"></p>
+            <p class="hint" id="exp-fill-note"></p>
+          </div>
+        </div>
+        <div class="result-hero">
+          <small>Twoje miesięczne potrzeby</small>
+          <b class="result-hero-value" id="exp-big">0 zł</b>
+          <span id="exp-big-sub"></span>
+        </div>
+        <div class="stat-grid" id="exp-stats"></div>
+
+        <div class="excess-card" id="exp-lump-next" hidden>
+          <p class="excess-kicker">Bez podziału na kategorie</p>
+          <h3 class="excess-title">Widzisz kwotę, nie strukturę</h3>
+          <p>Jedna suma wystarczy do analizy ochrony, ale nie pokaże, co zjada budżet ani która kategoria może Cię zaskoczyć. Możesz ją rozbić teraz albo wrócić do tego później.</p>
+          <p><button class="btn ghost" type="button" id="exp-split">Rozbij kwotę na kategorie →</button></p>
+        </div>
+
+        <div class="twist-card" id="exp-twist" hidden>
+          <p class="twist-kicker">Zwróć uwagę na</p>
+          <h3 class="twist-title">Pieniądze, które już masz</h3>
+          <p id="exp-twist-text"></p>
+          <p class="twist-amount">Przyjemności: <b id="exp-twist-amount">0 zł</b> <span id="exp-twist-pct"></span></p>
+        </div>
+
+        <div class="excess-card" id="exp-excess" hidden>
+          <p class="excess-kicker">Nadwyżka w budżecie</p>
+          <h3 class="excess-title">800+ pokrywa wydatki na dzieci</h3>
+          <p id="exp-excess-text"></p>
+          <p class="excess-amount">Wolne w budżecie: <b id="exp-excess-amount">0 zł</b> miesięcznie</p>
+        </div>
+      </section>
+
+      <div class="next-bar" id="expenses-next" hidden>
+        <div>
+          <b>Masz swoją liczbę.</b>
+          <p>Teraz sprawdzimy, ile z tej kwoty jest już zabezpieczone, a ile jeszcze brakuje. Zostały 2 moduły, około 6 minut.</p>
+        </div>
+        <a class="btn accent" href="modul-3-luka.html">Przejdź do modułu 3: ochrona →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji. Dane pozostają w Twojej przeglądarce.</p>
+    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a></p>
+    <p>Doradca: Krzysztof Gonet · tel. <a href="tel:+48510464331">510 464 331</a></p>
+    <p class="foot-rights">© 2026 planspokoju.pl · Wszelkie prawa zastrzeżone.</p>
+  </div>
+</footer>
+
+<script src="app.js?v=96"></script>
+</body>
+</html>

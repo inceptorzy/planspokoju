@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003b6c">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<link rel="preload" href="assets/fonts/source-sans-3-400-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plan spokoju">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Moduł 3: Analiza ochrony | Plan spokoju">
+<meta property="og:description" content="Cztery krótkie kroki do spokoju: ryzyko, wydatki, ochrona i ocena wniosku. Bez konta i bez wysyłania danych.">
+<meta property="og:url" content="https://planspokoju.pl/modul-3-luka.html">
+<meta property="og:image" content="https://planspokoju.pl/assets/og.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Moduł 3: Analiza ochrony | Plan spokoju</title>
+<link rel="stylesheet" href="styles.css?v=88">
+</head>
+<body data-page="gap">
+<a class="skip-link" href="#main">Przejdź do treści</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html" aria-label="planspokoju.pl, strona główna">
+      <span class="brand-lockup">
+        <span class="brand-kicker">4 etapy <b>1 plan</b></span>
+        <span class="brand-word">planspokoju.pl</span>
+      </span>
+    </a>
+    <nav class="steps" aria-label="Moduły analizy">
+      <a href="modul-1-ryzyko.html" data-step="1"><span>1</span>Ryzyko</a>
+      <a href="modul-2-wydatki.html" data-step="2"><span>2</span>Wydatki</a>
+      <a href="modul-3-luka.html" data-step="3"><span>3</span>Ochrona</a>
+      <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Wniosek</a>
+    </nav>
+  </div>
+</header>
+
+<section class="locked-screen" id="locked-screen" hidden>
+  <div class="wrap">
+    <div class="locked-card">
+      <div class="lock-icon" aria-hidden="true">🔒</div>
+      <h1>Ten moduł jeszcze na Ciebie czeka</h1>
+      <p id="locked-text">Moduły odblokowują się po kolei. Najpierw ukończ poprzedni krok.</p>
+      <a class="btn" id="locked-back" href="modul-2-wydatki.html">Wróć do poprzedniego kroku</a>
+    </div>
+  </div>
+</section>
+
+<main id="module-body">
+  <section class="module">
+    <div class="wrap">
+      <div class="module-head">
+        <p class="eyebrow">Moduł 3 z 4 · Analiza ochrony</p>
+        <h1>Ile spokoju masz już dziś?</h1>
+        <p class="lead">
+          Porównamy Twoje miesięczne potrzeby z tym, co już masz. Zobaczysz, ile
+          brakuje w trzech sytuacjach: poważnej choroby, inwalidztwa i śmierci.
+        </p>
+        <blockquote class="welcome-quote">
+          <p>„Najlepszy czas na naprawę dachu jest wtedy, gdy świeci słońce.”</p>
+          <footer>John F. Kennedy</footer>
+        </blockquote>
+        <p class="prep-note"><b>Przygotuj:</b> kwoty obecnej ochrony z polis indywidualnych lub grupowych. Wydatki przeniesiemy z modułu 2.</p>
+        <details class="bmi-caveat">
+          <summary>Co z tego zyskasz?</summary>
+          <p>
+            Konkretną kwotę, a nie ogólniki. Dla każdej z trzech sytuacji zobaczysz,
+            ile brakuje do pełnej ochrony i jak długo wystarczą Twoje obecne
+            zabezpieczenia.
+          </p>
+        </details>
+      </div>
+
+      <div class="card" style="margin-top:30px">
+        <div class="forecast forecast-lead" id="gap-forecast">
+          <div class="forecast-head">
+            <label for="gap-guess">Zanim policzymy: ile Twoim zdaniem pokrywa dziś Twoja ochrona?</label>
+            <output id="gap-guess-out" for="gap-guess">50%</output>
+          </div>
+          <input type="range" id="gap-guess" min="0" max="100" step="5" value="50" aria-describedby="gap-guess-hint">
+          <p class="hint" id="gap-guess-hint">Strzelaj spokojnie. Po wyniku pokażemy, czy Twoje wyobrażenie było blisko.</p>
+        </div>
+      </div>
+
+      <div class="card gap-card" style="margin-top:30px">
+        <div class="calc-section">
+          <h2>Kogo chcesz objąć ochroną?</h2>
+          <span class="hint">Jedna opcja albo obie. Sekcje poniżej odblokują się same.</span>
+          <div class="who-grid">
+            <label class="who-card">
+              <input type="checkbox" id="chkSelf">
+              <span><b>Siebie</b><span>Poważne zachorowanie i inwalidztwo w wyniku wypadku.</span></span>
+            </label>
+            <label class="who-card">
+              <input type="checkbox" id="chkOthers">
+              <span><b>Bliskich</b><span>Ochrona na życie: wsparcie dla osób, które utrzymujesz.</span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="calc-section">
+          <h2>Twoja sytuacja</h2>
+          <span class="hint">Wspólne dla wszystkich sytuacji. Kwotę wydatków przenieśliśmy z modułu 2.</span>
+          <div class="field-grid">
+            <div class="field">
+              <label for="exp">Miesięczne wydatki do zabezpieczenia</label>
+              <input id="exp" inputmode="decimal" autocomplete="off" placeholder="np. 8 000">
+              <span class="hint">Czynsz lub rata, rachunki, jedzenie, transport, leki, dzieci.</span>
+            </div>
+            <div class="field">
+              <label for="sav">Oszczędności (opcjonalnie)</label>
+              <input id="sav" inputmode="decimal" autocomplete="off" placeholder="np. 50 000">
+              <span class="hint">Domyślnie ich nie ruszamy. Odliczysz je osobno w każdej sytuacji.</span>
+            </div>
+            <div class="field" id="loan-field">
+              <label for="loan">Kredyty do spłaty (opcjonalnie)</label>
+              <input id="loan" inputmode="decimal" autocomplete="off" placeholder="np. 300 000" disabled>
+              <span class="hint">Do spłaty po Twojej śmierci. Dotyczy tylko ochrony bliskich.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-section">
+          <h2>Co już masz</h2>
+          <span class="hint">Wpisz, na ile lat chcesz się zabezpieczyć, i ile ochrony już masz. Kwoty ochrony z polis indywidualnych lub grupowych.</span>
+
+          <div class="scenario-grid">
+            <section class="scenario" data-scenario="ill" data-years="2" data-name="Poważne zachorowanie">
+              <header>
+                <h3>Poważne zachorowanie</h3>
+                <p>Np. nowotwór, zawał lub udar. Czas leczenia i rekonwalescencji.</p>
+              </header>
+              <div class="scenario-body">
+                <div class="mini-field">
+                  <details class="year-help">
+                    <summary>Na ile lat zabezpieczyć wydatki?</summary>
+                    <p>Nowotwór to często 2 do 3 lat bez pełnego dochodu: leczenie, operacja i rehabilitacja. ZUS wypłaca zasiłek chorobowy najwyżej przez 182 dni, a świadczenie rehabilitacyjne przez 12 miesięcy (ZUS). Dlatego domyślnie liczymy 2 lata, a przy cięższym przebiegu sprawdź 3.</p>
+                  </details>
+                  <input id="y-ill" inputmode="decimal" autocomplete="off" value="2" disabled aria-label="Liczba lat zabezpieczenia przy poważnym zachorowaniu">
+                </div>
+                <div class="need">Potrzebna kwota ochrony <b data-need>do obliczenia</b></div>
+                <label class="toggle-line"><input type="checkbox" data-usesav disabled><span>Odlicz oszczędności</span></label>
+                <div class="mini-field">
+                  <label for="c-ill" class="cover-label">Kwota ochrony, którą już masz</label>
+                  <input id="c-ill" inputmode="decimal" autocomplete="off" placeholder="0" disabled>
+                  <div class="cover-bar"><i data-bar></i></div>
+                  <span class="unit" data-cov></span>
+                </div>
+              </div>
+              <div class="gap-box">
+                <label>Tyle brakuje do spokoju</label>
+                <b data-gap>do policzenia</b>
+                <p data-msg>Zaznacz „Siebie”, aby odblokować.</p>
+              </div>
+              <details class="scenario-stats">
+                <summary>Zobacz statystyki</summary>
+                <p><b>Nowotwór.</b> Co roku w Polsce rozpoznaje się około 170 tys. nowych przypadków, a z powodu nowotworów umiera około 100 tys. osób (GUS, 2023).</p>
+                <p><b>Zawał serca.</b> Około 80 tys. hospitalizacji rocznie. Choroby układu krążenia, w tym zawał i udar, odpowiadają za około 37% zgonów w Polsce, czyli około 180 tys. osób rocznie (GUS, 2023; ESC).</p>
+                <p><b>Udar mózgu.</b> Około 70 tys. przypadków rocznie. To jedna z najczęstszych przyczyn trwałej niepełnosprawności u dorosłych (NIZP PZH).</p>
+                <p><b>Dla porównania.</b> W wypadkach drogowych w Polsce ginie mniej niż 2 000 osób rocznie, w 2023 r. było to 1 893 osoby (Policja, dane za 2023 r.).</p>
+              </details>
+            </section>
+
+            <section class="scenario" data-scenario="inv" data-years="5" data-name="Inwalidztwo">
+              <header>
+                <h3>Inwalidztwo</h3>
+                <p>Trwałe kalectwo w wyniku wypadku, np. utrata wzroku, słuchu lub kończyny.</p>
+              </header>
+              <div class="scenario-body">
+                <div class="mini-field">
+                  <details class="year-help">
+                    <summary>Na ile lat zabezpieczyć wydatki?</summary>
+                    <p>Orzeczenie o niezdolności do pracy bywa okresowe: ZUS orzeka je maksymalnie na 5 lat, a potem ocenia stan zdrowia ponownie (ZUS). Dlatego domyślnie liczymy 5 lat i wracamy do tematu przy kolejnym orzeczeniu.</p>
+                  </details>
+                  <input id="y-inv" inputmode="decimal" autocomplete="off" value="5" disabled aria-label="Liczba lat zabezpieczenia przy inwalidztwie">
+                </div>
+                <div class="need">Potrzebna kwota ochrony <b data-need>do obliczenia</b></div>
+                <label class="toggle-line"><input type="checkbox" data-usesav disabled><span>Odlicz oszczędności</span></label>
+                <div class="mini-field">
+                  <label for="c-inv" class="cover-label">Kwota ochrony, którą już masz</label>
+                  <input id="c-inv" inputmode="decimal" autocomplete="off" placeholder="0" disabled>
+                  <div class="cover-bar"><i data-bar></i></div>
+                  <span class="unit" data-cov></span>
+                </div>
+              </div>
+              <div class="gap-box">
+                <label>Tyle brakuje do spokoju</label>
+                <b data-gap>do policzenia</b>
+                <p data-msg>Zaznacz „Siebie”, aby odblokować.</p>
+              </div>
+              <details class="scenario-stats">
+                <summary>Zobacz statystyki</summary>
+                <p>Nie podajemy tu statystyk, bo „inwalidztwo” nie ma jednej definicji. Wypłata zależy od rodzaju zdarzenia, stopnia trwałego uszczerbku i sumy w umowie.</p>
+                <p><b>Dla porównania.</b> W wypadkach drogowych w Polsce ginie mniej niż 2 000 osób rocznie (1 893 w 2023 r.), a znacznie więcej osób doznaje trwałego uszczerbku na zdrowiu (Policja, dane za 2023 r.).</p>
+              </details>
+            </section>
+
+            <section class="scenario" data-scenario="death" data-years="10" data-name="Śmierć">
+              <header>
+                <h3>Śmierć</h3>
+                <p>Zabezpieczenie bliskich po Twojej śmierci.</p>
+              </header>
+              <div class="scenario-body">
+                <div class="mini-field">
+                  <details class="year-help">
+                    <summary>Na ile lat zabezpieczyć bliskich?</summary>
+                    <p>To nasze założenie, nie przepis. 5 lat, gdy partner pracuje, a dzieci są starsze. 10 lat, gdy dzieci są małe albo Twoje dochody były jedyne. Domyślnie liczymy 10 lat, bo tyle zwykle wystarcza, by dom stanął na nogi.</p>
+                  </details>
+                  <input id="y-death" inputmode="decimal" autocomplete="off" value="10" disabled aria-label="Liczba lat zabezpieczenia bliskich po śmierci">
+                </div>
+                <div class="need">Potrzebna kwota ochrony <b data-need>do obliczenia</b></div>
+                <label class="toggle-line"><input type="checkbox" data-usesav disabled><span>Odlicz oszczędności</span></label>
+                <div class="mini-field">
+                  <label for="c-death" class="cover-label">Kwota ochrony, którą już masz</label>
+                  <input id="c-death" inputmode="decimal" autocomplete="off" placeholder="0" disabled>
+                  <div class="cover-bar"><i data-bar></i></div>
+                  <span class="unit" data-cov></span>
+                </div>
+              </div>
+              <div class="gap-box">
+                <label>Tyle brakuje do spokoju</label>
+                <b data-gap>do policzenia</b>
+                <p data-msg>Zaznacz „Bliskich”, aby odblokować.</p>
+              </div>
+              <details class="scenario-stats">
+                <summary>Zobacz statystyki</summary>
+                <p>Statystyki zgonów nie mówią nic o Twojej sytuacji, dlatego ich tu nie podajemy. Wypłata zależy od sumy na życie i osób, które wskazujesz jako uposażone.</p>
+                <p><b>Dla porównania.</b> W wypadkach drogowych w Polsce ginie mniej niż 2 000 osób rocznie, w 2023 r. było to 1 893 osoby (Policja, dane za 2023 r.).</p>
+              </details>
+            </section>
+          </div>
+
+          <details class="bmi-caveat">
+            <summary>Trzy rzeczy, o których warto wiedzieć</summary>
+            <p><b>Dwie różne sumy.</b> Ochrona na życie wypłaca bliskim po śmierci, a suma na poważne zachorowanie trafia do Ciebie po diagnozie. To nie to samo i jedno nie zastępuje drugiego.</p>
+            <p><b>Karencja i wyłączenia.</b> Pierwsze miesiące mogą mieć karencję, a część schorzeń bywa wyłączona. Warto czytać definicje zdarzeń, nie tylko sumę.</p>
+            <p><b>ZUS poza kalkulacją.</b> Świadczenia z ZUS zwykle pokrywają tylko część potrzeby, dlatego ich tu nie doliczamy.</p>
+          </details>
+
+          <div class="form-actions">
+            <button class="btn accent" type="button" id="calc-gap">Sprawdź moją ochronę →</button>
+            <span class="hint">Wyników nie sumujemy: to trzy różne, niezależne sytuacje.</span>
+          </div>
+          <p class="form-msg" id="gap-msg" hidden role="status"></p>
+        </div>
+
+        <section class="result" id="gap-summary" hidden>
+          <div class="sum-panel">
+            <div class="sum-text">
+              <h3 id="sumh">Twój poziom zabezpieczenia</h3>
+              <p id="sumsub" aria-live="polite"></p>
+              <div class="forecast-compare" id="forecast-compare" hidden></div>
+              <div class="result-hero compact" id="gap-hero">
+                <small>Największa luka</small>
+                <b class="result-hero-value" id="gap-big">0 zł</b>
+                <span id="gap-big-sub"></span>
+              </div>
+              <div class="cover-chart" id="cover-chart"></div>
+            </div>
+          </div>
+
+          <ul class="action-list" id="gap-actions"></ul>
+          <div class="cost-card" id="gap-cost" hidden></div>
+          <p class="hint" style="margin-top:18px">
+            Kalkulator ma charakter poglądowy: kwoty liczymy na dziś, a w umowie sumę
+            zwykle chroni indeksacja. Świadczeń z ZUS i dochodu partnera nie uwzględniamy.
+            Zakres ochrony określają warunki umowy.
+          </p>
+
+        </section>
+      </div>
+
+      <div class="next-bar" id="gap-next" hidden>
+        <div>
+          <b>Wiesz już, ile brakuje.</b>
+          <p>Ostatni krok: sprawdź, jak może zostać oceniony Twój wniosek. Został 1 moduł, około 3 do 5 minut.</p>
+        </div>
+        <a class="btn accent" href="modul-4-zdolnosc.html">Przejdź do modułu 4: ocena wniosku →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji. Dane pozostają w Twojej przeglądarce.</p>
+    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a></p>
+    <p>Doradca: Krzysztof Gonet · tel. <a href="tel:+48510464331">510 464 331</a></p>
+    <p class="foot-rights">© 2026 planspokoju.pl · Wszelkie prawa zastrzeżone.</p>
+  </div>
+</footer>
+
+<script src="app.js?v=96"></script>
+</body>
+</html>

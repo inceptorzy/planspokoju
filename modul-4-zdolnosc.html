@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003b6c">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<link rel="preload" href="assets/fonts/source-sans-3-400-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plan spokoju">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Moduł 4: Ocena wniosku | Plan spokoju">
+<meta property="og:description" content="Cztery krótkie kroki do spokoju: ryzyko, wydatki, ochrona i ocena wniosku. Bez konta i bez wysyłania danych.">
+<meta property="og:url" content="https://planspokoju.pl/modul-4-zdolnosc.html">
+<meta property="og:image" content="https://planspokoju.pl/assets/og.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Moduł 4: Ocena wniosku | Plan spokoju</title>
+<link rel="stylesheet" href="styles.css?v=88">
+</head>
+<body data-page="capacity">
+<a class="skip-link" href="#main">Przejdź do treści</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html" aria-label="planspokoju.pl, strona główna">
+      <span class="brand-lockup">
+        <span class="brand-kicker">4 etapy <b>1 plan</b></span>
+        <span class="brand-word">planspokoju.pl</span>
+      </span>
+    </a>
+    <nav class="steps" aria-label="Moduły analizy">
+      <a href="modul-1-ryzyko.html" data-step="1"><span>1</span>Ryzyko</a>
+      <a href="modul-2-wydatki.html" data-step="2"><span>2</span>Wydatki</a>
+      <a href="modul-3-luka.html" data-step="3"><span>3</span>Ochrona</a>
+      <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Wniosek</a>
+    </nav>
+  </div>
+</header>
+
+<section class="locked-screen" id="locked-screen" hidden>
+  <div class="wrap">
+    <div class="locked-card">
+      <div class="lock-icon" aria-hidden="true">🔒</div>
+      <h1>Ten moduł jeszcze na Ciebie czeka</h1>
+      <p id="locked-text">Moduły odblokowują się po kolei. Najpierw ukończ poprzedni krok.</p>
+      <a class="btn" id="locked-back" href="modul-3-luka.html">Wróć do poprzedniego kroku</a>
+    </div>
+  </div>
+</section>
+
+<main id="module-body">
+  <section class="module">
+    <div class="wrap">
+      <div class="module-head">
+        <p class="eyebrow">Moduł 4 z 4 · Ocena wniosku</p>
+        <h1>Wiedz wcześniej, jak oceniony zostanie Twój wniosek.</h1>
+        <p class="lead">
+          Pytania z klasycznej ankiety medycznej plus dwa o sporty i pracę
+          w trudnych warunkach, bez żargonu. Zobaczysz, czy Twój wniosek przejdzie
+          standardowo, czy potrzebne będą badania lub indywidualna ocena.
+        </p>
+        <blockquote class="welcome-quote">
+          <p>„Nie liczą się lata w Twoim życiu. Liczy się życie w Twoich latach.”</p>
+          <footer>Abraham Lincoln</footer>
+        </blockquote>
+        <p class="prep-note"><b>Przygotuj:</b> daty rozpoznań i zabiegów oraz listę przyjmowanych leków, jeśli je masz.</p>
+        <details class="bmi-caveat">
+          <summary>Co z tego zyskasz?</summary>
+          <p>Spokój, że nie składasz wniosku na oślep, oraz listę dokumentów, które
+          warto przygotować. Dowiesz się też, kiedy lepiej poczekać niż ryzykować
+          odmowę.</p>
+        </details>
+      </div>
+
+      <form class="card q-form" id="capacity-form" style="margin-top:30px" novalidate>
+        <div class="q-intro">
+          <p class="eyebrow" style="color:var(--teal-dark)">Klasyczna ankieta medyczna</p>
+          <h2>Odpowiedz na to, o co zapytają we wniosku</h2>
+          <p class="micro-note">Znaczna liczba wniosków przechodzi standardowo. Sprawdź, czy Twój.</p>
+          <p class="hint">
+            Poniższe pytania pochodzą z ankiety, którą wypełnia się przy wniosku
+            o ochronę na życie. Odpowiadaj spokojnie, nic nie jest wysyłane,
+            a wynik służy tylko Tobie.
+          </p>
+          <p class="live-count" id="cap-counter">Odpowiedziano 0 z 14 pytań.</p>
+        </div>
+
+        <section class="q-block">
+          <div class="q-head"><span class="q-num" aria-hidden="true">1</span><h3>Wniosek w przeszłości</h3></div>
+          <p class="q-text">
+            Czy Twój wniosek o objęcie ochroną na życie został
+            kiedykolwiek odroczony, odrzucony lub przyjęty na warunkach innych niż
+            wnioskowane?
+          </p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="prevDecision" value="yes"><span>Tak</span></label>
+            <label class="choice"><input type="radio" name="prevDecision" value="no"><span>Nie</span></label>
+          </div>
+        </section>
+
+        <section class="q-block">
+          <div class="q-head"><span class="q-num" aria-hidden="true">2</span><h3>Waga, wzrost i palenie</h3></div>
+          <div class="field-grid" style="margin-top:14px">
+            <div class="field">
+              <label for="cap-weight">Waga (kg)</label>
+              <input id="cap-weight" name="weight" type="number" inputmode="decimal" min="35" max="250" step="0.1" placeholder="np. 78">
+            </div>
+            <div class="field">
+              <label for="cap-height">Wzrost (cm)</label>
+              <input id="cap-height" name="height" type="number" inputmode="numeric" min="120" max="220" placeholder="np. 175">
+            </div>
+            <div class="field">
+              <span class="field-label">Czy palisz papierosy lub tytoń?</span>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="smoking" value="yes"><span>Tak</span></label>
+                <label class="choice"><input type="radio" name="smoking" value="no"><span>Nie</span></label>
+              </div>
+            </div>
+          </div>
+          <p class="hint" id="cap-body-note" hidden>Wzrost i wagę przenieśliśmy z modułu 1. Możesz je poprawić.</p>
+        </section>
+
+        <section class="q-block">
+          <div class="q-head"><span class="q-num" aria-hidden="true">3</span><h3>Zwolnienia i zdolność do pracy</h3></div>
+          <p class="q-text">
+            Czy dotyczy Cię któraś z tych sytuacji: obecne zwolnienie lekarskie,
+            zwolnienie dłuższe niż 10 kolejnych dni w ciągu ostatnich trzech lat
+            (poza grypą i przeziębieniem), orzeczona częściowa lub całkowita
+            niezdolność do pracy, stwierdzona niepełnosprawność?
+          </p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="sickLeave" value="yes"><span>Tak</span></label>
+            <label class="choice"><input type="radio" name="sickLeave" value="no"><span>Nie</span></label>
+          </div>
+        </section>
+
+        <section class="q-block">
+          <div class="q-head"><span class="q-num" aria-hidden="true">4</span><h3>Leczenie w ostatnich 10 latach</h3></div>
+          <p class="q-text">
+            Czy w ciągu ostatnich 10 lat zdarzyło się leczenie lub konsultacja
+            lekarska z powodu:
+          </p>
+          <div class="q-items">
+            <div class="q-item">
+              <p>a) zawału serca, chorób układu krążenia, choroby wieńcowej, podwyższonego ciśnienia krwi, innych chorób serca, udaru mózgu, cukrzycy, chorób układu oddechowego z niewydolnością oddechową lub dusznością?</p>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="histCardio" value="yes"><span>Tak</span></label>
+                <label class="choice"><input type="radio" name="histCardio" value="no"><span>Nie</span></label>
+              </div>
+            </div>
+            <div class="q-item">
+              <p>b) nowotworu, czerniaka, guza, torbieli, polipów, cyst, zmian węzłów chłonnych, zmian skórnych, które pojawiły się lub zmieniły w ciągu ostatnich 12 miesięcy albo krwawiły?</p>
+              <details class="why-ask"><summary>Dlaczego pytamy</summary><p>To pytanie dotyczy zmian, które nie mają jeszcze diagnozy. W ankiecie liczy się termin i wynik badania, a nie domysł. Jeśli coś Cię niepokoi, lepiej najpierw to sprawdzić, niż odkładać wniosek.</p></details>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="histCancer" value="yes"><span>Tak</span></label>
+                <label class="choice"><input type="radio" name="histCancer" value="no"><span>Nie</span></label>
+              </div>
+            </div>
+            <div class="q-item">
+              <p>c) chorób przewodu pokarmowego, chorób wątroby, chorób trzustki, chorób zakaźnych (WZW typu B lub C, HIV), chorób tarczycy, nadnerczy, przysadki mózgowej?</p>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="histDigestive" value="yes"><span>Tak</span></label>
+                <label class="choice"><input type="radio" name="histDigestive" value="no"><span>Nie</span></label>
+              </div>
+            </div>
+            <div class="q-item">
+              <p>d) chorób nerek, chorób układu moczowo-płciowego?</p>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="histKidney" value="yes"><span>Tak</span></label>
+                <label class="choice"><input type="radio" name="histKidney" value="no"><span>Nie</span></label>
+              </div>
+            </div>
+            <div class="q-item">
+              <p>e) stwardnienia rozsianego, chorób neurologicznych, padaczki, zaburzeń psychicznych (w tym nerwicy), uzależnienia od alkoholu lub używania narkotyków?</p>
+              <details class="why-ask"><summary>Dlaczego pytamy</summary><p>Pytanie brzmi szeroko, ale ocena zależy od rozpoznania, leczenia i aktualnego stanu. Warto odpowiadać zgodnie z dokumentacją, bez interpretowania na swoją korzyść ani na swoją niekorzyść.</p></details>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="histNeuro" value="yes"><span>Tak</span></label>
+                <label class="choice"><input type="radio" name="histNeuro" value="no"><span>Nie</span></label>
+              </div>
+            </div>
+            <div class="q-item">
+              <p>f) chorób układu kostnego, chorób i urazów stawów, rwy kulszowej, dyskopatii kręgosłupa?</p>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="histJoints" value="yes"><span>Tak</span></label>
+                <label class="choice"><input type="radio" name="histJoints" value="no"><span>Nie</span></label>
+              </div>
+            </div>
+            <div class="q-item">
+              <p>g) wad wzroku powyżej 8 dioptrii, jedno- lub obustronnej ślepoty, jaskry, zaćmy lub wad słuchu?</p>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="histSenses" value="yes"><span>Tak</span></label>
+                <label class="choice"><input type="radio" name="histSenses" value="no"><span>Nie</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="q-block">
+          <div class="q-head"><span class="q-num" aria-hidden="true">5</span><h3>Aktualne leczenie i diagnostyka</h3></div>
+          <p class="q-text">
+            Czy oczekujesz na leczenie, operację lub inne wyniki badań, albo jesteś
+            w trakcie diagnostyki lub leczenia?
+          </p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="pending" value="yes"><span>Tak</span></label>
+            <label class="choice"><input type="radio" name="pending" value="no"><span>Nie</span></label>
+          </div>
+        </section>
+
+        <section class="q-block">
+          <div class="q-head"><span class="q-num" aria-hidden="true">6</span><h3>Choroby w rodzinie</h3></div>
+          <p class="q-text">
+            Czy w Twojej rodzinie (matka, ojciec, brat, siostra) zdiagnozowano przed
+            60. rokiem życia nowotwór, zawał serca, udar mózgu, cukrzycę, wadę wrodzoną
+            lub chorobę dziedziczną?
+          </p>
+          <details class="why-ask"><summary>Dlaczego pytamy</summary><p>Chodzi o najbliższą rodzinę i wczesny wiek zachorowania. To informacja, którą i tak warto znać: pozwala wcześniej zaplanować badania kontrolne.</p></details>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="family" value="yes"><span>Tak</span></label>
+            <label class="choice"><input type="radio" name="family" value="no"><span>Nie</span></label>
+          </div>
+        </section>
+
+        <section class="q-block">
+          <div class="q-head"><span class="q-num" aria-hidden="true">7</span><h3>Sporty wysokiego ryzyka</h3></div>
+          <p class="q-text">
+            Czy uprawiasz sporty wysokiego ryzyka, na przykład wspinaczkę, nurkowanie,
+            sporty motorowe, spadochroniarstwo albo lotniarstwo?
+          </p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="riskySport" value="yes"><span>Tak</span></label>
+            <label class="choice"><input type="radio" name="riskySport" value="no"><span>Nie</span></label>
+          </div>
+        </section>
+
+        <section class="q-block">
+          <div class="q-head"><span class="q-num" aria-hidden="true">8</span><h3>Praca w trudnych warunkach</h3></div>
+          <p class="q-text">
+            Czy pracujesz na wysokości, pod wodą, z maszynami albo w innym środowisku
+            o podwyższonym ryzyku wypadku?
+          </p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="riskyWork" value="yes"><span>Tak</span></label>
+            <label class="choice"><input type="radio" name="riskyWork" value="no"><span>Nie</span></label>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button class="btn accent" type="submit">Sprawdź swoją ścieżkę →</button>
+          <span class="hint">To nie jest wniosek ani decyzja o przyznaniu ochrony.</span>
+        </div>
+        <p class="form-msg" id="cap-msg" hidden role="status"></p>
+      </form>
+
+      <section class="result" id="capacity-result" hidden>
+        <div class="cap-result-head">
+          <div>
+            <span class="badge" id="cap-badge">wynik</span>
+            <h2 class="result-title" id="cap-title" style="margin-top:10px">Twoja ścieżka</h2>
+            <p class="result-lead" id="cap-lead" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="result-hero compact">
+          <small>Przewidywana ścieżka</small>
+          <b class="result-hero-value small" id="cap-big">Standard</b>
+          <span id="cap-big-sub"></span>
+        </div>
+        <div class="stat-grid" id="cap-stats"></div>
+        <p class="hint" id="cap-path-note" hidden></p>
+
+        <div class="what-if" id="cap-what-if" hidden>
+          <h3>Co zmieni jedna decyzja?</h3>
+          <p class="hint">Kliknij wariant i zobacz, jak zmieni się ścieżka. To symulacja, nie obietnica decyzji towarzystwa.</p>
+          <div class="what-if-btns" id="cap-what-if-btns"></div>
+          <p class="what-if-out" id="cap-what-if-out" aria-live="polite"></p>
+        </div>
+        <h3 style="margin-top:28px;font-size:19px">Co wpływa na ocenę</h3>
+        <ul class="action-list" id="cap-factors"></ul>
+        <h3 style="margin-top:28px;font-size:19px">Jak przygotować się do wniosku</h3>
+        <ul class="action-list" id="cap-actions"></ul>
+        <div class="risk-banner compact">
+          <b>Ankieta to nie formalność</b>
+          <p>Zatajenie choroby może być podstawą do odmowy wypłaty.</p>
+          <details><summary>Pokaż szczegóły</summary><p>
+            W pytaniach przy wniosku odpowiadaj wyczerpująco i zgodnie z prawdą.
+            To narzędzie nie zastępuje pełnej ankiety ani indywidualnej oceny wniosku.
+          </p></details>
+        </div>
+      </section>
+
+      <section class="handoff" id="handoff" hidden>
+        <h2>Twój plan jest gotowy. Ostatni krok robimy razem.</h2>
+        <p>
+          Składkę oblicza doradca na podstawie Twoich wyników i indywidualnej
+          oceny wniosku. Ty nie musisz nic więcej liczyć. Poniżej masz
+          podsumowanie, które wystarczy pokazać lub przekazać dalej.
+        </p>
+        <p class="handoff-contract">
+          <b>Umówmy się na piętnaście minut.</b> Najpierw Ty mówisz, co chcesz mieć
+          z głowy, potem patrzymy na Twoje liczby i sprawdzamy, co da się zrobić.
+          Nic nie musisz decydować na miejscu.
+        </p>
+        <div class="summary-grid" id="final-summary"></div>
+        <p class="summary-sentence">Cztery liczby, które streszczają Twoją sytuację. Pokaż je doradcy, resztę policzy razem z Tobą.</p>
+        <ul class="handoff-list" id="handoff-list"></ul>
+
+        <div class="handoff-questions">
+          <p class="hq-title">Trzy pytania, które warto mieć w głowie</p>
+          <ul>
+            <li><b>Co dziś najbardziej chcesz mieć z głowy?</b> Nazwij to jednym zdaniem, nawet jeśli brzmi banalnie.</li>
+            <li><b>Ile miesięcznie możesz przeznaczyć na spokój?</b> Tyle, żeby nie rezygnować z innych planów.</li>
+            <li><b>Kiedy chcesz podjąć decyzję?</b> I kto jeszcze powinien zobaczyć te liczby?</li>
+          </ul>
+        </div>
+
+        <div class="commit" id="commit-block">
+          <p class="commit-title">Co zrobisz w następnym kroku?</p>
+          <label><input type="checkbox" name="nextStep" value="docs"> Przygotuję ostatnie wyniki badań i listę leków</label>
+          <label><input type="checkbox" name="nextStep" value="call"> Zadzwonię do doradcy i omówię wynik</label>
+          <label><input type="checkbox" name="nextStep" value="send"> Wyślę wynik do doradcy</label>
+        </div>
+
+        <div class="handoff-actions">
+          <a class="btn" href="tel:+48510464331">Zadzwoń: 510 464 331</a>
+          <button class="btn ghost" type="button" id="print-plan">Pobierz one-pager (PDF)</button>
+          <button class="btn ghost" type="button" id="share-plan">Wyślij podsumowanie</button>
+          <button class="link-btn" type="button" id="copy-plan">Kopiuj podsumowanie</button>
+          <a class="link-btn" href="index.html">Wróć na stronę główną</a>
+        </div>
+
+        <aside class="advisor-dossier" id="advisor-dossier" hidden aria-live="polite">
+          <p class="ad-kicker">Dossier doradcy</p>
+          <h3>Krzysztof Gonet</h3>
+          <p class="ad-role">Doradca ds. ochrony życia i zdrowia</p>
+          <dl class="ad-facts">
+            <div><dt>Specjalizacja</dt><dd>ochrona życia i zdrowia, analiza potrzeb, wnioski i dokumentacja medyczna</dd></div>
+            <div><dt>Jak pracuje</dt><dd>najpierw Twoje priorytety i liczby, potem zakres i składka, decyzja bez pośpiechu</dd></div>
+            <div><dt>Kontakt</dt><dd><a href="tel:+48510464331">510 464 331</a></dd></div>
+          </dl>
+          <p class="ad-note">Rozmowa jest bezpłatna i bez zobowiązań. Doradca nie musi nic sprzedawać, żeby pomóc Ci uporządkować plan.</p>
+          <div class="ad-actions">
+            <a class="btn" href="tel:+48510464331">Zadzwoń: 510 464 331</a>
+            <button class="btn ghost" type="button" id="advisor-dossier-close">Zamknij</button>
+          </div>
+        </aside>
+        <p class="hint" style="color:#b9c7da;margin-top:10px">PDF zapiszesz w oknie wydruku: jako drukarkę wybierz „Zapisz jako PDF”.</p>
+        <p class="hint" id="copy-msg" style="color:#b9c7da;margin-top:12px" role="status"></p>
+      </section>
+
+      <div class="next-bar" id="capacity-next" hidden>
+        <div>
+          <b>Wszystkie cztery kroki za Tobą.</b>
+          <p>Masz komplet informacji. Doradca zamieni je w konkretną ofertę.</p>
+        </div>
+                  <button class="btn accent" type="button" id="advisor-dossier-btn" aria-controls="advisor-dossier" aria-expanded="false">Porozmawiaj z doradcą →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji. Dane pozostają w Twojej przeglądarce.</p>
+    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a></p>
+    <p>Doradca: Krzysztof Gonet · tel. <a href="tel:+48510464331">510 464 331</a></p>
+    <p class="foot-rights">© 2026 planspokoju.pl · Wszelkie prawa zastrzeżone.</p>
+  </div>
+</footer>
+
+<section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
+
+<script src="app.js?v=96"></script>
+</body>
+</html>

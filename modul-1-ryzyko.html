@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003b6c">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<link rel="preload" href="assets/fonts/source-sans-3-400-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plan spokoju">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Moduł 1: Analiza ryzyka | Plan spokoju">
+<meta property="og:description" content="Cztery krótkie kroki do spokoju: ryzyko, wydatki, ochrona i ocena wniosku. Bez konta i bez wysyłania danych.">
+<meta property="og:url" content="https://planspokoju.pl/modul-1-ryzyko.html">
+<meta property="og:image" content="https://planspokoju.pl/assets/og.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Moduł 1: Analiza ryzyka | Plan spokoju</title>
+<link rel="stylesheet" href="styles.css?v=88">
+</head>
+<body data-page="risk">
+<a class="skip-link" href="#main">Przejdź do treści</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html" aria-label="planspokoju.pl, strona główna">
+      <span class="brand-lockup">
+        <span class="brand-kicker">4 etapy <b>1 plan</b></span>
+        <span class="brand-word">planspokoju.pl</span>
+      </span>
+    </a>
+    <nav class="steps" aria-label="Moduły analizy">
+      <a href="modul-1-ryzyko.html" data-step="1"><span>1</span>Ryzyko</a>
+      <a href="modul-2-wydatki.html" data-step="2"><span>2</span>Wydatki</a>
+      <a href="modul-3-luka.html" data-step="3"><span>3</span>Ochrona</a>
+      <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Wniosek</a>
+    </nav>
+  </div>
+</header>
+
+<section class="locked-screen" id="locked-screen" hidden>
+  <div class="wrap">
+    <div class="locked-card">
+      <div class="lock-icon" aria-hidden="true">🔒</div>
+      <h1>Ten moduł jeszcze na Ciebie czeka</h1>
+      <p id="locked-text">Moduły odblokowują się po kolei. Najpierw ukończ poprzedni krok.</p>
+      <a class="btn" id="locked-back" href="index.html">Wróć do poprzedniego kroku</a>
+    </div>
+  </div>
+</section>
+
+<main id="module-body">
+  <section class="module">
+    <div class="wrap">
+      <div class="module-head">
+        <p class="eyebrow">Moduł 1 z 4 · Analiza ryzyka</p>
+        <h1>Co naprawdę wpływa na Twoje zdrowie.</h1>
+        <p class="lead">
+          Sprawdzisz, które czynniki z Twojego trybu życia, pracy i historii rodzinnej
+          zwiększają ryzyko nowotworu, zawału i udaru. Bez procentów: dostajesz
+          listę tego, co dotyczy Ciebie, i pierwszy krok do zmiany.
+        </p>
+        <blockquote class="welcome-quote">
+          <p>„Zdrowie jest pierwszym bogactwem.”</p>
+          <footer>Ralph Waldo Emerson</footer>
+        </blockquote>
+        <p class="prep-note"><b>Przygotuj:</b> wzrost i wagę. Reszta to krótkie pytania o tryb życia i zdrowie.</p>
+
+        <details class="bmi-caveat risk-stats-more">
+          <summary>Liczby, które warto znać</summary>
+          <div class="stat-row risk-intro-stats">
+            <div class="stat">
+              <b>37%</b>
+              <span>zgonów w Polsce to choroby układu krążenia, w tym zawał i udar</span>
+            </div>
+            <div class="stat">
+              <b>27%</b>
+              <span>zgonów to nowotwory</span>
+            </div>
+            <div class="stat">
+              <b>57%</b>
+              <span>orzeczeń o całkowitej niezdolności do pracy to nowotwory i choroby układu krążenia</span>
+            </div>
+          </div>
+          <p class="source-line">
+            Źródło: GUS, struktura zgonów w 2023 r. oraz ZUS, orzeczenia lekarzy orzeczników
+            o niezdolności do pracy w 2024 r.
+            <a href="https://www.zus.pl/documents/10182/39599/Orzeczenia+lekarzy+orzecznik%C3%B3w+ZUS+o+niezdolno%C5%9Bci+do+pracy+wydane+w+2024+roku.pdf" target="_blank" rel="noopener">Raport ZUS →</a>
+          </p>
+        </details>
+      </div>
+
+      <form class="card" id="risk-form" style="margin-top:30px" novalidate>
+        <div class="step-head">
+          <span class="step-count" id="risk-step-count">Krok 1 z 3</span>
+          <div class="step-track" role="progressbar" aria-label="Postęp ankiety ryzyka" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><i id="risk-step-fill"></i></div>
+          <span class="step-note" id="risk-step-note">Zaznaczono 0 z 16 czynników</span>
+        </div>
+
+        <div class="risk-step" data-step="1">
+        <div class="section-label">
+          <h2>Jak masz na imię?</h2>
+          <span>opcjonalnie</span>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="first-name">Imię</label>
+            <input id="first-name" name="firstName" type="text" maxlength="40" autocomplete="given-name" placeholder="np. Marek">
+            <span class="hint">Pojawi się w podsumowaniu i na wydruku PDF.</span>
+          </div>
+          <div class="field">
+            <span class="field-label">Płeć</span>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="gender" value="female"><span>Kobieta</span></label>
+              <label class="choice"><input type="radio" name="gender" value="male"><span>Mężczyzna</span></label>
+            </div>
+            <span class="hint">Dzięki temu skupimy się na ryzykach, które dotyczą Twojej płci.</span>
+          </div>
+        </div>
+        <p class="micro-note" id="risk-hello" hidden></p>
+
+        <div class="section-label" style="margin-top:26px">
+          <h2>Twoje ciało</h2>
+          <span>BMI wyliczamy z wzrostu i wagi</span>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="height">Wzrost (cm)</label>
+            <input id="height" name="height" type="number" inputmode="numeric" min="120" max="220" value="175" required>
+          </div>
+          <div class="field">
+            <label for="weight">Waga (kg)</label>
+            <input id="weight" name="weight" type="number" inputmode="decimal" min="35" max="250" value="70" required>
+          </div>
+        </div>
+        <p class="bmi-live" id="bmi-out" aria-live="polite">BMI 22,9, w normie.</p>
+        <p class="micro-note" id="bmi-micro" hidden></p>
+        <p class="hint" style="margin-top:6px">
+          Nadwaga (BMI od 25 do 29,9) i otyłość (BMI 30 i więcej) to jeden z czynników ryzyka.
+          BMI nie ocenia składu ciała ani kondycji, jest tylko prostym wskaźnikiem przesiewowym.
+        </p>
+
+        <details class="bmi-caveat">
+          <summary>Sylwetka atletyczna lub kulturystyczna?</summary>
+          <p>
+            Przy dużej masie mięśniowej BMI zawyża otłuszczenie: osoba z niskim tłuszczem
+            i rozbudowanymi mięśniami może wypaść jako nadwaga. Jeśli to Twój przypadek,
+            zaznacz poniższe pole, a nie policzymy BMI jako czynnika ryzyka.
+          </p>
+          <label class="check">
+            <input type="checkbox" id="muscular" name="muscular" value="1">
+            <span><b>Mam dużo masy mięśniowej</b><br>Na przykład siłownia, sport siłowy, kulturystyka.</span>
+          </label>
+        </details>
+        <div class="step-nav">
+          <span class="hint">Wzrost i waga wystarczą, żeby przejść dalej.</span>
+          <button class="btn accent" type="button" data-step-next="2">Dalej: styl życia →</button>
+        </div>
+        </div>
+
+        <div class="risk-step" data-step="2" hidden>
+        <p class="micro-note" id="risk-micro" hidden></p>
+
+        <div class="calc-section">
+          <div class="section-label">
+            <h2>Czynniki trybu życia</h2>
+            <span>zaznacz te, które Cię dotyczą</span>
+          </div>
+          <div class="check-grid">
+            <label class="check">
+              <input type="checkbox" name="factors" value="smoking">
+              <span><b>Palenie tytoniu</b><br>Palę lub paliłem regularnie.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="alcohol">
+              <span><b>Alkohol</b><br>Każda dawka podnosi ryzyko. Zaznacz, jeśli pijesz alkohol.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="processed">
+              <span><b>Wysoko przetworzone jedzenie</b><br>Wędliny, kiełbasy, fast food, słone przekąski.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="sweets">
+              <span><b>Słodycze i słodzone napoje</b><br>Cola, energetyki, cukier kilka razy w tygodniu.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="frying">
+              <span><b>Smażenie i frytura</b><br>Potrawy smażone często, olej używany wielokrotnie.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="inactivity">
+              <span><b>Mało ruchu</b><br>Poniżej 150 minut umiarkowanej aktywności tygodniowo.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="shortSleep">
+              <span><b>Krótki sen</b><br>Śpię mniej niż 7 godzin na dobę.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="stress">
+              <span><b>Przewlekły stres</b><br>Praca, finanse lub sytuacja rodzinna.</span>
+            </label>
+          </div>
+          <p class="hint" style="margin-top:12px">
+            Pytamy tylko o czynniki, dla których istnieją wiarygodne dane. Nie oceniamy
+            wieku ani wyników badań. One również wpływają na ryzyko.
+          </p>
+        </div>
+
+        <div class="calc-section">
+          <div class="section-label">
+            <h2>Praca i środowisko</h2>
+            <span>zaznacz, jeśli dotyczy</span>
+          </div>
+          <div class="check-grid">
+            <label class="check">
+              <input type="checkbox" name="factors" value="nightShift">
+              <span><b>Praca zmianowa w nocy</b><br>Nocne zmiany lub praca w systemie zmianowym.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="pesticides">
+              <span><b>Pestycydy, herbicydy, opryski</b><br>Praca w rolnictwie, ogrodnictwie lub częste stosowanie oprysków.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="airRadon">
+              <span><b>Smog, spaliny lub radon w domu</b><br>Ruchliwa ulica, piec węglowy, piwnica bez pomiaru radonu.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="workDust">
+              <span><b>Azbest, pył krzemionkowy, spaliny diesla</b><br>Budownictwo, kopalnie, warsztat, stary azbest w otoczeniu.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn ghost" type="button" data-step-back="1">← Wstecz</button>
+          <button class="btn accent" type="button" data-step-next="3">Dalej: rodzina →</button>
+        </div>
+        </div>
+
+        <div class="risk-step" data-step="3" hidden>
+        <div class="calc-section">
+          <div class="section-label">
+            <h2>Genetyka i rodzina</h2>
+            <span>zaznacz, jeśli wiesz</span>
+          </div>
+          <div class="check-grid">
+            <label class="check">
+              <input type="checkbox" name="factors" value="familyCancer">
+              <span><b>Nowotwór w rodzinie przed 50. rokiem życia</b><br>U rodzica, rodzeństwa lub dziecka.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="familyHeart">
+              <span><b>Zawał lub udar u rodzica albo rodzeństwa w młodym wieku</b><br>U mężczyzny przed 55. rokiem życia, u kobiety przed 65.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="familyDiabetes">
+              <span><b>Cukrzyca typu 2 w rodzinie</b><br>U rodzica lub rodzeństwa.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="factors" value="geneMutation">
+              <span><b>Potwierdzona mutacja genetyczna</b><br>Na przykład BRCA1, BRCA2, zespół Lyncha albo hipercholesterolemia rodzinna.</span>
+            </label>
+          </div>
+          <p class="hint" style="margin-top:12px">
+            Pytamy o to, co wiesz. Brak takich informacji nie znaczy, że ryzyko nie występuje.
+            Potwierdzoną mutację stwierdza badanie genetyczne, a nie sam wywiad rodzinny.
+          </p>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn ghost" type="button" data-step-back="2">← Wstecz</button>
+        </div>
+        <div class="form-actions">
+          <button class="btn accent" type="submit">Pokaż moje ryzyko →</button>
+          <span class="hint">To ocena jakościowa, nie procentowe prawdopodobieństwo ani diagnoza.</span>
+        </div>
+        </div>
+      </form>
+
+      <section class="result" id="risk-result" hidden>
+        <div class="result-head">
+          <div>
+            <h2 class="result-title" id="risk-title">Twoja lista czynników</h2>
+            <p class="result-lead" id="risk-lead" aria-live="polite"></p>
+          </div>
+          <div class="result-hero">
+            <small>Twoje czynniki</small>
+            <b class="result-hero-value" id="risk-big">0</b>
+            <span id="risk-big-sub">z 16 możliwych</span>
+          </div>
+        </div>
+
+        <div class="risk-banner">
+          <b>Brak czynników nie oznacza braku ryzyka.</b>
+          <p>Wiek, genetyka i środowisko działają niezależnie od stylu życia.</p>
+        </div>
+
+        <p class="risk-legend">
+          <b>Status</b> mówi tylko, czy z listy występuje choć jeden czynnik.
+          To nie jest ocena nasilenia ani szansa zachorowania: liczy się obecność,
+          a nie to, jak często coś robisz.
+        </p>
+
+        <p class="bmi-sep" id="risk-bmi-note" hidden></p>
+
+        <div class="risk-list" id="risk-domains"></div>
+
+        <div class="what-if" id="risk-what-if" hidden></div>
+
+        <div class="cancer-links" id="risk-cancers" hidden></div>
+
+        <div class="bridge" id="risk-bridge" hidden></div>
+
+      </section>
+
+      <div class="next-bar" id="risk-next" hidden>
+        <div>
+          <b>Masz gotowy pierwszy krok.</b>
+          <p>Teraz policz, ile naprawdę potrzebujesz każdego miesiąca. Zostały 3 moduły, około 10 minut.</p>
+        </div>
+        <a class="btn accent" href="modul-2-wydatki.html">Przejdź do modułu 2: wydatki →</a>
+      </div>
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Na czym opieramy powiązania</h2>
+        <p class="hint">
+          Lista czynników i opis ich związku z chorobami opierają się na materiałach
+          Światowej Organizacji Zdrowia, World Cancer Research Fund, Europejskiego
+          Towarzystwa Kardiologicznego i American Heart Association. To treść
+          edukacyjna, a nie indywidualna porada medyczna.
+        </p>
+        <ul class="source-list">
+          <li><a href="https://www.who.int/news-room/fact-sheets/detail/cancer" target="_blank" rel="noopener">WHO: Cancer fact sheet (2026)</a></li>
+          <li><a href="https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)" target="_blank" rel="noopener">WHO: Cardiovascular diseases (2025)</a></li>
+          <li><a href="https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-red-processed-meat/" target="_blank" rel="noopener">World Cancer Research Fund: mięso czerwone i przetworzone</a></li>
+          <li><a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight" target="_blank" rel="noopener">WHO: nadwaga i otyłość</a></li>
+          <li><a href="https://academic.oup.com/eurheartj/article/42/34/3227/6358713" target="_blank" rel="noopener">ESC: wytyczne prewencji chorób sercowo-naczyniowych (2021)</a></li>
+          <li><a href="https://newsroom.heart.org/news/sleep-matters-duration-timing-quality-and-more-may-affect-cardiovascular-disease-risk" target="_blank" rel="noopener">American Heart Association: sen a ryzyko sercowo-naczyniowe (2025)</a></li>
+          <li><a href="https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-sugar-sweetened-drinks" target="_blank" rel="noopener">World Cancer Research Fund: napoje słodzone</a></li>
+          <li><a href="https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-fast-foods" target="_blank" rel="noopener">World Cancer Research Fund: fast food i żywność wysoko przetworzona</a></li>
+          <li><a href="https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Monographs-On-The-Identification-Of-Carcinogenic-Hazards-To-Humans/Night-Shift-Work-2020" target="_blank" rel="noopener">IARC: praca zmianowa w nocy (monografia, 2020)</a></li>
+          <li><a href="https://www.who.int/news-room/fact-sheets/detail/radon-and-health" target="_blank" rel="noopener">WHO: radon a zdrowie</a></li>
+          <li><a href="https://publications.iarc.who.int/Book-And-Report-Series/Iarc-Monographs-On-The-Identification-Of-Carcinogenic-Hazards-To-Humans/Outdoor-Air-Pollution-2015" target="_blank" rel="noopener">IARC: zanieczyszczenie powietrza (monografia)</a></li>
+          <li><a href="https://www.thelancet.com/journals/lanonc/article/PIIS1470-2045(15)70134-8/fulltext" target="_blank" rel="noopener">IARC: pestycydy i herbicydy, przegląd dowodów</a></li>
+          <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK385521/" target="_blank" rel="noopener">IARC: emisje z wysokotemperaturowego smażenia</a></li>
+          <li><a href="https://www.cancer.gov/types/lung/hp/lung-prevention-pdq" target="_blank" rel="noopener">National Cancer Institute: profilaktyka raka płuca</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji. Dane pozostają w Twojej przeglądarce.</p>
+    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a></p>
+    <p>Doradca: Krzysztof Gonet · tel. <a href="tel:+48510464331">510 464 331</a></p>
+    <p class="foot-rights">© 2026 planspokoju.pl · Wszelkie prawa zastrzeżone.</p>
+  </div>
+</footer>
+
+<script src="app.js?v=96"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# systemowe i lokalne
+.DS_Store
+Thumbs.db
+*.log
+
+# zrzuty i pliki robocze
+artifacts/
+shot-*.png
+
+# zależności, jeśli kiedyś pojawią się narzędzia
+node_modules/

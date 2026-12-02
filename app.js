@@ -1,0 +1,3155 @@
+/* Plan spokoju: wspólna logika czterech modułów.
+   Wszystkie obliczenia wykonują się lokalnie w przeglądarce. */
+
+(() => {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const money = (n) => Math.round(n).toLocaleString("pl-PL") + " zł";
+  const num = (value) => {
+    if (typeof value === "number") return isFinite(value) ? Math.max(0, value) : 0;
+    const parsed = parseFloat(String(value || "").replace(/\s|\u00a0/g, "").replace(",", "."));
+    return isFinite(parsed) && parsed > 0 ? parsed : 0;
+  };
+  const inputMoney = (n) => (n ? Math.round(n).toLocaleString("pl-PL") : "");
+
+  /* Duża liczba na wyjściu z modułu: liczy się w górę, żeby wynik był nagrodą,
+     a nie kolejnym wierszem tabeli. Przy ograniczonym ruchu pokazujemy od razu. */
+  function countUp(el, to, format, duration = 900) {
+    if (!el) return;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const target = Math.max(0, Number(to) || 0);
+    if (reduce || !target) {
+      el.textContent = format(target);
+      return;
+    }
+    const start = performance.now();
+    function frame(now) {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = format(target * eased);
+      if (progress < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* =========================================================
+     Postęp i odblokowywanie modułów
+     ========================================================= */
+
+  const KEY = "planSpokoju.v2";
+  const PAGES = {
+    1: "modul-1-ryzyko.html",
+    2: "modul-2-wydatki.html",
+    3: "modul-3-luka.html",
+    4: "modul-4-zdolnosc.html",
+  };
+  const NAMES = {
+    1: "analiza ryzyka",
+    2: "analiza wydatków",
+    3: "analiza ochrony",
+    4: "ocena wniosku",
+  };
+  const PAGE_NUM = { risk: 1, expenses: 2, gap: 3, capacity: 4 };
+
+  let store = loadStore();
+
+  /* ---------- Płeć klienta do odmiany zwrotów ---------- */
+
+  /* Imiona męskie zakończone na -a, których nie traktujemy jak żeńskich. */
+  const MALE_NAMES_WITH_A = new Set(["kuba", "barnaba", "bonawentura", "kosma", "jarema", "dyzma", "żegota"]);
+
+  function clientGender() {
+    /* Zaznaczona płeć ma pierwszeństwo przed zgadywaniem z imienia. */
+    const chosen = store && store.data && store.data.gender;
+    if (chosen === "f" || chosen === "m") return chosen;
+    const name = String((store && store.data && store.data.name) || "").trim().toLowerCase();
+    if (!name) return "";
+    const first = name.split(/\s+/)[0];
+    if (MALE_NAMES_WITH_A.has(first)) return "m";
+    return /a$/.test(first) ? "f" : "m";
+  }
+
+  /* g("zaznaczyłeś", "zaznaczyłaś") zwraca formę zgodną z imieniem z modułu 1. */
+  const g = (male, female) => (clientGender() === "f" ? female : male);
+
+  /* Priorytety z ekranu powitalnego muszą wracać w wynikach. Inaczej użytkownik
+     wykonuje pracę, której produkt nigdzie nie używa. */
+  const PRIORITY_NOTES = {
+    risk: (label) =>
+      `Na Twojej liście priorytetów pierwsze miejsce zajmuje „${label}”. Ten krok pokazuje, co je wspiera, a co osłabia.`,
+    expenses: (label) =>
+      `„${label}” było wysoko na Twojej liście. Ta kwota jest jego ceną: tyle potrzeba, żeby codzienność została bez zmian.`,
+    gap: (label) =>
+      `${g("Zacząłeś", "Zaczęłaś")} od „${label}”. W wyniku patrz przede wszystkim na sytuację, która je zabezpiecza.`,
+    capacity: (label) =>
+      `„${label}” wymaga wniosku, który przejdzie. Ten krok sprawdza, czy są ku temu warunki.`,
+    plan: (label) =>
+      `${g("Zacząłeś", "Zaczęłaś")} od „${label}”, dlatego plan poniżej ustawiamy wokół tej potrzeby.`,
+  };
+
+  const topPriority = () => (priorities()[0] || "");
+
+  function paintPriorityNote(host, where) {
+    if (!host) return;
+    const label = topPriority();
+    const old = $(".priority-note", host);
+    if (!label || !PRIORITY_NOTES[where]) {
+      if (old) old.remove();
+      return;
+    }
+    const note = old || document.createElement("p");
+    note.className = "priority-note";
+    note.textContent = PRIORITY_NOTES[where](label);
+    if (!old) host.insertBefore(note, host.firstChild);
+  }
+
+  /* Elementy z data-gender="forma męska|forma żeńska" podmieniamy przy starcie. */
+  function paintGender() {
+    $$("[data-gender]").forEach((el) => {
+      const parts = el.dataset.gender.split("|");
+      if (parts.length !== 2) return;
+      el.textContent = clientGender() === "f" ? parts[1] : parts[0];
+    });
+  }
+
+
+  function loadStore() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
+      const loaded = { progress: raw.progress || {}, data: raw.data || {} };
+
+      // Moduł 1 nie liczy już punktów. Stary wynik procentowy usuwamy,
+      // żeby nie wracał w podsumowaniu dla doradcy.
+      if (loaded.data.risk && !Array.isArray(loaded.data.risk.groups)) {
+        delete loaded.data.risk;
+        delete loaded.progress[1];
+        try {
+          localStorage.setItem(KEY, JSON.stringify(loaded));
+        } catch {
+          /* brak dostępu do localStorage, działamy dalej bez zapisu */
+        }
+      }
+
+      return loaded;
+    } catch {
+      return { progress: {}, data: {} };
+    }
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(store));
+    } catch {
+      /* tryb prywatny: postęp nie zostanie zapisany, strona nadal działa */
+    }
+  }
+
+  /* Ukończenie kroku poznajemy nie tylko po zapisanej fladze, ale też po jego
+     danych. Dzięki temu krok nie blokuje się, gdy zapis flagi nie doszedł
+     (np. po wyczyszczeniu części pamięci przeglądarki). */
+  const hasStepData = (n) => {
+    const d = store.data || {};
+    if (n === 1) return !!d.risk;
+    if (n === 2) {
+      // Liczy się wysłany wynik, a nie same wpisywane kwoty.
+      return !!(d.expensesTotal > 0 || d.expensesByCategory);
+    }
+    if (n === 3) return !!d.gap;
+    return false;
+  };
+  const isDone = (n) => !!store.progress[n] || hasStepData(n);
+  const isUnlocked = (n) => n === 1 || isDone(n - 1);
+  const doneCount = () => [1, 2, 3, 4].filter(isDone).length;
+
+  function complete(n) {
+    // Flagę zapisujemy zawsze, także gdy dane kroku już istnieją.
+    if (!store.progress[n]) {
+      store.progress[n] = true;
+      persist();
+    }
+    paintChrome();
+  }
+
+  function saveData(patch) {
+    Object.assign(store.data, patch);
+    persist();
+  }
+
+  function firstIncomplete() {
+    let n = 1;
+    while (n < 4 && isDone(n)) n++;
+    return n;
+  }
+
+  function paintChrome() {
+    const current = PAGE_NUM[document.body.dataset.page] || 0;
+
+    $$("[data-step]").forEach((link) => {
+      const n = +link.dataset.step;
+      link.classList.toggle("is-current", n === current);
+      link.classList.toggle("is-done", isDone(n));
+      link.classList.toggle("is-locked", !isUnlocked(n));
+    });
+
+    const done = doneCount();
+    const fill = $("#progress-fill");
+    if (fill) fill.style.width = (done / 4) * 100 + "%";
+    const pct = $("#progress-pct");
+    if (pct) pct.textContent = done === 0 ? "0 z 4 modułów" : `${done} z 4 modułów`;
+    const eta = $("#progress-eta");
+    if (eta) {
+      eta.textContent = [
+        "około 15 do 20 minut",
+        "zostało około 10 minut",
+        "zostało około 6 minut",
+        "zostały około 3 do 5 minut",
+        "wszystko gotowe",
+      ][done];
+    }
+
+    const track = $("#progress-track");
+    if (track) track.setAttribute("aria-valuenow", String(done));
+
+    $$("[data-tile]").forEach((tile) => {
+      const n = +tile.dataset.tile;
+      const unlocked = isUnlocked(n);
+      const finished = isDone(n);
+
+      tile.classList.toggle("is-locked", !unlocked);
+      tile.classList.toggle("is-done", finished);
+      tile.dataset.locked = unlocked ? "" : "1";
+
+      const state = $("[data-tile-state]", tile);
+      const cta = $("[data-tile-cta]", tile);
+      if (finished) {
+        state.textContent = "Ukończony";
+        cta.textContent = "Zobacz wynik";
+      } else if (unlocked) {
+        state.textContent = "Gotowy";
+        cta.textContent = "Rozpocznij";
+      } else {
+        state.textContent = "Zablokowany";
+        cta.textContent = "Najpierw krok " + (n - 1);
+      }
+    });
+
+    const start = $("[data-start-link]");
+    if (start) start.textContent = done > 0 ? "Wróć do swojego planu →" : "Zacznij od pierwszego kroku →";
+
+    const over = $("#start-over");
+    if (over) over.hidden = done === 0;
+  }
+
+  function guardModule(n) {
+    if (isUnlocked(n)) return true;
+
+    const body = $("#module-body");
+    const screen = $("#locked-screen");
+    if (body) body.hidden = true;
+    if (screen) screen.hidden = false;
+
+    const target = firstIncomplete();
+    const text = $("#locked-text");
+    if (text) {
+      text.textContent =
+        `Aby odblokować moduł ${n} (${NAMES[n]}), ` +
+        `najpierw ukończ moduł ${target}: ${NAMES[target]}. ` +
+        "To kilka minut, a każdy krok opiera się na poprzednim.";
+    }
+    const back = $("#locked-back");
+    if (back) {
+      back.href = PAGES[target];
+      back.textContent = `Przejdź do modułu ${target}`;
+    }
+    return false;
+  }
+
+  document.addEventListener("click", (e) => {
+    const tile = e.target.closest("[data-tile][data-locked='1']");
+    if (!tile) return;
+    e.preventDefault();
+    const state = $("[data-tile-state]", tile);
+    if (!state) return;
+    const n = +tile.dataset.tile;
+    state.textContent = "Najpierw ukończ krok " + (n - 1);
+    setTimeout(paintChrome, 1800);
+  });
+
+  /* =========================================================
+     MODUŁ 1: ryzyko zdrowotne
+     Ocena jakościowa: liczy się obecność czynnika, nie procent.
+     ========================================================= */
+
+  const RISK_FACTORS = {
+    smoking: {
+      label: "Palenie tytoniu",
+      short: "palenie tytoniu",
+      head: "Największy czynnik, który możesz zmienić.",
+      note: "Palenie to jeden z najsilniejszych czynników ryzyka nowotworów (m.in. płuca, jamy ustnej, pęcherza) oraz zawału i udaru.",
+    },
+    alcohol: {
+      label: "Alkohol",
+      short: "alkohol",
+      head: "Nie ma dawki, która nie podnosi ryzyka.",
+      note: "Każda dawka alkoholu zwiększa ryzyko nowotworów, m.in. jamy ustnej, przełyku, wątroby, jelita grubego i piersi. Bezpieczny poziom nie został ustalony. Przy zawale i udarze znaczenie ma ilość i tryb picia.",
+    },
+    overweight: {
+      label: "Nadwaga lub otyłość",
+      short: "nadwaga",
+      head: "Nadmiar tłuszczu zwiększa ryzyko kilkunastu nowotworów.",
+      note: "Nadmiar tkanki tłuszczowej zwiększa ryzyko m.in. raka jelita grubego, piersi po menopauzie i nerki, a także zawału i udaru.",
+    },
+    processed: {
+      label: "Wysoko przetworzone jedzenie",
+      short: "przetworzone jedzenie",
+      head: "Wędlina i kiełbasa to nie to samo co mięso.",
+      note: "Mięso przetworzone (wędliny, kiełbasy) ma udowodniony związek z rakiem jelita grubego. W tych produktach zwraca się uwagę na dodatki, przede wszystkim azotyn sodu (E250): mogą z niego powstawać związki, które IARC uznaje za prawdopodobnie rakotwórcze. Im rzadziej sięgasz po wędliny i kiełbasy, tym mniej tego narażenia.",
+    },
+    sweets: {
+      label: "Słodycze i słodzone napoje",
+      short: "słodycze i słodzone napoje",
+      head: "Cukier działa głównie przez nadwagę.",
+      note: "Cola, energetyki i słodycze same nie są potwierdzonymi czynnikami rakotwórczymi. Sprzyjają nadwadze, a otyłość zwiększa ryzyko kilkunastu nowotworów i chorób serca.",
+    },
+    frying: {
+      label: "Smażenie na wielokrotnie używanym oleju",
+      short: "smażenie i frytura",
+      head: "Stary olej zmienia skład tłuszczu.",
+      note: "Dowody są ograniczone i zależą od sposobu smażenia. Olej wielokrotnie podgrzewany tworzy tłuszcze trans, które podnoszą zły cholesterol i ryzyko zawału. Z przegrzanego tłuszczu uwalnia się akroleina, drażniąca drogi oddechowe. W frytkach i chipsach powstaje akrylamid, który IARC uznaje za prawdopodobnie rakotwórczy u ludzi. Świeży olej i niższa temperatura zmniejszają ten problem.",
+    },
+    inactivity: {
+      label: "Mało ruchu",
+      short: "mało ruchu",
+      head: "Ruch działa na wszystkie trzy obszary.",
+      note: "Brak regularnej aktywności zwiększa ryzyko raka jelita grubego i piersi oraz zawału i udaru.",
+    },
+    shortSleep: {
+      label: "Krótki sen",
+      short: "krótki sen",
+      head: "Sen poniżej 7 godzin podnosi ciśnienie.",
+      note: "Sen krótszy niż 7 godzin wiąże się z wyższym ryzykiem nadciśnienia, zawału i udaru.",
+    },
+    stress: {
+      label: "Przewlekły stres",
+      short: "przewlekły stres",
+      head: "Przewlekły stres psuje sen i podnosi ciśnienie.",
+      note: "Przewlekły stres wiąże się z wyższym ryzykiem chorób sercowo-naczyniowych, częściowo przez ciśnienie krwi, sen i nawyki.",
+    },
+    nightShift: {
+      label: "Praca zmianowa w nocy",
+      short: "praca nocna",
+      head: "Noc zaburza sen i gospodarkę hormonalną.",
+      note: "IARC klasyfikuje pracę nocną jako prawdopodobnie rakotwórczą (grupa 2A). Dowody u ludzi są ograniczone i dotyczą głównie raka piersi i prostaty. Praca nocna wpływa też na sen i ciśnienie.",
+    },
+    pesticides: {
+      label: "Pestycydy, herbicydy, opryski",
+      short: "pestycydy",
+      head: "Dotyczy wybranych substancji, nie każdego oprysku.",
+      note: "Dla wybranych substancji, między innymi glifosatu i malationu, IARC wskazuje prawdopodobny związek z chłoniakiem nieziarniczym. To nie dotyczy każdego preparatu.",
+    },
+    airRadon: {
+      label: "Smog, spaliny lub radon w domu",
+      short: "powietrze i radon",
+      head: "Radon w domu nie ma zapachu.",
+      note: "Zanieczyszczenie powietrza i radon to potwierdzone przyczyny raka płuca (IARC grupa 1). Radon i palenie działają łącznie, dając efekt większy niż osobno.",
+    },
+    workDust: {
+      label: "Azbest, pył krzemionkowy, spaliny diesla",
+      short: "pyły i azbest",
+      head: "Pyły z pracy zostają w płucach na lata.",
+      note: "To potwierdzone przyczyny raka płuca (IARC grupa 1). Azbest dodatkowo powoduje międzybłoniaka. Znaczenie ma stałe narażenie w pracy.",
+    },
+    familyCancer: {
+      label: "Nowotwór w rodzinie przed 50. rokiem życia",
+      short: "nowotwór w rodzinie",
+      head: "Rodzinna historia to nie wyrok, ale warto ją znać.",
+      note: "Nowotwór u rodzica, rodzeństwa lub dziecka przed 50. rokiem życia zwiększa ryzyko zachorowania. Część takich przypadków wiąże się z dziedziczonymi mutacjami, na przykład BRCA1, BRCA2 albo zespołem Lyncha. Wiedza o nich pozwala wcześniej zacząć badania kontrolne.",
+    },
+    familyHeart: {
+      label: "Zawał lub udar u rodzica albo rodzeństwa w młodym wieku",
+      short: "choroby serca w rodzinie",
+      head: "Wczesny zawał w rodzinie zmienia punkt startu.",
+      note: "Zawał lub udar u rodzica albo rodzeństwa przed 55. rokiem życia (mężczyźni) lub 65. (kobiety) to uznany czynnik ryzyka chorób sercowo-naczyniowych. Część rodzin obciąża wysoki cholesterol dziedziczony, czyli hipercholesterolemia rodzinna.",
+    },
+    familyDiabetes: {
+      label: "Cukrzyca typu 2 w rodzinie",
+      short: "cukrzyca w rodzinie",
+      head: "Cukrzyca w rodzinie podnosi ryzyko serca i udaru.",
+      note: "Cukrzyca typu 2 u rodzica lub rodzeństwa zwiększa ryzyko zachorowania. Nieleczona cukrzyca uszkadza naczynia krwionośne i podnosi ryzyko zawału oraz udaru.",
+    },
+    geneMutation: {
+      label: "Potwierdzona mutacja genetyczna",
+      short: "potwierdzona mutacja",
+      head: "Wynik badania genetycznego zmienia plan badań.",
+      note: "Potwierdzona mutacja w genach BRCA1 lub BRCA2 zwiększa ryzyko raka piersi, jajnika i prostaty. Zespół Lyncha zwiększa ryzyko raka jelita grubego i endometrium. Hipercholesterolemia rodzinna podnosi ryzyko zawału. To rozpoznania potwierdzane badaniem genetycznym, a nie samym wywiadem rodzinnym.",
+    },
+  };
+
+  const RISK_GROUPS = [
+    {
+      key: "cancer",
+      name: "Nowotwór",
+      factors: ["smoking", "alcohol", "overweight", "processed", "sweets", "frying", "inactivity", "nightShift", "pesticides", "airRadon", "workDust", "familyCancer", "geneMutation"],
+    },
+    {
+      key: "heart",
+      name: "Zawał serca",
+      factors: ["smoking", "alcohol", "overweight", "processed", "sweets", "frying", "inactivity", "shortSleep", "stress", "nightShift", "airRadon", "familyHeart", "familyDiabetes", "geneMutation"],
+    },
+    {
+      key: "stroke",
+      name: "Udar mózgu",
+      factors: ["smoking", "alcohol", "overweight", "processed", "sweets", "frying", "inactivity", "shortSleep", "stress", "nightShift", "airRadon", "familyHeart", "familyDiabetes"],
+    },
+  ];
+
+  /* Na liście jest 16 pozycji. BMI liczymy osobno, bo wynika z danych, a nie
+     z zaznaczenia. Dzięki temu licznik w kroku 1 i wynik mówią to samo. */
+  const RISK_TOTAL = Object.keys(RISK_FACTORS).filter((key) => key !== "overweight").length;
+
+  const RISK_EVIDENCE = {
+    strong: { label: "mocne dowody", cls: "ev-strong" },
+    moderate: { label: "umiarkowane dowody", cls: "ev-moderate" },
+    limited: { label: "ograniczone dowody", cls: "ev-limited" },
+  };
+
+  const RISK_STRENGTH = {
+    smoking: "strong",
+    alcohol: "strong",
+    overweight: "strong",
+    processed: "strong",
+    inactivity: "strong",
+    airRadon: "strong",
+    workDust: "strong",
+    sweets: "moderate",
+    shortSleep: "moderate",
+    nightShift: "moderate",
+    frying: "limited",
+    stress: "limited",
+    pesticides: "limited",
+    familyCancer: "strong",
+    familyHeart: "strong",
+    geneMutation: "strong",
+    familyDiabetes: "moderate",
+  };
+
+  const CANCER_LINKS = [
+    { name: "Rak płuca", factors: ["smoking", "airRadon", "workDust", "frying"], note: "Palenie odpowiada za większość przypadków. Radon, smog i pyły zawodowe działają dodatkowo, a palenie z radonem daje efekt większy niż suma obu. Opary z wysokotemperaturowego smażenia IARC uznaje za prawdopodobnie rakotwórcze, ale dowody u ludzi są tu ograniczone." },
+    { name: "Rak jelita grubego", factors: ["processed", "alcohol", "overweight", "inactivity", "sweets", "familyCancer", "geneMutation"], note: "Mięso przetworzone i alkohol to potwierdzone czynniki. Nadwaga i brak ruchu zwiększają ryzyko. Rodzinna historia oraz zespół Lyncha podnoszą je wyraźnie." },
+    { name: "Rak piersi", sex: "female", factors: ["alcohol", "overweight", "nightShift", "inactivity", "familyCancer", "geneMutation"], note: "Alkohol i nadwaga po menopauzie to potwierdzone czynniki. Praca nocna ma dowody ograniczone. Nowotwór piersi w rodzinie przed 50. rokiem życia i mutacje BRCA1 lub BRCA2 zwiększają ryzyko znacznie." },
+    { name: "Rak jajnika", sex: "female", factors: ["geneMutation", "familyCancer"], note: "Najsilniejszy związek dotyczy mutacji BRCA1 i BRCA2 oraz nowotworów jajnika i piersi w rodzinie." },
+    { name: "Rak prostaty", sex: "male", factors: ["nightShift", "pesticides"], note: "Związki opisywane w badaniach, ale dowody u ludzi są ograniczone." },
+    { name: "Rak pęcherza", factors: ["smoking", "airRadon"], note: "Palenie jest najsilniejszym czynnikiem. Zanieczyszczenie powietrza ma dowody ograniczone." },
+    { name: "Rak jamy ustnej, przełyku i wątroby", factors: ["smoking", "alcohol"], note: "Alkohol i palenie działają łącznie, szczególnie w jamie ustnej i przełyku." },
+    { name: "Rak nerki", factors: ["overweight", "smoking"], note: "Nadwaga i palenie to potwierdzone czynniki ryzyka." },
+    { name: "Rak trzustki", factors: ["overweight"], note: "Nadmiar tkanki tłuszczowej jest potwierdzonym czynnikiem ryzyka." },
+    { name: "Rak endometrium", sex: "female", factors: ["overweight"], note: "Nadmiar tkanki tłuszczowej jest potwierdzonym czynnikiem ryzyka. Nowotwór dotyczy kobiet." },
+    { name: "Chłoniak nieziarniczy", factors: ["pesticides"], note: "Dotyczy wybranych pestycydów, nie wszystkich preparatów." },
+  ];
+
+  /* Status nie ocenia nasilenia: mówi tylko, czy dany czynnik z listy występuje.
+     Liczba wypitych kieliszków czy papierosów nie zmienia etykiety, bo nie o to tu chodzi. */
+  const RISK_STATUS = {
+    none: { label: "Brak czynników z listy", cls: "lvl-neutral" },
+    elevated: { label: "Czynniki obecne", cls: "lvl-neutral" },
+    high: { label: "Czynniki obecne", cls: "lvl-neutral" },
+  };
+
+  const riskStatus = (count) => (count === 0 ? "none" : count < 3 ? "elevated" : "high");
+
+  function riskBmi(height, weight) {
+    return weight / Math.pow(height / 100, 2);
+  }
+
+  function bmiLabel(bmi) {
+    if (bmi < 18.5) return "niedowaga";
+    if (bmi < 25) return "w normie";
+    if (bmi < 30) return "nadwaga";
+    return "otyłość";
+  }
+
+  function initRisk() {
+    const form = $("#risk-form");
+    if (!form) return;
+
+    const heightEl = $("#height");
+    const weightEl = $("#weight");
+    const bmiOut = $("#bmi-out");
+    const nameEl = $("#first-name");
+    if (nameEl && store.data.name) nameEl.value = store.data.name;
+
+    // Płeć zapamiętujemy od razu: z niej wynikają nowotwory w podsumowaniu.
+    const savedGender = store.data.gender;
+    if (savedGender) {
+      const wanted = savedGender === "f" ? "female" : "male";
+      const radio = form.querySelector(`input[name="gender"][value="${wanted}"]`);
+      if (radio) radio.checked = true;
+    }
+    $$('input[name="gender"]', form).forEach((radio) => {
+      radio.addEventListener("change", () => {
+        saveData({ gender: radio.value === "female" ? "f" : "m" });
+        paintGender();
+      });
+    });
+
+    const muscleEl = $("#muscular");
+
+    /* Trzy krótkie serie pytań zamiast jednej długiej listy: po każdej widać metę. */
+    const steps = $$(".risk-step", form);
+    const stepCount = $("#risk-step-count");
+    const stepFill = $("#risk-step-fill");
+    const stepNote = $("#risk-step-note");
+
+    function paintStepProgress() {
+      const boxes = $$('input[name="factors"]', form);
+      const checked = boxes.filter((box) => box.checked).length;
+      if (stepNote) stepNote.textContent = `Zaznaczono ${checked} z ${boxes.length} czynników`;
+      if (stepFill) stepFill.style.width = (boxes.length ? (checked / boxes.length) * 100 : 0) + "%";
+    }
+
+    function showStep(n) {
+      const next = clamp(n, 1, steps.length);
+      steps.forEach((step) => { step.hidden = +step.dataset.step !== next; });
+      if (stepCount) stepCount.textContent = `Krok ${next} z ${steps.length}`;
+      const stepBar = $(".step-track", form);
+      if (stepBar) stepBar.setAttribute("aria-valuenow", String(next));
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    $$("[data-step-next]", form).forEach((btn) => {
+      btn.addEventListener("click", () => showStep(+btn.dataset.stepNext));
+    });
+    $$("[data-step-back]", form).forEach((btn) => {
+      btn.addEventListener("click", () => showStep(+btn.dataset.stepBack));
+    });
+    form.addEventListener("change", paintStepProgress);
+    form.addEventListener("change", paintRiskMicro);
+    paintStepProgress();
+
+    /* Mikro-odpowiedź po imieniu i płci: produkt od razu mówi, co policzy. */
+    function paintHello() {
+      const hello = $("#risk-hello");
+      if (!hello) return;
+      const name = String((nameEl && nameEl.value) || "").trim().split(/\s+/)[0];
+      const who = clientGender() === "f" ? "kobiet" : clientGender() === "m" ? "mężczyzn" : "Twojej płci";
+      hello.hidden = false;
+      hello.textContent =
+        (name ? name + ", sprawdzimy" : "Sprawdzimy") +
+        " trzy obszary: nowotwór, zawał i udar. Najpierw to, co możesz zmienić. " +
+        "Pokażemy nowotwory, które dotyczą " + who + ".";
+    }
+
+    /* Mikro-odpowiedź po pierwszym czynniku: nadzieja i konkret przed wynikiem. */
+    function paintRiskMicro() {
+      const micro = $("#risk-micro");
+      if (!micro) return;
+      const boxes = $$('input[name="factors"]', form);
+      const checked = boxes.filter((box) => box.checked);
+      if (!checked.length) {
+        micro.hidden = true;
+        micro.textContent = "";
+        return;
+      }
+      const smoking = checked.some((box) => box.value === "smoking");
+      micro.hidden = false;
+      micro.textContent =
+        (checked.length === 1
+          ? "Masz pierwszy czynnik. Jeden to punkt startowy, nie wyrok."
+          : `Masz ${checked.length} czynniki. Każdy kolejny zawęża obraz.`) +
+        (smoking ? " Palenie jest jednocześnie tym, które najszybciej się odwraca." : "");
+    }
+
+    if (nameEl) nameEl.addEventListener("input", paintHello);
+    $$('input[name="gender"]', form).forEach((radio) => radio.addEventListener("change", paintHello));
+    paintHello();
+
+    function paintBmi() {
+      const height = clamp(+heightEl.value || 175, 120, 220);
+      const weight = clamp(+weightEl.value || 70, 35, 250);
+      const bmi = riskBmi(height, weight);
+      const value = bmi.toFixed(1).replace(".", ",");
+      const muscular = !!(muscleEl && muscleEl.checked);
+      const counts = bmi >= 25 && !muscular;
+      bmiOut.textContent = `BMI ${value}, ${bmiLabel(bmi)}.` +
+        (counts
+          ? " To czynnik ryzyka w tej analizie."
+          : bmi >= 25
+            ? " Przy sylwetce atletycznej BMI bywa zawyżone, więc nie liczymy go jako czynnika."
+            : "");
+      bmiOut.classList.toggle("is-risk", counts);
+      const bmiMicro = $("#bmi-micro");
+      if (bmiMicro) {
+        bmiMicro.hidden = false;
+        bmiMicro.textContent = bmi < 18.5
+          ? "BMI poniżej 18,5. Warto sprawdzić przyczynę, a nie tylko samą wagę."
+          : counts
+            ? "Nadmiar tkanki tłuszczowej to jeden z niewielu czynników, które możesz zmienić."
+            : "To dobry punkt startowy, ale nie cała historia. Liczy się też to, czego nie widać w BMI.";
+      }
+    }
+
+    [heightEl, weightEl].forEach((el) => {
+      el.addEventListener("input", paintBmi);
+      // Wpisana domyślna liczba znika po kliknięciu w pole, żeby nie usuwać jej Backspacem.
+      el.dataset.fallback = el.value;
+      el.addEventListener("focus", () => {
+        if (el.value === el.dataset.fallback) el.value = "";
+      });
+      el.addEventListener("blur", () => {
+        if (el.value.trim() === "") el.value = el.dataset.fallback;
+        paintBmi();
+      });
+    });
+    if (muscleEl) muscleEl.addEventListener("change", paintBmi);
+    paintBmi();
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const data = new FormData(form);
+      const height = clamp(+data.get("height") || 175, 120, 220);
+      const weight = clamp(+data.get("weight") || 70, 35, 250);
+      const bmi = riskBmi(height, weight);
+      const selected = data.getAll("factors").filter((key) => RISK_FACTORS[key]);
+      const muscular = !!(muscleEl && muscleEl.checked);
+      const gender = String(data.get("gender") || savedGender || "");
+      const genderCode = gender === "female" ? "f" : gender === "male" ? "m" : (store.data.gender || "");
+
+      const result = computeRisk({ bmi, factors: selected, muscular, gender: genderCode });
+      renderRisk(result);
+
+      saveData({
+        name: String(data.get("firstName") || "").trim(),
+        gender: genderCode,
+        risk: {
+          bmi: Math.round(bmi * 10) / 10,
+          height: Math.round(height),
+          weight: Math.round(weight * 10) / 10,
+          muscular,
+          of: RISK_TOTAL,
+          totalFactors: result.totalUnique,
+          factors: result.present,
+          groups: result.groups.map((group) => ({
+            key: group.key,
+            name: group.name,
+            status: group.status,
+            count: group.count,
+          })),
+        },
+      });
+
+      complete(1);
+      $("#risk-next").hidden = false;
+      $("#risk-result").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function computeRisk(d) {
+    /* Lista ma 16 pozycji. BMI nie dopisujemy do niej, bo jest liczone z danych,
+       a nie zaznaczone. Wchodzi jednak do obszarów i nowotworów, bo tam działa. */
+    const present = [...new Set(d.factors)].filter((key) => RISK_FACTORS[key] && key !== "overweight");
+    const bmiCounts = d.bmi >= 25 && !d.muscular;
+    const has = (key) => present.includes(key) || (key === "overweight" && bmiCounts);
+
+    const groups = RISK_GROUPS.map((group) => {
+      const keys = group.factors.filter(has);
+      return {
+        key: group.key,
+        name: group.name,
+        max: group.factors.length,
+        count: keys.length,
+        status: riskStatus(keys.length),
+        factors: keys.map((key) => ({ key, ...RISK_FACTORS[key] })),
+      };
+    });
+
+    // Nowotwory dopasowujemy do płci: prostata tylko u mężczyzn, pierś i jajnik u kobiet.
+    const gender = d.gender || clientGender();
+    const cancers = CANCER_LINKS
+      .filter((link) => !link.sex || !gender || (link.sex === "female" ? "f" : "m") === gender)
+      .map((link) => ({
+        name: link.name,
+        note: link.note,
+        factors: link.factors.filter(has),
+      })).filter((link) => link.factors.length);
+
+    return {
+      bmi: Math.round(d.bmi * 10) / 10,
+      muscular: !!d.muscular,
+      bmiCounts,
+      present,
+      totalUnique: present.length,
+      groups,
+      cancers,
+    };
+  }
+
+  function renderRisk(data) {
+    const result = $("#risk-result");
+    result.hidden = false;
+
+    $("#risk-title").textContent = "Twoja lista czynników";
+    let lead = data.totalUnique
+      ? "Poniżej trzy obszary i krótkie wyjaśnienia. Szczegóły rozwiniesz, jeśli chcesz."
+      : "Nie zaznaczono żadnego czynnika. Poniżej wyjaśniamy, co to oznacza dla każdej z trzech chorób.";
+    if (!data.bmiCounts && data.muscular && data.bmi >= 25) {
+      lead += " BMI pominęliśmy, bo przy sylwetce atletycznej bywa zawyżone.";
+    }
+    $("#risk-lead").textContent = lead;
+
+    countUp($("#risk-big"), data.totalUnique, (value) => `${Math.round(value)} z ${RISK_TOTAL}`, 700);
+    const riskBigSub = $("#risk-big-sub");
+    if (riskBigSub) {
+      riskBigSub.textContent = data.totalUnique
+        ? "czynników z listy, które dotyczą właśnie Ciebie"
+        : "czynników z listy. Dziś nic się nie zapaliło";
+    }
+
+    /* Chmurkę o czynnikach pokazujemy tylko przy pustej liście i prawidłowym BMI. */
+    const riskBanner = document.querySelector(".risk-banner");
+    if (riskBanner) {
+      riskBanner.hidden = !(data.totalUnique === 0 && !data.bmiCounts && data.bmi >= 18.5);
+    }
+
+    /* BMI pokazujemy osobno, żeby licznik 16 i wynik nie mówiły dwóch rzeczy. */
+    const bmiNote = $("#risk-bmi-note");
+    if (bmiNote) {
+      const bmiTxt = Number(data.bmi).toFixed(1).replace(".", ",");
+      if (data.bmiCounts) {
+        bmiNote.hidden = false;
+        bmiNote.textContent = `BMI ${bmiTxt} doliczamy osobno: nie ma go na liście 16 czynników, bo wynika z Twoich danych, a nie z zaznaczenia.`;
+      } else if (data.bmi < 18.5) {
+        bmiNote.hidden = false;
+        bmiNote.textContent = `BMI ${bmiTxt} (niedowaga). Nie liczymy go jako czynnika z listy, ale warto sprawdzić przyczynę.`;
+      } else {
+        bmiNote.hidden = true;
+        bmiNote.textContent = "";
+      }
+    }
+
+    /* Jedna zmiana, którą można wprowadzić od zaraz. Konkret zamiast ogólnej rady. */
+    const whatIf = $("#risk-what-if");
+    if (whatIf) {
+      const parts = [];
+      if (data.present.includes("smoking")) {
+        parts.push("<p><b>Rok bez papierosa</b> wyraźnie obniża ryzyko zawału i udaru. Po dziesięciu latach ryzyko raka płuca jest około o połowę niższe niż u osoby, która nadal pali.</p>");
+      }
+      if (data.bmiCounts) {
+        parts.push("<p><b>Powrót do BMI w normie</b> zmniejsza ryzyko nowotworów związanych z nadmiarem tkanki tłuszczowej i odciąża serce. Już 5 do 10 procent mniej masy ciała zmienia wyniki badań.</p>");
+      }
+      whatIf.hidden = parts.length === 0;
+      whatIf.innerHTML = parts.length
+        ? `<h3>Co jeśli jedna rzecz się zmieni?</h3>${parts.join("")}`
+        : "";
+    }
+
+    paintPriorityNote(result, "risk");
+
+    $("#risk-domains").innerHTML = data.groups.map((group) => {
+      const status = RISK_STATUS[group.status];
+
+      // Na wierzchu krótkie hasła, pełne opisy dopiero po rozwinięciu.
+      const hits = group.factors.length
+        ? `<ul class="risk-hits">${group.factors.map((factor) =>
+            `<li><b>${factor.label}</b><span>${factor.head}</span></li>`).join("")}</ul>`
+        : `<p class="risk-none">Nic z listy Cię tu nie dotyczy. Ryzyko statystyczne nadal istnieje.</p>`;
+
+      const details = group.factors.length
+        ? `<details class="risk-details">
+             <summary>Pokaż szczegóły (${group.factors.length})</summary>
+             <ul class="factor-list">${group.factors.map((factor) => {
+               const ev = RISK_EVIDENCE[RISK_STRENGTH[factor.key]];
+               return `<li><b>${factor.label}</b>${ev ? `<em class="ev ${ev.cls}">${ev.label}</em>` : ""}<span>${factor.note}</span></li>`;
+             }).join("")}</ul>
+           </details>`
+        : "";
+
+      return `
+        <div class="risk-item status-${group.status}">
+          <div class="risk-item-top">
+            <span class="risk-name">${group.name}</span>
+            <span class="risk-level ${status.cls}">${status.label}</span>
+          </div>
+          <p class="risk-count">${group.count} z ${group.max} czynników z listy</p>
+          ${hits}
+          ${details}
+        </div>`;
+    }).join("");
+
+    const cancers = $("#risk-cancers");
+    if (cancers) {
+      cancers.hidden = !data.cancers.length;
+      cancers.innerHTML = data.cancers.length
+        ? `<details class="cancer-details">
+             <summary>Co to znaczy dla konkretnych nowotworów (${data.cancers.length})</summary>
+             <p class="hint">To zestawienie potwierdzonych i prawdopodobnych związków, a nie obliczenie prawdopodobieństwa.</p>
+             <ul class="cancer-list">${data.cancers.map((link) =>
+               `<li><b>${link.name}</b><span>${link.factors.map((key) => RISK_FACTORS[key].label).join(" · ")}</span><p>${link.note}</p></li>`).join("")}</ul>
+           </details>`
+        : "";
+    }
+
+    // Pomost do modułu 3: czynniki zdrowotne zamieniamy na pieniądze.
+    const bridge = $("#risk-bridge");
+    if (bridge) {
+      const top = [...data.groups].sort((a, b) => b.count - a.count)[0];
+      const genitive = { cancer: "nowotworu", heart: "zawału serca", stroke: "udaru mózgu" };
+      bridge.hidden = false;
+      bridge.innerHTML = data.totalUnique
+        ? `<b>Co dalej</b><p>Najczęściej Twoje czynniki dotyczą <strong>${genitive[top.key] || top.name.toLowerCase()}</strong>. W kroku 3 zobaczysz, ile pieniędzy potrzeba, żeby w takiej sytuacji Twój standard życia pozostał na obecnym poziomie.</p>`
+        : "<b>Co dalej</b><p>Twoja lista jest dziś pusta. W kroku 3 sprawdzisz, czy Twoje finanse są równie spokojne.</p>";
+    }
+  }
+
+  /* =========================================================
+     MODUŁ 2: wydatki
+     ========================================================= */
+
+  const CATEGORY_NAMES = {
+    jedzenie: "Jedzenie",
+    mieszkanie: "Mieszkanie i rachunki",
+    transport: "Transport",
+    zdrowie: "Zdrowie",
+    ochrona: "Ochrona i składki",
+    rodzina: "Dzieci i rodzina",
+    rozrywka: "Rozrywka i kultura",
+    abonamenty: "Abonamenty",
+    przyjemnosci: "Przyjemności",
+    zobowiazania: "Zobowiązania",
+  };
+
+  function initExpenses() {
+    const form = $("#expenses-form");
+    if (!form) return;
+
+    const cards = $$(".exp-cat", form);
+    const result = $("#expenses-result");
+    const msg = $("#expenses-msg");
+    const eightEl = $("#e-800plus");
+    const childrenRow = $("#children-row");
+    const childrenEl = $("#e-children");
+    const noteEl = $("#e-800plus-note");
+    const lumpEl = $("#e-lump");
+    const lumpRow = $("#lump-row");
+    const lumpTotal = $("#e-lump-total");
+    let lumpMode = !!store.data.expensesLump;
+
+    /* Dwie serie pytań plus wynik: po każdej widać metę, więc lista nie ciągnie się w nieskończoność. */
+    const expHead = $(".exp-step-head", form);
+    const expSteps = $$(".exp-step", form);
+    const expStepCount = $("#exp-step-count");
+    const expStepFill = $("#exp-step-fill");
+    const expStepNote = $("#exp-step-note");
+    const expStepTrack = $("#exp-step-track");
+    const EXP_STEP_NOTES = ["Najpierw trzy największe kategorie", "Siedem pozostałych kategorii", "Twój wynik"];
+    let expStep = 1;
+
+    const expDone = document.createElement("p");
+    expDone.className = "exp-done";
+    expDone.hidden = true;
+    expDone.textContent = "Odpowiedzi gotowe. Wynik jest poniżej.";
+    if (expHead) expHead.after(expDone);
+
+    const expActions = $(".form-actions", form);
+    const expEdit = document.createElement("button");
+    expEdit.type = "button";
+    expEdit.className = "link-btn";
+    expEdit.textContent = "Zmień odpowiedzi";
+    expEdit.hidden = true;
+    if (expActions) expActions.appendChild(expEdit);
+
+    function showExpStep(n, scroll) {
+      expStep = clamp(n, 1, 3);
+      const question = Math.min(expStep, 2);
+      expSteps.forEach((el) => {
+        el.hidden = expStep === 3 || +el.dataset.expStep !== question;
+      });
+      if (expDone) expDone.hidden = expStep !== 3;
+      if (expStepCount) expStepCount.textContent = `Krok ${expStep} z 3`;
+      if (expStepNote) expStepNote.textContent = EXP_STEP_NOTES[expStep - 1];
+      if (expStepFill) expStepFill.style.width = (expStep / 3) * 100 + "%";
+      if (expStepTrack) expStepTrack.setAttribute("aria-valuenow", String(expStep));
+      if (scroll && expHead) expHead.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    $$("[data-exp-next]", form).forEach((btn) => {
+      btn.addEventListener("click", () => showExpStep(+btn.dataset.expNext, true));
+    });
+    $$("[data-exp-back]", form).forEach((btn) => {
+      btn.addEventListener("click", () => showExpStep(+btn.dataset.expBack, true));
+    });
+    expEdit.addEventListener("click", () => {
+      result.hidden = true;
+      expEdit.hidden = true;
+      showExpStep(1, true);
+    });
+
+    /* Każda kategoria ma dwa tryby: wpisana suma albo rozliczone szczegóły.
+       W trybie szczegółów suma kategorii liczy się z pozycji. */
+    const modes = {};
+    let total = 0;
+    let byCategory = {};
+    let lastFamilyGross = 0;
+    let lastBenefit = 0;
+    let lastExcess = 0;
+
+    const detailInputs = (card) => $$("input[data-exp]", card);
+    const totalInput = (card) => $("input[data-cat-total]", card);
+    const cardFor = (cat) => cards.find((card) => card.dataset.cat === cat);
+
+    function catSum(card) {
+      if (modes[card.dataset.cat] === "details") {
+        return detailInputs(card).reduce((sum, input) => sum + num(input.value), 0);
+      }
+      const field = totalInput(card);
+      return field ? num(field.value) : 0;
+    }
+
+    function isFilled(card) {
+      if (modes[card.dataset.cat] === "details") {
+        return detailInputs(card).some((input) => input.value.trim() !== "");
+      }
+      const field = totalInput(card);
+      return !!field && field.value.trim() !== "";
+    }
+
+    function setMode(cat, mode) {
+      const card = cardFor(cat);
+      if (!card) return;
+      modes[cat] = mode;
+      const isDetails = mode === "details";
+      const rows = $(".exp-rows", card);
+      const toggle = $("[data-toggle]", card);
+      const field = totalInput(card);
+
+      if (rows) rows.hidden = !isDetails;
+      if (field) {
+        field.readOnly = isDetails;
+        field.classList.toggle("is-sum", isDetails);
+      }
+      if (toggle) {
+        toggle.textContent = isDetails ? "Wpisz sumę kategorii" : "Rozwiń szczegóły";
+        toggle.setAttribute("aria-expanded", String(isDetails));
+      }
+    }
+
+    function switchMode(cat) {
+      const card = cardFor(cat);
+      if (!card) return;
+      const toDetails = modes[cat] !== "details";
+
+      if (toDetails) {
+        totalInput(card).value = "";
+        detailInputs(card).forEach((input) => { input.value = ""; });
+      } else {
+        /* Powrót do jednej kwoty: przepisujemy sumę szczegółów. */
+        totalInput(card).value = inputMoney(catSum(card));
+        detailInputs(card).forEach((input) => { input.value = ""; });
+      }
+
+      setMode(cat, toDetails ? "details" : "sum");
+      result.hidden = true;
+      refresh();
+      scheduleSave();
+    }
+
+    function refresh() {
+      total = 0;
+      byCategory = {};
+
+      cards.forEach((card) => {
+        const cat = card.dataset.cat;
+        const amount = catSum(card);
+        byCategory[cat] = (byCategory[cat] || 0) + amount;
+        total += amount;
+
+        const out = $("[data-subtotal]", card);
+        if (out) out.textContent = money(amount);
+
+        const field = totalInput(card);
+        if (field && modes[cat] === "details") field.value = inputMoney(amount);
+
+        card.classList.toggle("is-filled", isFilled(card));
+      });
+
+      // Odliczenie świadczenia 800+ od wydatków na dzieci
+      const familyGross = byCategory.rodzina || 0;
+      const use800 = !!(eightEl && eightEl.checked);
+      const children = childrenEl ? (parseInt(childrenEl.value, 10) || 0) : 0;
+      lastFamilyGross = familyGross;
+      lastBenefit = use800 && children > 0 ? 800 * children : 0;
+      lastExcess = lastBenefit > familyGross ? lastBenefit - familyGross : 0;
+      let deduction = 0;
+      if (use800 && children > 0 && familyGross > 0) {
+        deduction = Math.min(familyGross, 800 * children);
+        byCategory.rodzina = familyGross - deduction;
+        total -= deduction;
+      }
+      if (noteEl) {
+        if (use800 && children > 0 && familyGross > 0) {
+          noteEl.hidden = false;
+          noteEl.textContent = lastExcess > 0
+            ? `Odliczono całość wydatków na dzieci (${money(deduction)}). Świadczenie 800 zł × ${children} daje ${money(lastBenefit)}, więc ${money(lastExcess)} zostaje w budżecie.`
+            : `Odliczono ${money(deduction)} (800 zł × ${children} ${children === 1 ? "dziecko" : "dzieci"}). Do analizy zostaje ${money(byCategory.rodzina)}.`;
+        } else if (use800) {
+          noteEl.hidden = false;
+          noteEl.textContent = "Zaznacz liczbę dzieci, aby odliczyć świadczenie.";
+        } else {
+          noteEl.hidden = true;
+          noteEl.textContent = "";
+        }
+      }
+
+      /* Tryb jednej kwoty: klient zna sumę i nie rozbija jej na kategorie. */
+      if (lumpMode) {
+        total = num(lumpTotal ? lumpTotal.value : "");
+        byCategory = {};
+      }
+
+      const totalEl = $("#exp-total");
+      if (totalEl) {
+        totalEl.innerHTML = Math.round(total).toLocaleString("pl-PL") + ' <span>zł</span>';
+      }
+      const yearEl = $("#exp-year");
+      if (yearEl) yearEl.textContent = money(total * 12);
+
+      const sideHint = $("#exp-side-hint");
+      if (sideHint) {
+        sideHint.innerHTML = lumpMode
+          ? `<b>Jedna kwota.</b> ${g("Wpisałeś", "Wpisałaś")} sumę miesięczną. Kategorie wrócą, gdy odznaczysz pole powyżej.`
+          : "<b>Zero to też odpowiedź.</b> Uzupełnij każdą kategorię albo wpisz 0, jeśli w danej kategorii nic nie wydajesz.";
+      }
+
+      const counter = $("#exp-counter");
+      if (counter) {
+        if (lumpMode) {
+          counter.textContent = total > 0
+            ? "Kwota łączna wpisana."
+            : "Wpisz kwotę łączną wydatków.";
+        } else {
+          const filled = cards.filter((card) => isFilled(card)).length;
+          counter.textContent = `Uzupełniono ${filled} z ${cards.length} kategorii.` +
+            (filled === cards.length ? " Wszystko gotowe." : "");
+        }
+      }
+    }
+
+    cards.forEach((card) => {
+      const toggle = $("[data-toggle]", card);
+      if (toggle) toggle.addEventListener("click", () => switchMode(card.dataset.cat));
+    });
+
+    if (lumpEl) {
+      lumpEl.addEventListener("change", () => {
+        lumpMode = !!lumpEl.checked;
+        form.classList.toggle("is-lump", lumpMode);
+        if (lumpRow) lumpRow.hidden = !lumpMode;
+        if (lumpMode) showExpStep(1, false);
+        result.hidden = true;
+        expEdit.hidden = true;
+        refresh();
+        scheduleSave();
+        if (lumpMode && lumpTotal) lumpTotal.focus();
+      });
+    }
+
+    const splitBtn = $("#exp-split");
+    if (splitBtn) {
+      splitBtn.addEventListener("click", () => {
+        if (!lumpEl) return;
+        lumpEl.checked = false;
+        lumpEl.dispatchEvent(new Event("change"));
+        showExpStep(1, true);
+        const first = totalInput(cards[0]);
+        if (first) setTimeout(() => first.focus(), 400);
+      });
+    }
+
+    form.addEventListener("input", (e) => {
+      const input = e.target;
+      if (!(input instanceof HTMLInputElement)) return;
+
+      result.hidden = true;
+      refresh();
+      scheduleSave();
+
+      const card = input.closest(".exp-cat");
+      if (card) card.classList.remove("is-missing");
+
+      const over = $$("input[data-exp], input[data-cat-total]", form).some((el) => num(el.value) > 1000000);
+      if (over) {
+        msg.hidden = false;
+        msg.textContent = "Kwota powyżej 1 000 000 zł wygląda na pomyłkę. Sprawdź przecinek albo dodatkowe zero.";
+      } else {
+        msg.hidden = true;
+        msg.textContent = "";
+      }
+    });
+
+    if (eightEl) {
+      eightEl.addEventListener("change", () => {
+        if (childrenRow) childrenRow.hidden = !eightEl.checked;
+        refresh();
+        scheduleSave();
+      });
+    }
+
+    function saveInputs() {
+      const values = {};
+      $$("input[data-exp]", form).forEach((input) => {
+        if (input.value.trim() !== "") values[input.id] = input.value;
+      });
+      const totals = {};
+      cards.forEach((card) => {
+        const cat = card.dataset.cat;
+        const field = totalInput(card);
+        if (field && modes[cat] !== "details" && field.value.trim() !== "") {
+          totals[cat] = field.value;
+        }
+      });
+      saveData({
+        expensesInputs: values,
+        expensesCategoryTotals: totals,
+        expensesModes: Object.assign({}, modes),
+        expensesUse800: !!(eightEl && eightEl.checked),
+        expensesChildren: childrenEl ? childrenEl.value : "",
+        expensesLump: lumpMode,
+        expensesLumpTotal: lumpTotal ? lumpTotal.value : "",
+      });
+    }
+
+    // Wpisane kwoty zapisujemy od razu, żeby powrót do modułu nie czyścił formularza.
+    let saveTimer = null;
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveInputs, 250);
+    }
+
+    function showResult(scroll) {
+      refresh();
+      if (total <= 0 && lastFamilyGross <= 0) return false;
+
+      const entries = Object.entries(byCategory)
+        .filter(([, value]) => value > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      const biggest = entries[0];
+      const biggestPct = biggest && total > 0 ? Math.round((biggest[1] / total) * 100) : 0;
+
+      const obvious = new Set(["mieszkanie", "jedzenie", "transport", "zobowiazania"]);
+      const surprise = entries.find(([cat, value]) =>
+        !obvious.has(cat) && total > 0 && value / total >= 0.1);
+      let leadText = total > 0
+        ? entries.length && biggest
+          ? `Twoje miesięczne potrzeby to ${money(total)}. Największą część zajmuje ` +
+            `${CATEGORY_NAMES[biggest[0]] || biggest[0]}: ${biggestPct}% całości. ` +
+            "Tę kwotę przeniesiemy do analizy ochrony."
+          : `Twoje miesięczne potrzeby to ${money(total)}. Kwotę wpisałeś łącznie, ` +
+            "bez dzielenia na kategorie. Tę kwotę przeniesiemy do analizy ochrony."
+        : `Świadczenie 800+ pokrywa całe wydatki na dzieci (${money(lastFamilyGross)}), więc do zabezpieczenia nie zostaje nic z tej kategorii. ${money(lastExcess)} zostaje w budżecie.`;
+
+      if (surprise && !lumpMode) {
+        leadText += ` Największa niespodzianka: ${CATEGORY_NAMES[surprise[0]] || surprise[0]} zajmuje ${Math.round((surprise[1] / total) * 100)}% całości, czyli ${money(surprise[1])} miesięcznie.`;
+      }
+      $("#exp-lead").textContent = leadText;
+
+      const filledCats = cards.filter((card) => isFilled(card)).length;
+      const fillNote = $("#exp-fill-note");
+      if (fillNote) {
+        fillNote.hidden = lumpMode;
+        fillNote.textContent = lumpMode
+          ? `${g("Wpisałeś", "Wpisałaś")} jedną kwotę miesięczną, bez rozbijania na kategorie.`
+          : filledCats === cards.length
+            ? `${g("Uzupełniłeś", "Uzupełniłaś")} wszystkie ${cards.length} kategorii.`
+            : `${g("Uzupełniłeś", "Uzupełniłaś")} ${filledCats} z ${cards.length} kategorii.`;
+      }
+
+      const daily = total / 30;
+      const categoriesUsed = entries.length;
+      countUp($("#exp-big"), total, money, 950);
+      const expBigSub = $("#exp-big-sub");
+      if (expBigSub) expBigSub.textContent = `W skali roku: ${money(total * 12)}. Tę kwotę przeniesiemy do kroku 3.`;
+      $("#exp-stats").innerHTML = [
+        lumpMode
+          ? ["Tygodniowo", money((total * 12) / 52)]
+          : ["W skali roku", money(total * 12)],
+        ["Średnio na dzień", money(daily)],
+        lumpMode
+          ? ["Sposób wpisania", "jedna kwota łączna"]
+          : ["Kategorie z wydatkami", String(categoriesUsed) + " z " + cards.length],
+      ].map(([label, value]) => `
+        <div class="stat">
+          <div class="stat-label">${label}</div>
+          <div class="stat-value">${value}</div>
+        </div>`).join("");
+
+      const resultTitle = $("#exp-result-title");
+      if (resultTitle) {
+        resultTitle.textContent = lumpMode ? "Twoja kwota miesięczna" : "Twoja struktura wydatków";
+      }
+      const lumpNext = $("#exp-lump-next");
+      if (lumpNext) lumpNext.hidden = !lumpMode;
+
+      const actionsEl = $("#exp-actions");
+      if (actionsEl) {
+        const actions = total > 0
+          ? entries.slice(0, 4).map(([cat, value], index) => {
+              const share = Math.round((value / total) * 100);
+              const note = index === 0 ? ", największa pozycja w Twoim budżecie." : "";
+              return `<li><strong>${CATEGORY_NAMES[cat] || cat}:</strong> ${money(value)} (${share}% całości)${note}</li>`;
+            })
+          : [];
+        actionsEl.innerHTML = actions.join("");
+      }
+      const harmful = byCategory.przyjemnosci || 0;
+
+      const harmfulPct = total > 0 ? Math.round((harmful / total) * 100) : 0;
+      const twist = $("#exp-twist");
+      if (twist) {
+        /* Blok mówi o pieniądzach na przyjemności, więc przy zerze nie ma
+           czego pokazywać: chowamy go razem z kwotą 0 zł. */
+        twist.hidden = total <= 0 || harmful <= 0;
+        const amtEl = $("#exp-twist-amount");
+        if (amtEl) amtEl.textContent = money(harmful);
+        const pctEl = $("#exp-twist-pct");
+        if (pctEl) pctEl.textContent = harmfulPct > 0 ? `(${harmfulPct}% całości)` : "";
+        const textEl = $("#exp-twist-text");
+        if (textEl) {
+          textEl.textContent =
+            "Część tych kwot to przyjemności, które w nadmiarze mogą niekorzystnie wpływać na zdrowie. Dobra wiadomość jest taka, że te pieniądze już są w Twoim budżecie. Możesz zostawić je tam, gdzie są, albo część z nich przeznaczyć na ochronę, która zabezpiecza to, co dla Ciebie najważniejsze.";
+        }
+      }
+
+      // Gdy 800+ przewyższa wydatki na dzieci, nadwyżka zostaje w budżecie.
+      const excessBox = $("#exp-excess");
+      if (excessBox) {
+        excessBox.hidden = !(lastExcess > 0);
+        if (lastExcess > 0) {
+          const amtEl = $("#exp-excess-amount");
+          if (amtEl) amtEl.textContent = money(lastExcess);
+          const textEl = $("#exp-excess-text");
+          if (textEl) {
+            textEl.textContent =
+              `Wydatki na dzieci to ${money(lastFamilyGross)}, a świadczenie 800+ daje ${money(lastBenefit)}. ` +
+              `${money(lastExcess)} nie jest wydatkiem, tylko kwotą, która zostaje w budżecie. ` +
+              "Jeśli jest wolna, możesz przeznaczyć ją na ochronę bez rezygnacji z czegokolwiek dla dzieci. " +
+              "Warto tylko sprawdzić, czy kwota na dzieci nie jest zaniżona.";
+          }
+        }
+      }
+
+      saveData({
+        expensesTotal: Math.round(total),
+        expensesByCategory: byCategory,
+        expensesHarmful: Math.round(harmful),
+        expensesExcess: Math.round(lastExcess),
+      });
+      saveInputs();
+
+      result.hidden = false;
+      complete(2);
+      paintPriorityNote(result, "expenses");
+      expEdit.hidden = false;
+      showExpStep(3, false);
+      $("#expenses-next").hidden = false;
+      if (scroll) result.scrollIntoView({ behavior: "smooth", block: "start" });
+      return true;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      refresh();
+
+      const allFields = $$("input[data-exp], input[data-cat-total]", form);
+      if (allFields.some((el) => num(el.value) > 1000000)) {
+        msg.hidden = false;
+        msg.textContent = "Jedna z kwot jest bardzo duża. Sprawdź, czy nie wpisano dodatkowego zera.";
+        return;
+      }
+
+      if (lumpMode) {
+        if (num(lumpTotal.value) <= 0) {
+          msg.hidden = false;
+          msg.textContent = "Wpisz kwotę łączną miesięcznych wydatków.";
+          if (lumpTotal) lumpTotal.focus();
+          return;
+        }
+        msg.hidden = true;
+        showResult(true);
+        return;
+      }
+
+      const missing = cards.filter((card) => !isFilled(card));
+      cards.forEach((card) => card.classList.toggle("is-missing", !isFilled(card)));
+
+      if (missing.length) {
+        msg.hidden = false;
+        msg.textContent =
+          "Uzupełnij każdą kategorię, żeby zakończyć ten krok. Brakuje: " +
+          missing.map((card) => CATEGORY_NAMES[card.dataset.cat]).join(", ") +
+          ". Wpisz kwotę albo 0, jeśli w tej kategorii nic nie wydajesz.";
+        const first = missing[0];
+        showExpStep(+(first.closest(".exp-step")?.dataset.expStep || 1), false);
+        first.scrollIntoView({ behavior: "smooth", block: "center" });
+        const field = totalInput(first);
+        const focusEl = field && !field.readOnly ? field : detailInputs(first)[0];
+        if (focusEl) setTimeout(() => focusEl.focus(), 350);
+        return;
+      }
+
+      if (total <= 0 && lastFamilyGross <= 0) {
+        msg.hidden = false;
+        msg.textContent = "Wszystkie kategorie są zerowe. Sprawdź, czy któraś z nich nie powinna mieć kwoty.";
+        return;
+      }
+
+      msg.hidden = true;
+      cards.forEach((card) => card.classList.remove("is-missing"));
+      showResult(true);
+    });
+
+    // Po powrocie do modułu odtwarzamy tryby, sumy kategorii i szczegóły.
+    const savedModes = store.data.expensesModes || {};
+    const savedTotals = store.data.expensesCategoryTotals || {};
+    const savedInputs = store.data.expensesInputs || {};
+
+    cards.forEach((card) => {
+      const cat = card.dataset.cat;
+      const hasDetails = detailInputs(card).some((input) => savedInputs[input.id] != null);
+      setMode(cat, savedModes[cat] || (hasDetails ? "details" : "sum"));
+      if (savedModes[cat] !== "details" && savedTotals[cat] != null) {
+        const field = totalInput(card);
+        if (field) field.value = savedTotals[cat];
+      }
+    });
+
+    $$("input[data-exp]", form).forEach((input) => {
+      if (savedInputs[input.id] != null) input.value = savedInputs[input.id];
+    });
+
+    if (eightEl && store.data.expensesUse800) eightEl.checked = true;
+    if (childrenEl && store.data.expensesChildren) childrenEl.value = store.data.expensesChildren;
+    if (childrenRow) childrenRow.hidden = !(eightEl && eightEl.checked);
+
+    if (lumpEl) lumpEl.checked = lumpMode;
+    if (lumpRow) lumpRow.hidden = !lumpMode;
+    if (lumpTotal && store.data.expensesLumpTotal != null) lumpTotal.value = store.data.expensesLumpTotal;
+    form.classList.toggle("is-lump", lumpMode);
+
+    refresh();
+    showExpStep(1, false);
+    // Wynik pokazujemy po powrocie tylko wtedy, gdy wszystkie kategorie są uzupełnione.
+    if (store.data.expensesTotal && total > 0 && (lumpMode || cards.every((card) => isFilled(card)))) {
+      msg.hidden = true;
+      showResult(false);
+    }
+  }
+
+  /* =========================================================
+     MODUŁ 3: poziom ochrony
+     ========================================================= */
+
+  function initGap() {
+    const exp = $("#exp");
+    if (!exp) return;
+
+    const sav = $("#sav");
+    const loan = $("#loan");
+    const self = $("#chkSelf");
+    const others = $("#chkOthers");
+    const scenarios = $$(".scenario");
+    const button = $("#calc-gap");
+    const msg = $("#gap-msg");
+    const summary = $("#gap-summary");
+    const loanField = $("#loan-field");
+    const guess = $("#gap-guess");
+    const guessOut = $("#gap-guess-out");
+
+    /* Prognoza przed wynikiem: użytkownik najpierw stawia własną liczbę,
+       a potem zderza ją z obliczeniem. To najtańszy moment zaskoczenia. */
+    if (guess && store.data.gap && store.data.gap.guess != null) {
+      guess.value = store.data.gap.guess;
+    }
+    function paintGuess() {
+      if (guess && guessOut) guessOut.textContent = guess.value + "%";
+    }
+    if (guess) {
+      guess.addEventListener("input", paintGuess);
+      paintGuess();
+    }
+
+    let shown = false;
+    let last = {};
+
+    const isOn = (id) => (id === "death" ? others.checked : self.checked);
+
+    if (store.data.expensesTotal) exp.value = inputMoney(store.data.expensesTotal);
+
+    const savedGap = store.data.gap;
+    if (savedGap) {
+      if (savedGap.expenses) exp.value = inputMoney(savedGap.expenses);
+      if (savedGap.savings != null) sav.value = inputMoney(savedGap.savings);
+      if (savedGap.loan != null) loan.value = inputMoney(savedGap.loan);
+      self.checked = savedGap.self ?? (Array.isArray(savedGap.scenarios) && savedGap.scenarios.some((s) => s.name !== "Śmierć"));
+      others.checked = savedGap.others ?? (Array.isArray(savedGap.scenarios) && savedGap.scenarios.some((s) => s.name === "Śmierć"));
+
+      if (Array.isArray(savedGap.scenarios)) {
+        savedGap.scenarios.forEach((s) => {
+          const sc = scenarios.find((x) => x.dataset.name === s.name);
+          if (!sc) return;
+          const id = sc.dataset.scenario;
+          const yEl = $("#y-" + id);
+          const cEl = $("#c-" + id);
+          if (yEl && s.years) yEl.value = s.years;
+          if (cEl && s.coverage != null) cEl.value = inputMoney(s.coverage);
+          const useEl = $("[data-usesav]", sc);
+          if (useEl && s.useSavings != null) useEl.checked = !!s.useSavings;
+        });
+      }
+
+      setLock();
+      shown = true;
+      calc();
+    }
+
+    function setLock() {
+      scenarios.forEach((sc) => {
+        const on = isOn(sc.dataset.scenario);
+        sc.classList.toggle("locked", !on);
+        $$("input", sc).forEach((input) => { input.disabled = !on; });
+      });
+      loan.disabled = !others.checked;
+      if (loanField) loanField.style.opacity = others.checked ? "1" : ".55";
+      calc();
+    }
+
+    function resetScenario(sc) {
+      $("[data-need]", sc).textContent = "do obliczenia";
+      $("[data-gap]", sc).textContent = "do policzenia";
+      $("[data-msg]", sc).textContent = "Aktywna po zaznaczeniu powyżej.";
+      $("[data-bar]", sc).style.width = "0";
+      $("[data-cov]", sc).textContent = "";
+      $(".gap-box", sc).classList.remove("small", "ok");
+    }
+
+    function calc() {
+      const expenses = num(exp.value);
+      const savings = num(sav.value);
+
+      scenarios.forEach((sc) => {
+        const id = sc.dataset.scenario;
+        const on = isOn(id);
+        const years = num($("#y-" + id).value);
+        const coverage = num($("#c-" + id).value);
+        const useSavings = $("[data-usesav]", sc).checked;
+        /* Liczba miesięcy zostaje w obliczeniach, ale nie pokazujemy jej na ekranie. */
+        const months = Math.round(years * 12);
+
+        if (!on) {
+          delete last[id];
+          resetScenario(sc);
+          return;
+        }
+
+        if (!shown) {
+          delete last[id];
+          $("[data-need]", sc).textContent = "do obliczenia";
+          $("[data-gap]", sc).textContent = "do policzenia";
+          $("[data-msg]", sc).textContent = "Kliknij „Sprawdź moją ochronę”, aby zobaczyć wynik.";
+          $("[data-bar]", sc).style.width = "0";
+          $("[data-cov]", sc).textContent = "";
+          $(".gap-box", sc).classList.remove("small", "ok");
+          return;
+        }
+
+        if (!years || !expenses) {
+          delete last[id];
+          $("[data-need]", sc).textContent = "do obliczenia";
+          $("[data-gap]", sc).textContent = "do policzenia";
+          $("[data-msg]", sc).textContent = "Wpisz wydatki i okres, aby zobaczyć wynik.";
+          $("[data-bar]", sc).style.width = "0";
+          $("[data-cov]", sc).textContent = "";
+          $(".gap-box", sc).classList.remove("small", "ok");
+          return;
+        }
+
+        const loanAmount = id === "death" ? num(loan.value) : 0;
+        const gross = expenses * months + loanAmount;
+        const deducted = useSavings ? Math.min(savings, gross) : 0;
+        const need = gross - deducted;
+        const gap = need - coverage;
+        const coverPct = need > 0 ? Math.min(100, Math.round((coverage / need) * 100)) : 0;
+
+        $("[data-need]", sc).textContent = money(need);
+        $("[data-bar]", sc).style.width = coverPct + "%";
+        $("[data-cov]", sc).textContent = need > 0 ? `Ochrona pokrywa ${coverPct}% potrzeby` : "";
+
+        const box = $(".gap-box", sc);
+        const gapEl = $("[data-gap]", sc);
+        const msgEl = $("[data-msg]", sc);
+
+        box.classList.toggle("small", gap > 0);
+        box.classList.toggle("ok", gap <= 0);
+        gapEl.textContent = gap > 0 ? money(gap) : money(0);
+        msgEl.textContent = gap > 0
+          ? coverage > 0
+            ? `Masz już ${money(coverage)}. To dobry początek, brakuje jeszcze ${money(gap)}.`
+            : "Dziś nie masz tej ochrony. Możesz to zmienić."
+          : "Masz spokój w tej sytuacji." + (gap < 0 ? ` Zostaje zapas ${money(-gap)}.` : "");
+
+        last[id] = {
+          id,
+          name: sc.dataset.name,
+          months,
+          years,
+          need,
+          coverage,
+          gap,
+          useSavings,
+        };
+      });
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const rows = ["ill", "inv", "death"].map((id) => last[id]).filter((r) => r && r.need > 0);
+      if (!shown || !rows.length) {
+        summary.hidden = true;
+        return;
+      }
+
+      const avg = rows.reduce((sum, r) => sum + Math.min(1, r.coverage / r.need), 0) / rows.length;
+      const pct = Math.round(avg * 100);
+      const name = String(store.data.name || "").trim();
+
+      summary.hidden = false;
+      /* Jedna średnia nie może udawać trzech scenariuszy. Mówimy wprost, co to za liczba. */
+      const ile = rows.length === 1 ? "jednej potrzeby" : rows.length === 2 ? "dwóch potrzeb" : "trzech potrzeb";
+      $("#sumh").textContent = pct >= 100
+        ? (name ? name + ", Twoja ochrona pokrywa" : "Twoja ochrona pokrywa") + " całą potrzebę w wybranych sytuacjach."
+        : (name ? name + ", Twoja ochrona pokrywa" : "Twoja ochrona pokrywa") + (rows.length > 1 ? ` średnio ${pct}% ${ile}.` : ` ${pct}% ${ile}.`);
+      $("#sumsub").textContent = pct >= 100
+        ? "Dobra robota. Pilnuj tylko, by ochrona rosła razem z Twoimi wydatkami."
+        : rows.length > 1
+          ? "To średnia z niezależnych sytuacji, a nie suma. Najważniejsza jest największa luka, którą widzisz poniżej."
+          : "Poniżej widzisz, jaką część tej potrzeby pokrywa Twoja ochrona.";
+
+      const forecast = $("#forecast-compare");
+      if (forecast) {
+        const value = guess ? Math.round(+guess.value) : null;
+        if (value == null) {
+          forecast.hidden = true;
+        } else {
+          const diff = value - pct;
+          forecast.hidden = false;
+          forecast.innerHTML = Math.abs(diff) < 5
+            ? `<b>${g("Myślałeś", "Myślałaś")} ${value}%, jest ${pct}%.</b> Twoje wyobrażenie było bliskie rzeczywistości.`
+            : `<b>${g("Myślałeś", "Myślałaś")} ${value}%, jest ${pct}%.</b> Twoje wyobrażenie było o ${Math.abs(diff)} punktów ${diff > 0 ? "za wysokie" : "za niskie"}.`;
+        }
+      }
+
+      const biggest = [...rows].sort((a, b) => b.gap - a.gap)[0];
+      const biggestGap = Math.max(0, ...rows.map((r) => r.gap));
+
+      countUp($("#gap-big"), biggestGap, money, 950);
+      const gapBigSub = $("#gap-big-sub");
+      if (gapBigSub) {
+        gapBigSub.textContent = biggestGap > 0 && biggest
+          ? `w sytuacji „${biggest.name}”`
+          : "w wybranych sytuacjach. Ochrona pokrywa całą potrzebę";
+      }
+
+      /* Jeden wykres ochrony: dla każdej sytuacji widać całą potrzebę i tę
+         część, którą już pokrywa ochrona. Bez powtarzania tych samych liczb. */
+      const chart = $("#cover-chart");
+      if (chart) {
+        chart.innerHTML = rows.map((r) => {
+          const cover = Math.min(100, Math.round((r.coverage / r.need) * 100));
+          return `<div class="cover-chart-row">
+            <span class="cover-chart-label">${r.name}</span>
+            <span class="cover-chart-bars">
+              <span class="cover-chart-bar need"><i></i></span>
+              <span class="cover-chart-bar have"><i style="width:${cover}%"></i></span>
+            </span>
+            <b>${cover}%</b>
+          </div>`;
+        }).join("") + `<p class="cover-chart-legend"><span class="need">potrzeba</span><span class="have">to, co masz</span></p>`;
+      }
+
+      const actions = [];
+      if (biggest && biggest.gap > 0) {
+        actions.push(`Największa luka w ochronie: <strong>${money(biggest.gap)}</strong> w sytuacji „${biggest.name}”.`);
+      } else {
+        actions.push("W wybranych sytuacjach Twoja ochrona pokrywa całą potrzebę. Warto co roku sprawdzać, czy nadąża za wydatkami.");
+      }
+      actions.push(`Średnie pokrycie trzech sytuacji to <strong>${pct}%</strong>. Resztę domkniesz ochroną dopasowaną do budżetu.`);
+      actions.push("Wyników z trzech sytuacji nie dodajemy: to alternatywne scenariusze, a nie trzy oddzielne zabezpieczenia.");
+      $("#gap-actions").innerHTML = actions.map((a) => `<li>${a}</li>`).join("");
+
+      // Bez wymyślonych widełek: pokazujemy, co realnie kształtuje koszt ochrony.
+      const costNeed = Math.max(...rows.map((r) => r.need), 0);
+      const costCard = $("#gap-cost");
+      if (costCard) {
+        costCard.hidden = costNeed <= 0;
+        costCard.innerHTML = costNeed > 0
+          ? `<b>Od czego zależy koszt ochrony</b><p>Największa potrzeba to ${money(costNeed)}. Miesięczny koszt zależy przede wszystkim od sumy, wieku, zakresu (samo życie, poważne zachorowanie, inwalidztwo), okresu ochrony i historii medycznej. Ten sam zakres bywa kilka razy droższy dla osoby starszej. Składkę policzy doradca na podstawie Twoich odpowiedzi.</p>`
+          : "";
+      }
+
+      saveData({
+        gap: {
+          coveragePct: pct,
+          capitalGap: Math.round(Math.max(...rows.map((r) => r.gap), 0)),
+          scenarios: rows.map((r) => ({ name: r.name, need: Math.round(r.need), gap: Math.round(r.gap), years: r.years, coverage: Math.round(r.coverage), useSavings: !!r.useSavings })),
+          expenses: num(exp.value),
+          savings: num(sav.value),
+          loan: num(loan.value),
+          self: self.checked,
+          others: others.checked,
+          guess: guess ? Math.round(+guess.value) : null,
+        },
+      });
+    }
+
+    scenarios.forEach((sc) => {
+      $$("input", sc).forEach((input) => input.addEventListener("input", calc));
+      $$("input", sc).forEach((input) => input.addEventListener("change", calc));
+    });
+    [exp, sav, loan].forEach((el) => el.addEventListener("input", calc));
+    self.addEventListener("change", setLock);
+    others.addEventListener("change", setLock);
+
+    button.addEventListener("click", () => {
+      if (!self.checked && !others.checked) {
+        msg.hidden = false;
+        msg.textContent = "Zaznacz, kogo chcesz objąć ochroną: siebie, bliskich albo obie opcje.";
+        return;
+      }
+      if (num(exp.value) <= 0) {
+        msg.hidden = false;
+        msg.textContent = "Wpisz miesięczne wydatki, aby policzyć ochronę.";
+        exp.focus();
+        return;
+      }
+      const active = scenarios.filter((sc) => isOn(sc.dataset.scenario));
+      const hasPeriod = active.some((sc) => num($("#y-" + sc.dataset.scenario).value) > 0);
+      if (!hasPeriod) {
+        msg.hidden = false;
+        msg.textContent = "Podaj liczbę lat ochrony w co najmniej jednej sytuacji.";
+        return;
+      }
+      if ([exp, sav, loan].some((el) => num(el.value) > 10000000)) {
+        msg.hidden = false;
+        msg.textContent = "Jedna z kwot jest bardzo duża. Sprawdź, czy nie wpisano dodatkowego zera.";
+        return;
+      }
+      msg.hidden = true;
+      shown = true;
+      calc();
+      complete(3);
+      $("#gap-next").hidden = false;
+      paintPriorityNote(summary, "gap");
+      summary.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    setLock();
+  }
+
+  /* =========================================================
+     MODUŁ 4: dostęp do ochrony
+     ========================================================= */
+
+  /* Pytania 4a do 4g z klasycznej ankiety: każde dotyczy jednej grupy schorzeń,
+     o które pyta ankieta przy wniosku. */
+  const HISTORY_ITEMS = [
+    { key: "histCardio", points: 3, short: "Choroby serca i krążenia", label: "Choroby serca i krążenia, nadciśnienie, cukrzyca lub choroby oddechowe z dusznością" },
+    { key: "histCancer", points: 4, short: "Nowotwór lub zmiany nowotworowe", label: "Nowotwór, guz, polipy, zmiany skórne lub węzłów chłonnych" },
+    { key: "histDigestive", points: 2, short: "Przewód pokarmowy, wątroba, tarczyca", label: "Choroby przewodu pokarmowego, wątroby, trzustki, tarczycy, nadnerczy lub choroby zakaźne (WZW B i C, HIV)" },
+    { key: "histKidney", points: 2, short: "Nerki i układ moczowy", label: "Choroby nerek lub układu moczowo-płciowego" },
+    { key: "histNeuro", points: 3, short: "Neurologia i psychiatria", label: "Stwardnienie rozsiane, padaczka, zaburzenia psychiczne, uzależnienie od alkoholu lub narkotyków" },
+    { key: "histJoints", points: 1, short: "Kości i stawy", label: "Choroby kości i stawów, rwa kulszowa, dyskopatia" },
+    { key: "histSenses", points: 1, short: "Wzrok i słuch", label: "Wady wzroku powyżej 8 dioptrii, jaskra, zaćma lub wady słuchu" },
+  ];
+
+  const CAPACITY_QUESTIONS = ["prevDecision", "smoking", "sickLeave", "pending", "family", "riskySport", "riskyWork"]
+    .concat(HISTORY_ITEMS.map((item) => item.key));
+
+  const NEXT_STEPS = {
+    docs: "Przygotuję ostatnie wyniki badań i listę leków",
+    call: "Zadzwonię do doradcy i omówię wynik",
+    send: "Wyślę wynik do doradcy",
+  };
+
+  /* Imiona w dopełniaczu, do tytułu wydruku („Plan spokoju dla Grzegorza”).
+     Najczęstsze imiona mają własne formy, pozostałe odmieniamy regułami. */
+  const NAME_GENITIVE = {
+    adam: "Adama", adrian: "Adriana", albert: "Alberta", aleksander: "Aleksandra",
+    andrzej: "Andrzeja", antoni: "Antoniego", arkadiusz: "Arkadiusza", artur: "Artura",
+    bartosz: "Bartosza", bartłomiej: "Bartłomieja", bogdan: "Bogdana", bolesław: "Bolesława",
+    cezary: "Cezarego", czesław: "Czesława", damian: "Damiana", daniel: "Daniela",
+    dariusz: "Dariusza", dawid: "Dawida", dominik: "Dominika", edward: "Edwarda",
+    emil: "Emila", eryk: "Eryka", filip: "Filipa", franciszek: "Franciszka",
+    grzegorz: "Grzegorza", henryk: "Henryka", hubert: "Huberta", igor: "Igora",
+    ireneusz: "Ireneusza", jacek: "Jacka", jakub: "Jakuba", jan: "Jana",
+    janusz: "Janusza", jarosław: "Jarosława", jerzy: "Jerzego", józef: "Józefa",
+    kacper: "Kacpra", kamil: "Kamila", karol: "Karola", krzysztof: "Krzysztofa",
+    kuba: "Kuby", leszek: "Leszka", łukasz: "Łukasza", maciej: "Macieja",
+    marcin: "Marcina", marek: "Marka", mariusz: "Mariusza", mateusz: "Mateusza",
+    michał: "Michała", mikołaj: "Mikołaja", miłosz: "Miłosza", norbert: "Norberta",
+    oskar: "Oskara", patryk: "Patryka", paweł: "Pawła", piotr: "Piotra",
+    przemysław: "Przemysława", rafał: "Rafała", radosław: "Radosława", robert: "Roberta",
+    roman: "Romana", sebastian: "Sebastiana", stanisław: "Stanisława", szymon: "Szymona",
+    tadeusz: "Tadeusza", tomasz: "Tomasza", wiktor: "Wiktora", władysław: "Władysława",
+    wojciech: "Wojciecha", zbigniew: "Zbigniewa", zygmunt: "Zygmunta",
+    agata: "Agaty", agnieszka: "Agnieszki", aleksandra: "Aleksandry", alicja: "Alicji",
+    amelia: "Amelii", anna: "Anny", ania: "Ani", barbara: "Barbary", basia: "Basi",
+    beata: "Beaty", bożena: "Bożeny", dagmara: "Dagmary", danuta: "Danuty",
+    dorota: "Doroty", edyta: "Edyty", elżbieta: "Elżbiety", ewa: "Ewy",
+    ewelina: "Eweliny", gabriela: "Gabrieli", gosia: "Gosi", grażyna: "Grażyny",
+    halina: "Haliny", hanna: "Hanny", helena: "Heleny", iga: "Igi", ilona: "Ilony",
+    irena: "Ireny", iwona: "Iwony", izabela: "Izabeli", jadwiga: "Jadwigi",
+    janina: "Janiny", joanna: "Joanny", jolanta: "Jolanty", julia: "Julii",
+    justyna: "Justyny", kamila: "Kamili", karolina: "Karoliny", kasia: "Kasi",
+    katarzyna: "Katarzyny", kinga: "Kingi", klaudia: "Klaudii", krystyna: "Krystyny",
+    laura: "Laury", lena: "Leny", lidia: "Lidii", lucyna: "Lucyny",
+    magdalena: "Magdaleny", maja: "Mai", małgorzata: "Małgorzaty", maria: "Marii",
+    marta: "Marty", martyna: "Martyny", monika: "Moniki", natalia: "Natalii",
+    nina: "Niny", ola: "Oli", olga: "Olgi", oliwia: "Oliwii",
+    patrycja: "Patrycji", paulina: "Pauliny", renata: "Renaty", roksana: "Roksany",
+    sandra: "Sandry", sylwia: "Sylwii", teresa: "Teresy", urszula: "Urszuli",
+    weronika: "Weroniki", wiktoria: "Wiktorii", zofia: "Zofii", zosia: "Zosi",
+    zuzanna: "Zuzanny", łucja: "Łucji",
+  };
+
+  function capitalWord(word) {
+    return word.charAt(0).toUpperCase() + word.slice(1);
+  }
+
+  function genitiveName(raw) {
+    const first = String(raw || "").trim().split(/\s+/)[0];
+    if (!first) return "";
+    const lower = first.toLowerCase();
+    if (NAME_GENITIVE[lower]) return capitalWord(NAME_GENITIVE[lower]);
+
+    if (/a$/.test(lower)) {
+      // Zdrobnienia: Ania, Kasia, Basia, Ola, Zosia.
+      if (/(nia|sia|cia|zia|lia|rza|sza|cza)$/.test(lower)) return capitalWord(lower.slice(0, -1) + "i");
+      // Maria, Julia, Natalia, Zofia.
+      if (/(ia|ja)$/.test(lower)) return capitalWord(lower.slice(0, -1) + "i");
+      return capitalWord(lower.slice(0, -1) + "y");
+    }
+    if (/y$/.test(lower)) return capitalWord(lower.slice(0, -1) + "ego");
+    if (/ek$/.test(lower)) return capitalWord(lower.slice(0, -2) + "ka");
+    if (/ec$/.test(lower)) return capitalWord(lower.slice(0, -2) + "ca");
+    return capitalWord(lower + "a");
+  }
+
+  const CAPACITY_META = {
+    standard: {
+      label: "Standard",
+      title: "Warunki standardowe",
+      badge: "badge badge-green",
+      lead: "Nie widzimy czynników, które zwykle komplikują wniosek. Ochrona powinna być dostępna na warunkach standardowych.",
+      actions: [
+        "Wniosek zwykle bez dodatkowych badań, wystarczy krótka ankieta.",
+        "Pamiętaj: pełna ankieta przy wniosku jest szersza niż to narzędzie. Jeśli na któreś z pytań odpowiesz „tak”, ocena może pójść inną ścieżką.",
+      ],
+    },
+    elevated: {
+      label: "Możliwa wyższa składka",
+      title: "Możliwa wyższa składka",
+      badge: "badge badge-warn",
+      lead: "Pojedyncze czynniki mogą podnieść składkę lub wymagać krótkiego wyjaśnienia, ale rzadko blokują ochronę.",
+      actions: [
+        "Przygotuj ostatnie wyniki badań i listę przyjmowanych leków.",
+      ],
+    },
+    individual: {
+      label: "Indywidualna ocena ryzyka",
+      title: "Decyzja po dokumentacji",
+      badge: "badge badge-warn",
+      lead: "Wniosek najprawdopodobniej trafi do indywidualnej oceny. To normalna ścieżka. Nie oznacza odmowy.",
+      actions: [
+        "Zbierz dokumentację medyczną: rozpoznania, wyniki, historię leczenia.",
+        "Licz się z dodatkowymi badaniami albo podwyższoną składką.",
+      ],
+    },
+    consult: {
+      label: "Wymaga konsultacji",
+      title: "Najpierw rozmowa z doradcą",
+      badge: "badge badge-red",
+      lead: "Co najmniej jeden czynnik wymaga rozmowy przed złożeniem wniosku. To nie odmowa, tylko sygnał, żeby nie składać wniosku na oślep.",
+      actions: [
+        "Nie składaj wniosku bez konsultacji, bo odrzucenie zostaje w historii i utrudnia kolejne próby.",
+        "Przygotuj pełną dokumentację leczenia i aktualne wyniki.",
+        "Doradca sprawdzi, czy w Twoim stanie warto składać wniosek teraz, czy poczekać.",
+      ],
+    },
+  };
+
+  let lastCapacity = null;
+
+  function initCapacity() {
+    const form = $("#capacity-form");
+    if (!form) return;
+
+    const msg = $("#cap-msg");
+
+    // Wzrost i wagę przenosimy z modułu 1, żeby nie wpisywać ich drugi raz.
+    const savedBody = store.data.risk;
+    if (savedBody && savedBody.height && savedBody.weight) {
+      const capHeight = $("#cap-height");
+      const capWeight = $("#cap-weight");
+      if (capHeight) {
+        capHeight.value = savedBody.height;
+        capHeight.classList.add("prefilled");
+      }
+      if (capWeight) {
+        capWeight.value = savedBody.weight;
+        capWeight.classList.add("prefilled");
+      }
+      const note = $("#cap-body-note");
+      if (note) note.hidden = false;
+    }
+
+    /* Ten sam rytm co w module 1: zdrowie, rodzina i praca, na końcu wniosek.
+       Czternaście pytań na jednym ekranie było najcięższym fragmentem strony. */
+    const qIntro = $(".q-intro", form);
+    const qBlocks = $$(".q-block", form);
+    const qActions = $(".form-actions", form);
+    const qGroups = [[1, 2, 3, 4], [5, 6, 7], [0]];
+    const Q_STEP_NOTES = ["Zdrowie i leczenie", "Rodzina, sport i praca", "Wniosek i wynik"];
+    let qStep = 1;
+
+    const qHead = document.createElement("div");
+    qHead.className = "step-head q-steps-head";
+    qHead.innerHTML = '<span class="step-count" id="cap-step-count">Krok 1 z 3</span>' +
+      '<div class="step-track" id="cap-step-track" role="progressbar" aria-label="Postęp oceny wniosku" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><i id="cap-step-fill"></i></div>' +
+      '<span class="step-note" id="cap-step-note">Zdrowie i leczenie</span>';
+    if (qIntro) qIntro.after(qHead);
+
+    const qHolders = qGroups.map((group, index) => {
+      const holder = document.createElement("div");
+      holder.className = "q-step";
+      holder.dataset.qStep = String(index + 1);
+      holder.hidden = index !== 0;
+      group.forEach((blockIndex) => { if (qBlocks[blockIndex]) holder.appendChild(qBlocks[blockIndex]); });
+      const nav = document.createElement("div");
+      nav.className = "step-nav";
+      if (index > 0) nav.insertAdjacentHTML("beforeend", `<button class="btn ghost" type="button" data-q-back="${index}">← Wstecz</button>`);
+      if (index < 2) nav.insertAdjacentHTML("beforeend", `<button class="btn accent" type="button" data-q-next="${index + 2}">${index === 0 ? "Dalej: rodzina i praca →" : "Dalej: wniosek →"}</button>`);
+      holder.appendChild(nav);
+      if (qActions) form.insertBefore(holder, qActions);
+      return holder;
+    });
+
+    function showQStep(n, scroll) {
+      qStep = clamp(n, 1, 3);
+      qHolders.forEach((holder, index) => { holder.hidden = index !== qStep - 1; });
+      form.classList.toggle("q-last", qStep === 3);
+      const count = $("#cap-step-count");
+      if (count) count.textContent = `Krok ${qStep} z 3`;
+      const note = $("#cap-step-note");
+      if (note) note.textContent = Q_STEP_NOTES[qStep - 1];
+      const fill = $("#cap-step-fill");
+      if (fill) fill.style.width = (qStep / 3) * 100 + "%";
+      const track = $("#cap-step-track");
+      if (track) track.setAttribute("aria-valuenow", String(qStep));
+      if (scroll && qHead) qHead.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    form.addEventListener("click", (event) => {
+      const next = event.target.closest("[data-q-next]");
+      if (next) showQStep(+next.dataset.qNext, true);
+      const back = event.target.closest("[data-q-back]");
+      if (back) showQStep(+back.dataset.qBack, true);
+    });
+
+    function warn(text, target) {
+      msg.hidden = false;
+      msg.textContent = text;
+      if (target) target.closest(".q-block").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    const capCounter = $("#cap-counter");
+    function paintCapCounter() {
+      if (!capCounter) return;
+      const answered = CAPACITY_QUESTIONS.filter((name) => form.querySelector(`input[name="${name}"]:checked`)).length;
+      capCounter.textContent = `Odpowiedziano ${answered} z ${CAPACITY_QUESTIONS.length} pytań.` +
+        (answered === CAPACITY_QUESTIONS.length ? " Wszystko gotowe." : "");
+    }
+    form.addEventListener("change", paintCapCounter);
+    paintCapCounter();
+
+    let lastParsed = null;
+
+    function clearMissing() {
+      $$(".q-block.is-missing", form).forEach((block) => block.classList.remove("is-missing"));
+      $$(".field.is-missing", form).forEach((field) => field.classList.remove("is-missing"));
+    }
+
+    function markMissing(names) {
+      names.forEach((name) => {
+        const input = form.querySelector(`input[name="${name}"]`);
+        const block = input && input.closest(".q-block");
+        if (block) block.classList.add("is-missing");
+      });
+    }
+
+    // Czerwona ramka znika, gdy tylko pojawi się odpowiedź.
+    form.addEventListener("change", (e) => {
+      const block = e.target.closest(".q-block");
+      if (block) block.classList.remove("is-missing");
+    });
+    $$("#cap-height, #cap-weight", form).forEach((el) => el.addEventListener("input", () => {
+      const field = el.closest(".field");
+      if (field) field.classList.remove("is-missing");
+    }));
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearMissing();
+      const data = new FormData(form);
+
+      const weight = +data.get("weight");
+      const height = +data.get("height");
+      if (!(weight >= 35) || !(height >= 120)) {
+        msg.hidden = false;
+        msg.textContent = "Uzupełnij wagę i wzrost, bez nich nie policzymy BMI.";
+        const target = weight >= 35 ? $("#cap-height") : $("#cap-weight");
+        const field = target.closest(".field");
+        if (field) field.classList.add("is-missing");
+        target.focus();
+        return;
+      }
+
+      const missing = CAPACITY_QUESTIONS.filter((name) => !data.get(name));
+      if (missing.length) {
+        markMissing(missing);
+        const firstBlock = form.querySelector(`input[name="${missing[0]}"]`);
+        const holder = firstBlock && firstBlock.closest(".q-step");
+        if (holder) showQStep(+holder.dataset.qStep, false);
+        warn(
+          missing.length === 1
+            ? "Zostało jedno pytanie bez odpowiedzi. Zaznacz „Tak” albo „Nie”, także tam, gdzie odpowiedzią jest „Nie”"
+            : `Brakuje odpowiedzi na ${missing.length} z ${CAPACITY_QUESTIONS.length} pytań. Zaznacz „Tak” albo „Nie” w każdym z nich.`,
+          form.querySelector(`input[name="${missing[0]}"]`)
+        );
+        return;
+      }
+
+      const parsed = { weight, height };
+      CAPACITY_QUESTIONS.forEach((name) => { parsed[name] = data.get(name); });
+
+      const result = computeCapacity(parsed);
+      lastCapacity = result;
+      lastParsed = Object.assign({}, parsed);
+      renderCapacity(result);
+      renderWhatIf();
+      msg.hidden = true;
+
+      saveData({
+        capacity: {
+          level: result.level,
+          label: CAPACITY_META[result.level].label,
+          points: result.points,
+          bmi: result.bmi,
+        },
+      });
+
+      complete(4);
+      $("#capacity-next").hidden = false;
+      buildHandoff();
+      $("#handoff").hidden = false;
+      $("#capacity-result").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    /* Symulacja jednej zmiany: palenie, waga, trwająca diagnostyka.
+       Pokazuje mechanizm, a nie obiecuje decyzji towarzystwa. */
+    function renderWhatIf() {
+      const box = $("#cap-what-if");
+      const btns = $("#cap-what-if-btns");
+      const out = $("#cap-what-if-out");
+      if (!box || !btns || !out || !lastParsed) return;
+
+      const base = computeCapacity(lastParsed);
+      const height = +lastParsed.height;
+      const variants = [];
+      if (lastParsed.smoking === "yes") variants.push({ key: "stop", label: "Rzucam palenie" });
+      if (base.bmi >= 25) variants.push({ key: "bmi", label: "Wracam do BMI w normie" });
+      if (lastParsed.pending === "yes") variants.push({ key: "pending", label: "Kończę diagnostykę" });
+
+      box.hidden = variants.length === 0;
+      if (!variants.length) return;
+
+      btns.innerHTML = variants.map((v) =>
+        `<button class="chip-btn" type="button" data-whatif="${v.key}">${v.label}</button>`).join("");
+      out.textContent = "Wybierz wariant, żeby zobaczyć różnicę.";
+
+      function run(key) {
+        const next = Object.assign({}, lastParsed);
+        if (key === "stop") next.smoking = "no";
+        if (key === "pending") next.pending = "no";
+        if (key === "bmi") next.weight = +(24.9 * Math.pow(height / 100, 2)).toFixed(1);
+
+        const result = computeCapacity(next);
+        const before = CAPACITY_META[base.level].label;
+        const after = CAPACITY_META[result.level].label;
+
+        $$("[data-whatif]", btns).forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.whatif === key);
+        });
+
+        const diffs = [];
+        if (key === "stop") diffs.push("znika czynnik „palenie tytoniu”");
+        if (key === "pending") diffs.push("znika trwająca diagnostyka");
+        if (key === "bmi") {
+          diffs.push(`BMI spada z ${String(base.bmi).replace(".", ",")} do ${String(result.bmi).replace(".", ",")}`);
+        }
+        if (result.factors.length < base.factors.length) {
+          diffs.push(`czynników w ocenie: ${result.factors.length} zamiast ${base.factors.length}`);
+        }
+
+        let msg = before === after
+          ? `Dziś: ${before}. Po tej zmianie nadal: ${after}.`
+          : `Dziś: ${before}. Po tej zmianie: ${after}.`;
+        if (diffs.length) msg += " " + diffs.join(", ") + ".";
+        msg += before === after
+          ? " Inne czynniki nadal prowadzą do tej samej ścieżki, więc warto je uporządkować po kolei."
+          : " To pokazuje, że jedna zmiana potrafi otworzyć prostszą ścieżkę.";
+        out.textContent = msg;
+      }
+
+      $$("[data-whatif]", btns).forEach((btn) => {
+        btn.addEventListener("click", () => run(btn.dataset.whatif));
+      });
+    }
+
+    const copy = $("#copy-plan");
+    if (copy) {
+      copy.addEventListener("click", async () => {
+        const text = handoffText();
+        try {
+          await navigator.clipboard.writeText(text);
+          $("#copy-msg").textContent = "Skopiowano. Możesz wkleić podsumowanie w wiadomości do doradcy.";
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = text;
+          document.body.appendChild(area);
+          area.select();
+          try { document.execCommand("copy"); } catch { /* brak schowka */ }
+          area.remove();
+          $("#copy-msg").textContent = "Podsumowanie zaznaczone. Skopiuj je ręcznie, jeśli schowek jest zablokowany.";
+        }
+      });
+    }
+
+    const printBtn = $("#print-plan");
+    if (printBtn) {
+      printBtn.addEventListener("click", () => {
+        buildPrintSheet();
+        const original = document.title;
+        const who = genitiveName(store.data.name);
+        if (who) {
+          // Tytuł dokumentu trafia do nazwy pliku PDF przy „Zapisz jako PDF”.
+          document.title = `Plan spokoju dla ${who}`;
+          window.addEventListener("afterprint", () => { document.title = original; }, { once: true });
+          setTimeout(() => { document.title = original; }, 5000);
+        }
+        window.print();
+      });
+    }
+
+    // Zobowiązanie: drobne "tak" zamiast decyzji tak albo nie.
+    const commitInputs = $$("#commit-block input[name='nextStep']");
+    if (commitInputs.length) {
+      const saved = store.data.nextSteps || [];
+      commitInputs.forEach((input) => { input.checked = saved.includes(input.value); });
+      commitInputs.forEach((input) => input.addEventListener("change", () => {
+        saveData({ nextSteps: commitInputs.filter((i) => i.checked).map((i) => i.value) });
+        buildPrintSheet();
+      }));
+    }
+
+    const share = $("#share-plan");
+    if (share) {
+      share.addEventListener("click", async () => {
+        const text = handoffText();
+        if (navigator.share) {
+          try { await navigator.share({ title: "Plan spokoju", text }); return; } catch { /* anulowano */ }
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          $("#copy-msg").textContent = "Skopiowano. Możesz wysłać podsumowanie bliskiej osobie.";
+        } catch {
+          $("#copy-msg").textContent = "Nie udało się skopiować. Zaznacz podsumowanie i skopiuj ręcznie.";
+        }
+      });
+    }
+  }
+
+  function computeCapacity(d) {
+    const bmi = d.weight / Math.pow(d.height / 100, 2);
+    const bmiTxt = bmi.toFixed(1).replace(".", ",");
+    const yes = (name) => d[name] === "yes";
+    const factors = [];
+    let points = 0;
+
+    // Krótkie hasło na wierzchu, wyjaśnienie schowane pod „Pokaż szczegóły”.
+    if (yes("prevDecision")) {
+      points += 4;
+      factors.push({ title: "Poprzedni wniosek bez standardowych warunków", detail: "Odroczenie, odmowa albo przyjęcie na innych warunkach. Potrzebna będzie historia decyzji." });
+    }
+
+    if (yes("smoking")) {
+      points += 2;
+      factors.push({ title: "Palenie tytoniu", detail: "Zwykle wyższa składka albo dodatkowe pytania." });
+    }
+
+    if (bmi > 0 && bmi < 18.5) {
+      points += 1;
+      factors.push({ title: `BMI ${bmiTxt} (niedowaga)`, detail: "Ankieta zapyta o przyczynę spadku wagi. Potrzebne będzie wyjaśnienie, nie tylko liczba." });
+    }
+    else if (bmi >= 35) { points += 3; factors.push({ title: `BMI ${bmiTxt} (otyłość znacznego stopnia)`, detail: "Wymaga indywidualnej oceny." }); }
+    else if (bmi >= 30) { points += 2; factors.push({ title: `BMI ${bmiTxt} (otyłość)`, detail: "Możliwa podwyższona składka." }); }
+    else if (bmi >= 25) { points += 1; factors.push({ title: `BMI ${bmiTxt} (nadwaga)`, detail: "Zwykle bez większych konsekwencji." }); }
+
+    if (yes("sickLeave")) {
+      points += 4;
+      factors.push({ title: "Zwolnienie lub niezdolność do pracy", detail: "Oceniana jest przyczyna i aktualny stan zdrowia." });
+    }
+
+    HISTORY_ITEMS.forEach((item) => {
+      if (!yes(item.key)) return;
+      points += item.points;
+      factors.push({ title: item.short, detail: "Potrzebne będzie rozpoznanie, data leczenia i aktualne wyniki." });
+    });
+
+    if (yes("pending")) {
+      points += 3;
+      factors.push({ title: "Trwająca diagnostyka lub leczenie", detail: "Decyzja może zostać odłożona do czasu wyników." });
+    }
+
+    if (yes("family")) {
+      points += 1;
+      factors.push({ title: "Choroby w rodzinie przed 60. rokiem życia", detail: "Zapytają o stopień pokrewieństwa i wiek zachorowania." });
+    }
+
+    if (yes("riskySport")) {
+      points += 2;
+      factors.push({ title: "Sporty wysokiego ryzyka", detail: "Możliwe dodatkowe pytania, wyłączenie albo wyższa składka." });
+    }
+
+    if (yes("riskyWork")) {
+      points += 2;
+      factors.push({ title: "Praca w trudnych warunkach", detail: "Możliwe dodatkowe pytania, wyłączenie albo wyższa składka." });
+    }
+
+    // Każda odpowiedź „tak” albo BMI poza normą wyklucza ścieżkę standardową.
+    const bmiOff = bmi > 0 && (bmi < 18.5 || bmi >= 25);
+    const individualNeeded = CAPACITY_QUESTIONS.some(yes) || bmiOff;
+
+    let level;
+    if (points >= 9) level = "consult";
+    else if (points >= 5) level = "individual";
+    else if (points >= 2) level = "elevated";
+    else level = "standard";
+
+    // Każde „tak” albo BMI poza normą oznacza co najmniej indywidualną ocenę.
+    // Wyżej zostaje tylko pełna konsultacja przy dużej liczbie punktów.
+    if (level === "standard" || level === "elevated") {
+      if (individualNeeded || yes("prevDecision") || yes("sickLeave")) level = "individual";
+    }
+
+    if (!factors.length) factors.push({ title: "Brak czynników podwyższających ryzyko", detail: "Profil standardowy. Pełna ankieta przy wniosku jest szersza niż to narzędzie." });
+
+    return {
+      level,
+      points,
+      bmi: Math.round(bmi * 10) / 10,
+      factors,
+      yesCount: CAPACITY_QUESTIONS.filter(yes).length,
+      individual: individualNeeded,
+    };
+  }
+
+  function renderCapacity(d) {
+    const meta = CAPACITY_META[d.level];
+    $("#capacity-result").hidden = false;
+    $("#cap-title").textContent = meta.title;
+    $("#cap-badge").textContent = meta.label;
+    $("#cap-badge").className = meta.badge;
+    $("#cap-lead").textContent = meta.lead;
+
+    const capBig = $("#cap-big");
+    if (capBig) {
+      capBig.textContent = meta.label;
+      capBig.classList.toggle("small", meta.label.length > 14);
+    }
+    const capBigSub = $("#cap-big-sub");
+    if (capBigSub) {
+      capBigSub.textContent = d.individual
+        ? "wniosek wymaga dokumentacji i indywidualnej decyzji"
+        : "bez dodatkowych badań, na warunkach standardowych";
+    }
+
+    $("#cap-stats").innerHTML = [
+      ["Odpowiedzi „Tak”", `${d.yesCount} z ${CAPACITY_QUESTIONS.length}`],
+      ["BMI", String(d.bmi).replace(".", ",")],
+    ].map(([label, value]) => `
+      <div class="stat">
+        <div class="stat-label">${label}</div>
+        <div class="stat-value">${value}</div>
+      </div>`).join("");
+
+    const pathNote = $("#cap-path-note");
+    if (pathNote) {
+      pathNote.hidden = false;
+      pathNote.textContent = d.individual
+        ? "Każda odpowiedź „tak” i BMI poza normą (poniżej 18,5 lub od 25) oznaczają indywidualną ocenę ryzyka. To nie odmowa, tylko inny tryb rozpatrzenia wniosku."
+        : "Nie zgłosisz żadnego czynnika i BMI jest w normie, więc ścieżka standardowa jest realna.";
+    }
+
+    $("#cap-factors").innerHTML = d.factors.map((f) => `
+      <li class="factor-item">
+        <b>${f.title}</b>
+        <details class="factor-more"><summary>Pokaż szczegóły</summary><p>${f.detail}</p></details>
+      </li>`).join("");
+    $("#cap-actions").innerHTML = meta.actions.map((a) => `<li>${a}</li>`).join("");
+    paintPriorityNote($("#capacity-result"), "capacity");
+  }
+
+  function handoffRows() {
+    const d = store.data;
+    const rows = [];
+    if (d.risk?.groups) {
+      const statuses = { none: "brak czynników z listy", elevated: "czynniki obecne", high: "czynniki obecne" };
+      rows.push([
+        "Ryzyko zdrowotne",
+        d.risk.groups.map((g) => `${g.name}: ${statuses[g.status] || g.status}`).join("; "),
+      ]);
+    } else if (d.risk?.overall) {
+      rows.push(["Ryzyko zdrowotne", `${d.risk.overall}/100 (${d.risk.level})`]);
+    }
+    if (d.expensesTotal) {
+      rows.push(["Wydatki miesięczne", money(d.expensesTotal)]);
+    }
+    if (d.expensesHarmful) {
+      rows.push(["Przyjemności", money(d.expensesHarmful)]);
+    }
+    if (d.gap) {
+      rows.push(["Luka w ochronie", money(d.gap.capitalGap)]);
+      rows.push(["Poziom zabezpieczenia", d.gap.coveragePct + "%"]);
+      const biggestGap = (d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null);
+      if (biggestGap && biggestGap.gap > 0) {
+        rows.push(["Największa luka w ochronie", `${money(biggestGap.gap)} (${biggestGap.name})`]);
+      }
+    }
+    if (d.capacity) {
+      rows.push([
+        "Ścieżka ochrony",
+        CAPACITY_META[d.capacity.level]?.label || d.capacity.label,
+      ]);
+    }
+    if (topPriority()) rows.push(["Twój priorytet", topPriority()]);
+    rows.push(["Składka", "do obliczenia przez doradcę"]);
+    return rows;
+  }
+
+  function buildHandoff() {
+    const d = store.data;
+    const grid = $("#final-summary");
+    if (grid) {
+      const items = [
+        ["Czynniki ryzyka", d.risk ? `${d.risk.totalFactors} z ${d.risk.of || RISK_TOTAL}` : "brak danych"],
+        ["Wydatki miesięczne", d.expensesTotal ? money(d.expensesTotal) : "brak danych"],
+        ["Największa luka", d.gap && d.gap.capitalGap != null ? money(d.gap.capitalGap) : "brak danych"],
+        ["Ścieżka wniosku", d.capacity ? CAPACITY_META[d.capacity.level].label : "brak danych"],
+      ];
+      grid.innerHTML = items.map(([label, value]) =>
+        `<div class="summary-tile"><small>${label}</small><b>${value}</b></div>`).join("");
+    }
+
+    const sentence = $(".summary-sentence");
+    if (sentence) {
+      const label = topPriority();
+      sentence.textContent = label
+        ? `${g("Zacząłeś", "Zaczęłaś")} od „${label}”. Cztery liczby poniżej pokazują, gdzie jesteś, a doradca złoży z nich plan wokół tej potrzeby.`
+        : "Cztery liczby, które streszczają Twoją sytuację. Pokaż je doradcy, resztę policzy razem z Tobą.";
+    }
+
+    const rows = handoffRows();
+    $("#handoff-list").innerHTML = rows
+      .map(([label, value]) => `<li><span>${label}</span><b>${value}</b></li>`)
+      .join("");
+    buildPrintSheet();
+  }
+
+  function handoffText() {
+    const lines = ["PLAN SPOKOJU: podsumowanie analizy", "Data: " + new Date().toLocaleDateString("pl-PL"), ""];
+    handoffRows().forEach(([label, value]) => lines.push(label + ": " + value));
+    lines.push("");
+    const steps = (store.data.nextSteps || []).filter((key) => NEXT_STEPS[key]).map((key) => NEXT_STEPS[key]);
+    if (steps.length) {
+      lines.push("Następny krok: " + steps.join("; ") + ".");
+      lines.push("");
+    }
+    lines.push("Kontakt do doradcy: Krzysztof Gonet, tel. 510 464 331.");
+    return lines.join("\n");
+  }
+
+  /* ---------- One-pager do druku / PDF ---------- */
+
+  function escHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function buildPrintSheet() {
+    const sheet = $("#print-sheet");
+    if (!sheet) return;
+
+    const d = store.data;
+    const today = new Date().toLocaleDateString("pl-PL");
+    const name = String(d.name || "").trim();
+    const who = genitiveName(name);
+    const capMeta = d.capacity ? CAPACITY_META[d.capacity.level] : null;
+    const statusLabel = (status) => (RISK_STATUS[status] || {}).label || status;
+
+    const blocks = [
+      {
+        n: "01",
+        label: "Ryzyko zdrowotne",
+        value: d.risk ? `${d.risk.totalFactors} z ${d.risk.of || RISK_TOTAL} czynników` : "brak danych",
+        lines: d.risk?.groups?.length
+          ? d.risk.groups.map((g) => `${g.name}: ${String(statusLabel(g.status)).toLowerCase()}`)
+          : ["Ankieta ryzyka nie została wypełniona."],
+      },
+      {
+        n: "02",
+        label: "Wydatki miesięczne",
+        value: d.expensesTotal ? money(d.expensesTotal) : "brak danych",
+        lines: d.expensesTotal
+          ? [`W skali roku: ${money(d.expensesTotal * 12)}`,
+             ...(d.expensesHarmful ? [`Przyjemności: ${money(d.expensesHarmful)} miesięcznie. Część tej kwoty możesz przeznaczyć na ochronę.`] : [])]
+          : ["Moduł wydatków nie został wypełniony."],
+      },
+      {
+        n: "03",
+        label: "Luka w ochronie",
+        value: d.gap ? money(d.gap.capitalGap) : "brak danych",
+        lines: d.gap
+          ? [`Poziom zabezpieczenia: ${d.gap.coveragePct}%`, `Miesięczne potrzeby: ${money(d.gap.expenses || d.expensesTotal || 0)}`,
+             ...((d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null)?.gap > 0
+               ? [`Największa luka w ochronie: ${money((d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null).gap)} w sytuacji „${(d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null).name}”.`]
+               : [])]
+          : ["Moduł ochrony nie został wypełniony."],
+      },
+      {
+        n: "04",
+        label: "Ścieżka ochrony",
+        value: capMeta ? capMeta.label : "brak danych",
+        lines: d.capacity
+          ? [`BMI ${String(d.capacity.bmi).replace(".", ",")}`, `Ocena na podstawie ${CAPACITY_QUESTIONS.length} pytań ankiety.`]
+          : ["Ankieta nie została wypełniona."],
+      },
+    ];
+
+    const scenarios = d.gap?.scenarios || [];
+    const table = scenarios.length
+      ? `<table class="ps-table">
+          <thead><tr><th>Scenariusz</th><th class="num">Potrzeba</th><th class="num">Twoja ochrona</th><th class="num">Luka w ochronie</th></tr></thead>
+          <tbody>${scenarios.map((s) => `<tr>
+            <td>${escHtml(s.name)}</td>
+            <td class="num">${money(s.need)}</td>
+            <td class="num">${money(Math.max(0, s.need - s.gap))}</td>
+            <td class="num">${money(s.gap)}</td>
+          </tr>`).join("")}</tbody>
+        </table>`
+      : "";
+
+    const next = [
+      "Składkę policzy doradca na podstawie tego podsumowania.",
+      d.capacity && d.capacity.level !== "standard"
+        ? g("Jeśli w ankiecie zaznaczyłeś choroby lub diagnostykę, przygotuj dokumentację medyczną przed rozmową.", "Jeśli w ankiecie zaznaczyłaś choroby lub diagnostykę, przygotuj dokumentację medyczną przed rozmową.")
+        : "Wróć do analizy, gdy zmienią się wydatki, praca lub stan zdrowia.",
+    ];
+    const declared = (d.nextSteps || []).filter((key) => NEXT_STEPS[key]).map((key) => NEXT_STEPS[key]);
+    if (declared.length) {
+      next.push(`Twój następny krok: ${declared.join("; ")}.`);
+    }
+
+    sheet.innerHTML = `
+      <div class="ps-head">
+        <div>
+          <p class="ps-brand">Plan spokoju</p>
+          <h1 class="ps-title">${who ? `Plan spokoju dla ${escHtml(who)}` : "Podsumowanie analizy ochrony"}</h1>
+        </div>
+        <div class="ps-meta"><span>Data</span><b>${today}</b></div>
+      </div>
+
+      <div class="ps-grid">
+        ${blocks.map((b) => `
+          <div class="ps-block">
+            <p class="ps-num">${b.n}</p>
+            <p class="ps-label">${b.label}</p>
+            <p class="ps-value">${b.value}</p>
+            <ul>${b.lines.map((line) => `<li>${line}</li>`).join("")}</ul>
+          </div>`).join("")}
+      </div>
+      ${table}
+      <h2 class="ps-h2">Co dalej</h2>
+      <ul class="ps-list">${next.map((item) => `<li>${item}</li>`).join("")}</ul>
+      <div class="ps-foot">
+        <div class="ps-contact">
+          <b>Krzysztof Gonet</b>
+          <span>Doradca · tel. 510 464 331</span>
+        </div>
+        <p class="ps-note">
+          Składkę oblicza doradca. To podsumowanie nie jest ofertą ani decyzją o przyznaniu ochrony.
+          Zakres ochrony określają warunki umowy. Dane pochodzą z ankiety wypełnionej w przeglądarce
+          i nie zastępują pełnej ankiety przy wniosku.
+        </p>
+      </div>`;
+  }
+
+  /* =========================================================
+     Start
+     ========================================================= */
+
+  function initDataTools() {
+    const exportBtn = $("#export-data");
+    const importBtn = $("#import-data");
+    const importFile = $("#import-file");
+    const msg = $("#data-msg");
+    if (!exportBtn && !importBtn) return;
+
+    const say = (text) => { if (msg) { msg.hidden = false; msg.textContent = text; } };
+
+    if (exportBtn) {
+      exportBtn.addEventListener("click", () => {
+        const payload = { app: "plan-spokoju", version: 2, savedAt: new Date().toISOString(), store };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "plan-spokoju-kopia.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        say("Kopia została pobrana. Trzymaj ją tam, gdzie łatwo ją odnajdziesz.");
+      });
+    }
+
+    if (importBtn && importFile) {
+      importBtn.addEventListener("click", () => importFile.click());
+      importFile.addEventListener("change", () => {
+        const file = importFile.files && importFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const incoming = parsed.store || parsed;
+            if (!incoming || typeof incoming !== "object" || !incoming.progress || !incoming.data) {
+              throw new Error("zły plik");
+            }
+            if (doneCount() > 0 && !confirm("Wczytać kopię i zastąpić obecny postęp?")) return;
+            store = { progress: incoming.progress, data: incoming.data };
+            persist();
+            say("Kopia wczytana. Odświeżamy stronę.");
+            setTimeout(() => window.location.reload(), 600);
+          } catch {
+            say("Ten plik nie wygląda na kopię z Planu spokoju.");
+          } finally {
+            importFile.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+  }
+
+  /* =========================================================
+     MODUŁ DODATKOWY: koszty leczenia
+     ========================================================= */
+
+  const COST_BANDS = [
+    [0, 18, 62],
+    [19, 24, 87],
+    [25, 29, 97],
+    [30, 34, 107],
+    [35, 39, 118],
+    [40, 44, 130],
+    [45, 49, 148],
+    [50, 54, 167],
+    [55, 59, 188],
+    [60, 64, 211],
+    [65, 69, 249],
+    [70, 74, 274],
+    [75, 79, 294],
+    [80, 85, 312],
+  ];
+
+  const costPremium = (age) => {
+    const band = COST_BANDS.find(([from, to]) => age >= from && age <= to);
+    return band ? band[2] : null;
+  };
+
+  function initCost() {
+    const ageEl = $("#cost-age");
+    if (!ageEl) return;
+
+    const amount = $("#cost-amount");
+    const unit = $("#cost-unit");
+    const meta = $("#cost-meta");
+    const note = $("#cost-note");
+    const compare = $("#cost-compare");
+    const rows = $$("#prem-table tbody tr");
+
+    function clearActive() {
+      rows.forEach((row) => row.classList.remove("is-active"));
+    }
+
+    function render() {
+      const raw = ageEl.value.trim();
+      const age = raw === "" ? NaN : Math.floor(Number(raw));
+      clearActive();
+
+      const aside = $("#cost-set-aside");
+
+      if (!isFinite(age) || age < 0) {
+        amount.textContent = "wpisz wiek";
+        unit.textContent = "składka miesięczna";
+        meta.innerHTML = "<p>Podaj wiek, a pokażemy składkę z tabeli poniżej. Kwoty są miesięczne i dotyczą jednej osoby.</p>";
+        note.hidden = true;
+        if (compare) compare.hidden = true;
+        if (aside) aside.hidden = true;
+        return;
+      }
+
+      if (age > 85) {
+        amount.textContent = "do 85 lat";
+        unit.textContent = "górna granica wieku";
+        meta.innerHTML = "<p>Ochronę można utrzymać do 85. roku życia. Dla starszych osób ten produkt nie jest dostępny.</p>";
+        note.hidden = true;
+        if (compare) compare.hidden = true;
+        if (aside) aside.hidden = true;
+        return;
+      }
+
+      const band = COST_BANDS.find(([from, to]) => age >= from && age <= to);
+      if (!band) return;
+      const [from, to, premium] = band;
+      const daily = (premium / 30).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      amount.textContent = `${premium} zł`;
+      unit.textContent = "składka miesięczna";
+      meta.innerHTML = `<p>Przedział wieku: <b>${from} do ${to} lat</b>.</p>`;
+
+      rows.forEach((row) => {
+        if (row.dataset.band === `${from}-${to}`) row.classList.add("is-active");
+      });
+
+      const notes = [];
+      if (age < 18) {
+        notes.push("Dziecko obejmujemy ochroną razem z umową rodzica lub opiekuna.");
+      }
+      if (age >= 65) {
+        notes.push("Nową umowę zawieramy, gdy ubezpieczony nie ukończył 65 lat. Ten przedział dotyczy przedłużenia już zawartej umowy.");
+      }
+      note.textContent = notes.join(" ");
+      note.hidden = notes.length === 0;
+
+      if (aside) {
+        const setAside = premium * 3;
+        const expenses = store.data.expensesTotal || 0;
+        aside.hidden = false;
+        aside.innerHTML = `<b>Warto mieć odłożone ${money(setAside)}</b>
+          <p>Trzy miesiące składki to czas karencji. Tyle wystarczy, żeby ochrona zdążyła zacząć działać, zanim pojawi się pierwszy rachunek.</p>
+          ${expenses ? `<p>Jeśli dołożysz trzy miesiące swoich wydatków z kroku 2, czyli ${money(expenses * 3)}, masz poduszkę także na czas diagnostyki i pierwszych wizyt.</p>` : ""}`;
+      }
+
+      if (compare) {
+        compare.hidden = false;
+        compare.innerHTML = `<b>${premium} zł miesięcznie to ${daily} zł dziennie.</b>
+          <p>Za tę składkę masz dostęp do leczenia o wartości do 2 000 000 EUR, z organizacją
+          leczenia i podróży po stronie Further. Wniosek przechodzi ocenę ryzyka, dlatego
+          ostateczna decyzja należy do towarzystwa.</p>`;
+      }
+    }
+
+    ageEl.addEventListener("input", render);
+    ageEl.addEventListener("change", render);
+    render();
+  }
+
+
+  /* ---------- Plan dodatkowy: wybór osób i składka dla rodziny ---------- */
+
+  const latLabel = (n) => {
+    if (n === 1) return "rok";
+    if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) return "lata";
+    return "lat";
+  };
+
+  const osobyLabel = (n) => {
+    if (n === 1) return "osobę";
+    if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) return "osoby";
+    return "osób";
+  };
+
+  const PLAN_ROLE_LABEL = { self: "Ty", partner: "Małżonek lub partner", child: "Dziecko" };
+
+  function initFamilyPlan() {
+    const form = $("#family-form");
+    if (!form) return;
+
+    const pickSelf = $("#pick-self");
+    const pickPartner = $("#pick-partner");
+    const pickChildren = $("#pick-children");
+    const selfBox = $("#self-box");
+    const partnerBox = $("#partner-box");
+    const childrenBox = $("#children-box");
+    const childrenList = $("#children-list");
+    const addChildBtn = $("#add-child");
+    const msg = $("#family-msg");
+    const sumBox = $("#family-sum");
+    const rowsBox = $("#family-rows");
+    const totalEl = $("#family-total");
+    const noteEl = $("#family-note");
+
+    if (store.data.name && $("#self-name") && !$("#self-name").value) {
+      $("#self-name").value = String(store.data.name).trim().split(/\s+/)[0];
+    }
+
+    function addChild(data = {}) {
+      const row = document.createElement("div");
+      row.className = "plan-person child-row";
+      row.innerHTML =
+        '<div class="field"><label>Imię dziecka</label><input data-child-name autocomplete="off" placeholder="np. Zosia"></div>' +
+        '<div class="field"><label>Wiek</label><input data-child-age inputmode="numeric" placeholder="np. 6"></div>' +
+        '<button type="button" class="child-remove" aria-label="Usuń to dziecko">Usuń</button>';
+      row.querySelector("[data-child-name]").value = data.name || "";
+      row.querySelector("[data-child-age]").value = data.age != null ? data.age : "";
+      row.querySelector(".child-remove").addEventListener("click", () => {
+        row.remove();
+        if (!childrenList.children.length) addChild();
+        render();
+      });
+      childrenList.appendChild(row);
+      return row;
+    }
+
+    function readEntry(role, label, nameEl, ageEl) {
+      const name = (nameEl.value || "").trim();
+      const raw = (ageEl.value || "").trim();
+      if (!name && raw === "") return null;
+
+      const age = Number(raw.replace(",", "."));
+      if (raw === "" || !isFinite(age) || age < 0) {
+        return { role, label, name, age: null, premium: null, problem: `${label}: uzupełnij wiek.` };
+      }
+      const whole = Math.floor(age);
+      if (whole > 85) {
+        return { role, label, name, age: whole, premium: null, problem: `${label}: ochrona jest dostępna do 85. roku życia.` };
+      }
+      return { role, label, name, age: whole, premium: costPremium(whole), problem: name ? null : `${label}: wpisz imię.` };
+    }
+
+    function readPerson(role, box, label) {
+      return readEntry(role, label, box.querySelector('input[id$="-name"]'), box.querySelector('input[id$="-age"]'));
+    }
+
+    function collect() {
+      const entries = [];
+      if (pickSelf.checked) {
+        const entry = readPerson("self", selfBox, "Ty");
+        if (entry) entries.push(entry);
+      }
+      if (pickPartner.checked) {
+        const entry = readPerson("partner", partnerBox, "Małżonek lub partner");
+        if (entry) entries.push(entry);
+      }
+      if (pickChildren.checked) {
+        [...childrenList.querySelectorAll(".child-row")].forEach((row, index) => {
+          const label = `Dziecko ${index + 1}`;
+          const entry = readEntry("child", label, row.querySelector("[data-child-name]"), row.querySelector("[data-child-age]"));
+          if (entry) entries.push(entry);
+        });
+      }
+      return entries;
+    }
+
+    function savePlan(entries, ready, total) {
+      const complete = ready.length > 0 && ready.length === entries.length && ready.every((entry) => entry.name);
+      if (!complete) {
+        if (store.data.extraPlan) {
+          delete store.data.extraPlan;
+          persist();
+        }
+        return;
+      }
+      saveData({
+        extraPlan: {
+          selected: true,
+          total,
+          people: ready.map((entry) => ({ role: entry.role, name: entry.name, age: entry.age, premium: entry.premium })),
+        },
+      });
+    }
+
+    function render() {
+      const entries = collect();
+      const ready = entries.filter((entry) => entry.premium != null);
+      const total = ready.reduce((sum, entry) => sum + entry.premium, 0);
+      const problems = entries.filter((entry) => entry.problem).map((entry) => entry.problem);
+
+      if (!entries.length) {
+        sumBox.hidden = true;
+        rowsBox.innerHTML = "";
+        totalEl.textContent = "0 zł";
+        noteEl.textContent = "";
+      } else {
+        sumBox.hidden = false;
+        rowsBox.innerHTML = entries.map((entry) => `
+          <div class="family-row">
+            <span>${escHtml(entry.name || PLAN_ROLE_LABEL[entry.role])}<small>${entry.age != null ? entry.age + " " + latLabel(entry.age) : "wiek do uzupełnienia"}</small></span>
+            <b>${entry.premium != null ? money(entry.premium) : "brak"}</b>
+          </div>`).join("");
+        totalEl.textContent = money(total);
+        noteEl.textContent = ready.length
+          ? `Składka miesięczna za ${ready.length} ${osobyLabel(ready.length)}. Kwoty są poglądowe, zależą tylko od wieku, a ostateczną składkę potwierdza towarzystwo.`
+          : "Uzupełnij imię i wiek, aby zobaczyć składkę.";
+      }
+
+      msg.hidden = problems.length === 0;
+      msg.textContent = problems.join(" ");
+
+      savePlan(entries, ready, total);
+    }
+
+    function syncBoxes() {
+      selfBox.hidden = !pickSelf.checked;
+      partnerBox.hidden = !pickPartner.checked;
+      childrenBox.hidden = !pickChildren.checked;
+      if (pickChildren.checked && !childrenList.children.length) addChild();
+    }
+
+    [pickSelf, pickPartner, pickChildren].forEach((box) => {
+      box.addEventListener("change", () => {
+        syncBoxes();
+        render();
+      });
+    });
+
+    form.addEventListener("input", render);
+
+    if (addChildBtn) {
+      addChildBtn.addEventListener("click", () => {
+        const row = addChild();
+        render();
+        row.querySelector("[data-child-name]").focus();
+      });
+    }
+
+    // Odtworzenie wybranego planu po powrocie do modułu.
+    const saved = store.data.extraPlan;
+    if (saved && Array.isArray(saved.people)) {
+      saved.people.forEach((person) => {
+        if (person.role === "self") {
+          pickSelf.checked = true;
+          $("#self-name").value = person.name || "";
+          $("#self-age").value = person.age != null ? person.age : "";
+        } else if (person.role === "partner") {
+          pickPartner.checked = true;
+          $("#partner-name").value = person.name || "";
+          $("#partner-age").value = person.age != null ? person.age : "";
+        } else if (person.role === "child") {
+          pickChildren.checked = true;
+          addChild({ name: person.name, age: person.age });
+        }
+      });
+      syncBoxes();
+    }
+
+    render();
+  }
+
+  function initExtraPlanSummary() {
+    const box = $("#extra-plan");
+    if (!box) return;
+
+    const plan = store.data.extraPlan;
+    const people = plan && Array.isArray(plan.people) ? plan.people : [];
+    if (!people.length) {
+      box.hidden = true;
+      return;
+    }
+
+    const names = $("#extra-plan-names");
+    if (names) {
+      names.textContent = people
+        .map((person) => `${person.name} (${person.age} ${latLabel(person.age)})`)
+        .join(", ");
+    }
+    const total = $("#extra-plan-total");
+    if (total) total.textContent = money(plan.total || 0);
+    box.hidden = false;
+  }
+
+  /* Sekcje modułu dodatkowego działają jak FAQ: otwarcie jednej zamyka poprzednią. */
+  function initAccordion() {
+    const items = $$("details.acc");
+    if (!items.length) return;
+    items.forEach((item) => {
+      item.addEventListener("toggle", () => {
+        if (!item.open) return;
+        items.forEach((other) => {
+          if (other !== item && other.open) other.open = false;
+        });
+      });
+    });
+  }
+
+  /* ---------- Ekran powitalny: sortowanie priorytetów ---------- */
+
+  /* Pełne brzmienie trafia na środek, krótsza etykieta na kartę w kolumnie. */
+  const WELCOME_QUESTIONS = [
+    { q: "Jak ważna jest Twoja stabilność finansowa?", short: "Twoja stabilność finansowa" },
+    { q: "Jak ważne jest zabezpieczenie na wypadek poważnej choroby?", short: "Zabezpieczenie na wypadek choroby" },
+    { q: "Jak ważne jest zabezpieczenie na wypadek konsekwencji nieszczęśliwego wypadku?", short: "Zabezpieczenie na wypadek wypadku" },
+    { q: "Jak ważna jest stabilność finansowa Twojej rodziny?", short: "Stabilność finansowa rodziny" },
+    { q: "Jak ważny jest dostęp do nowoczesnego i skutecznego leczenia?", short: "Dostęp do nowoczesnego leczenia" },
+  ];
+
+  const priorities = () => (Array.isArray(store.data.priorities) ? store.data.priorities : []);
+
+  /* Pasek priorytetów siedzi w przyklejonym nagłówku, więc widać go na każdej
+     stronie i przy każdym przewijaniu. Odtwarzamy go z zapisu przeglądarki. */
+  function renderPriorities() {
+    const topbar = $(".topbar");
+    if (!topbar) return;
+
+    let bar = $("#priority-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "priority-bar";
+      bar.id = "priority-bar";
+      bar.innerHTML =
+        '<div class="wrap priority-bar-in">' +
+        '<span class="priority-label">Twoje priorytety</span>' +
+        '<ul class="priority-list" id="priority-list"></ul>' +
+        "</div>";
+      topbar.appendChild(bar);
+    }
+
+    const list = $("#priority-list");
+    if (!list) return;
+    list.textContent = "";
+    priorities().forEach((label) => {
+      const item = document.createElement("li");
+      item.textContent = label;
+      list.appendChild(item);
+    });
+    bar.hidden = list.children.length === 0;
+  }
+
+  /* Ekran powitalny wraca po wyczyszczeniu danych, dlatego stan trzymamy
+     poza funkcją, a nasłuchy podpinamy tylko raz. */
+  let welcomeEls = null;
+  let welcomeIndex = 0;
+  let welcomePick = null;
+  let welcomeBound = false;
+
+  function initWelcome() {
+    const welcome = $("#welcome");
+    if (!welcome) return;
+
+    /* Pytania przeszliśmy już wcześniej: nie pytamy drugi raz, także gdy
+       wszystkie odpowiedzi były „mniej ważne” i pasek zostaje pusty. */
+    if (store.data.prioritiesSet || priorities().length) return;
+
+    const qEl = $("#welcome-q");
+    const countEl = $("#welcome-count");
+    const subEl = $("#welcome-sub");
+    const actions = $("#welcome-actions");
+    const finish = $("#welcome-finish");
+    const left = $("#welcome-left");
+    const right = $("#welcome-right");
+    if (!qEl || !countEl || !subEl || !actions || !finish || !left || !right) return;
+
+    welcomeEls = { qEl, countEl, subEl, actions, finish, left, right };
+    welcomeIndex = 0;
+
+    /* Po wyczyszczeniu danych karty z poprzedniego przejścia zostają w DOM,
+       a podpowiedź pod pytaniem może mieć jeszcze treść z ekranu końcowego. */
+    left.textContent = "";
+    right.textContent = "";
+    subEl.textContent = "Wybierz odpowiedź. Karta trafi do jednej z kolumn.";
+
+    /* Plansza z modułami czeka, dopóki nie przejdziemy przez pytania. */
+    welcome.hidden = false;
+    document.body.classList.add("welcome-open");
+
+    function syncEmpty() {
+      [
+        ["#welcome-left-empty", left],
+        ["#welcome-right-empty", right],
+      ].forEach(([sel, box]) => {
+        const note = $(sel);
+        if (note) note.hidden = box.children.length > 0;
+      });
+    }
+
+    function render() {
+      if (!welcomeEls) return;
+      if (welcomeIndex >= WELCOME_QUESTIONS.length) {
+        countEl.textContent = "Gotowe";
+        qEl.textContent = "Twoje priorytety są ułożone.";
+        subEl.textContent =
+          "Twoje odpowiedzi są zapisane. Przechodzisz do planszy z modułami.";
+        actions.hidden = true;
+        finish.hidden = false;
+        finish.focus();
+        return;
+      }
+      countEl.textContent =
+        "Pytanie " + (welcomeIndex + 1) + " z " + WELCOME_QUESTIONS.length;
+      qEl.textContent = WELCOME_QUESTIONS[welcomeIndex].q;
+      actions.hidden = false;
+      finish.hidden = true;
+    }
+
+    function pick(side) {
+      if (!welcomeEls) return;
+      const question = WELCOME_QUESTIONS[welcomeIndex];
+      if (!question) return;
+      const card = document.createElement("p");
+      card.className = "welcome-card";
+      card.textContent = question.short;
+      (side === "high" ? left : right).appendChild(card);
+      /* Bardzo ważne zapisujemy od razu: pasek priorytetów ma je pokazywać
+         także po odświeżeniu i w pozostałych modułach. */
+      if (side === "high") saveData({ priorities: priorities().concat(question.short) });
+      syncEmpty();
+      welcomeIndex += 1;
+      render();
+    }
+
+    welcomePick = pick;
+
+    if (!welcomeBound) {
+      actions.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-pick]");
+        if (!btn || !welcomePick) return;
+        welcomePick(btn.dataset.pick);
+      });
+
+      finish.addEventListener("click", () => {
+        saveData({ prioritiesSet: true });
+        const box = $("#welcome");
+        if (box) box.hidden = true;
+        document.body.classList.remove("welcome-open");
+        welcomeEls = null;
+        welcomePick = null;
+        renderPriorities();
+        const start = $("[data-start-link]");
+        if (start) start.focus();
+      });
+
+      welcomeBound = true;
+    }
+
+    syncEmpty();
+    render();
+  }
+
+  /* Pływająca chmurka modułu dodatkowego: pojawia się po chwili i towarzyszy
+     użytkownikowi przez całą wizytę, aż do zamknięcia. */
+  const COST_BUBBLE_TEXT = {
+    risk: "Zachorowanie to także rachunek. Sprawdź, ile może kosztować leczenie.",
+    expenses: "Wydatki to nie cały rachunek. Sprawdź, ile może kosztować leczenie.",
+    gap: "Twoja luka to nie cały rachunek. Sprawdź, ile może kosztować leczenie.",
+    capacity: "Zanim wyślesz wniosek, sprawdź, ile może kosztować leczenie."
+  };
+
+  /* Wspólny stos chmurek, żeby nie nachodziły na siebie na małych ekranach. */
+  function bubbleStack() {
+    let stack = document.querySelector(".float-bubbles");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.className = "float-bubbles";
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+
+  /* Zamknięcie chmurki działa do końca tej wizyty w karcie. Po kolejnym wejściu
+     na stronę chmurka wraca: ma towarzyszyć użytkownikowi, a nie znikać na zawsze.
+     Stare, trwałe wpisy z localStorage usuwamy przy pierwszym sprawdzeniu. */
+  function wasBubbleClosed(key) {
+    try {
+      localStorage.removeItem(key);
+      return sessionStorage.getItem(key) === "hidden";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function markBubbleClosed(key) {
+    try { sessionStorage.setItem(key, "hidden"); } catch (error) {}
+  }
+
+  function initCostBubble() {
+    const text = COST_BUBBLE_TEXT[document.body.dataset.page];
+    if (!text) return;
+
+    if (wasBubbleClosed("planSpokoju.costBubble")) return;
+
+    const bubble = document.createElement("aside");
+    bubble.className = "float-bubble";
+    bubble.setAttribute("role", "complementary");
+    bubble.setAttribute("aria-label", "Moduł dodatkowy: koszty leczenia");
+    bubble.innerHTML = [
+      '<button type="button" class="fb-close" aria-label="Zamknij informację o kosztach leczenia">&times;</button>',
+      '<p class="fb-kicker">Moduł dodatkowy</p>',
+      '<b class="fb-title">Koszty leczenia</b>',
+      '<p class="fb-text">' + text + '</p>',
+      '<a class="fb-link" href="modul-koszty-leczenia.html">Sprawdź koszty leczenia →</a>'
+    ].join("");
+
+    bubble.querySelector(".fb-close").addEventListener("click", () => {
+      bubble.remove();
+      markBubbleClosed("planSpokoju.costBubble");
+    });
+
+    window.setTimeout(() => bubbleStack().appendChild(bubble), 1400);
+  }
+
+  /* Chmurka informacyjna: skąd biorą się pytania i co dzieje się z danymi.
+     Na stronie głównej i w module 1 zastępuje tekst, który wcześniej stał pod przyciskami. */
+  let trustBubbleShown = false;
+  function initTrustBubble() {
+    /* Chmurka pojawia się dopiero w module 1 (Ryzyko): na planszy i przy
+       pytaniach o priorytety tylko rozpraszała. */
+    if (document.body.dataset.page !== "risk") return;
+    if (trustBubbleShown) return;
+
+    if (wasBubbleClosed("planSpokoju.trustBubble")) return;
+
+    const bubble = document.createElement("aside");
+    bubble.className = "float-bubble is-note";
+    bubble.setAttribute("role", "complementary");
+    bubble.setAttribute("aria-label", "Źródła pytań i Twoje dane");
+    bubble.innerHTML = [
+      '<button type="button" class="fb-close" aria-label="Zamknij informację o źródłach i danych">&times;</button>',
+      '<p class="fb-kicker">Zanim odpowiesz</p>',
+      '<b class="fb-title">Skąd te pytania</b>',
+      '<p class="fb-text">Czynniki zdrowotne według WHO, IARC i ESC, pytania z klasycznych ankiet wnioskowych. Dane zostają w Twojej przeglądarce, a każdy krok odblokowuje następny.</p>'
+    ].join("");
+
+    bubble.querySelector(".fb-close").addEventListener("click", () => {
+      bubble.remove();
+      markBubbleClosed("planSpokoju.trustBubble");
+    });
+
+    trustBubbleShown = true;
+    window.setTimeout(() => {
+      if (document.body.contains(bubble)) return;
+      bubbleStack().appendChild(bubble);
+    }, 2600);
+  }
+
+  /* Dossier doradcy: krótka karta zamiast samego numeru telefonu. */
+  function initAdvisorDossier() {
+    const btn = $("#advisor-dossier-btn");
+    const box = $("#advisor-dossier");
+    if (!btn || !box) return;
+
+    const close = $("#advisor-dossier-close");
+
+    btn.addEventListener("click", () => {
+      const open = box.hidden;
+      box.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) box.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    if (close) {
+      close.addEventListener("click", () => {
+        box.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+        btn.focus();
+      });
+    }
+  }
+
+  function init() {
+    paintChrome();
+    paintGender();
+    initAccordion();
+    initWelcome();
+    renderPriorities();
+
+    if ($("#print-sheet")) {
+      document.body.classList.add("printable");
+      buildPrintSheet();
+    }
+
+    const page = document.body.dataset.page;
+    const moduleNumber = PAGE_NUM[page];
+
+    if (moduleNumber && !guardModule(moduleNumber)) return;
+
+    if (page === "risk") initRisk();
+    if (page === "expenses") initExpenses();
+    if (page === "gap") initGap();
+    if (page === "capacity") initCapacity();
+    if (page === "cost") initCost();
+    if (page === "cost") initFamilyPlan();
+    initExtraPlanSummary();
+    initCostBubble();
+    initTrustBubble();
+    initAdvisorDossier();
+
+    initDataTools();
+
+    function resetAll() {
+      if (!confirm("Wyczyścić cały postęp i zapisane wyniki? Tej operacji nie można cofnąć.")) return;
+      store = { progress: {}, data: {} };
+      persist();
+      trustBubbleShown = false;
+      document.querySelectorAll(".float-bubble.is-note").forEach((el) => el.remove());
+      try {
+        sessionStorage.removeItem("planSpokoju.trustBubble");
+        sessionStorage.removeItem("planSpokoju.costBubble");
+      } catch (error) {}
+      paintChrome();
+      renderPriorities();
+      /* Po wyczyszczeniu danych ekran wraca do pytań o priorytety. */
+      if ($("#welcome")) {
+        initWelcome();
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } else {
+        window.location.href = "index.html";
+      }
+    }
+
+    ["#reset-progress", "#start-over"].forEach((sel) => {
+      const btn = $(sel);
+      if (btn) btn.addEventListener("click", resetAll);
+    });
+  }
+
+  init();
+})();
