@@ -86,7 +86,7 @@
     gap: (label) =>
       `${g("Zacząłeś", "Zaczęłaś")} od „${label}”. W wyniku patrz przede wszystkim na sytuację, która je zabezpiecza.`,
     capacity: (label) =>
-      `„${label}” wymaga wniosku, który przejdzie. Ten krok sprawdza, czy są ku temu warunki.`,
+      `„${label}” wymaga wniosku, który zostanie zaakceptowany. Ten krok sprawdza, czy są ku temu warunki.`,
     plan: (label) =>
       `${g("Zacząłeś", "Zaczęłaś")} od „${label}”, dlatego plan poniżej ustawiamy wokół tej potrzeby.`,
   };
