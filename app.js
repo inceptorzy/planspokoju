@@ -3063,24 +3063,24 @@
      (na planszy priorytetów tylko rozpraszała). */
   const TRUST_BUBBLE_TEXT = {
     risk: {
-      title: "Skąd te pytania",
-      text: "Czynniki zdrowotne według WHO, IARC i ESC, pytania z klasycznych ankiet wnioskowych. Dane zostają w Twojej przeglądarce, a każdy krok odblokowuje następny."
+      title: "Zobacz, co na Ciebie działa",
+      text: "Kilka pytań o tryb życia, pracę i rodzinę pokaże, które czynniki dotyczą właśnie Ciebie i od czego warto zacząć. Bez procentów i bez straszenia."
     },
     expenses: {
-      title: "Skąd te kategorie",
-      text: "Kategorie z typowych budżetów domowych. Wpisujesz sumy z wyciągu albo rozwijasz szczegóły i liczysz pozycje dokładniej. Dane zostają w Twojej przeglądarce."
+      title: "Ile naprawdę potrzebujesz?",
+      text: "Przejdziesz po kategoriach i zobaczysz pełną kwotę swoich miesięcznych potrzeb. Zaskakuje nie suma, a to, co się w niej kryje."
     },
     gap: {
-      title: "Skąd ten wynik",
-      text: "Trzy sytuacje: poważna choroba, inwalidztwo i śmierć. Porównujemy Twoje miesięczne potrzeby z ochroną, którą już masz. Dane zostają w Twojej przeglądarce."
+      title: "Ile spokoju już masz?",
+      text: "Trzy sytuacje, jedna odpowiedź: ile brakuje Ci do pełnej ochrony. Konkretna kwota zamiast ogólników."
     },
     capacity: {
-      title: "Jak czytać odpowiedź",
-      text: "Pytania z klasycznej ankiety medycznej, bez żargonu. Odpowiedź pokazuje, czy wystarczą warunki standardowe, czy potrzebne będą badania lub indywidualna ocena. Dane zostają w Twojej przeglądarce."
+      title: "Wiedz, zanim wyślesz wniosek",
+      text: "Te same pytania, które usłyszysz w ankiecie medycznej, tylko bez żargonu. Zobaczysz, czy wystarczą warunki standardowe, czy potrzebne będą badania."
     },
     cost: {
-      title: "Najpierw jedna liczba",
-      text: "W Polsce pełną refundację ma 58 z 181 nowoczesnych terapii onkologicznych. Ten moduł pokazuje, co to znaczy w praktyce: co pokrywa ochrona kosztów leczenia i ile wynosi składka w Twoim wieku."
+      title: "Miliony za ułamek ceny",
+      text: "Tylko 58 z 181 nowoczesnych terapii ma w Polsce pełną refundację. Ochrona kosztów leczenia sięga 2 000 000 EUR, a składka to od 62 do 312 zł miesięcznie."
     }
   };
 
