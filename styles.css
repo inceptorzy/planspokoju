@@ -2165,6 +2165,13 @@ body.welcome-open .priority-bar { display: none; }
   border-top: 1px solid var(--line);
   background: #fff;
 }
+/* Statystyki siedzą w nagłówku karty, tuż pod nazwą sytuacji. */
+.scenario header .scenario-stats {
+  margin-top: 6px;
+  padding: 0;
+  border-top: 0;
+  background: none;
+}
 .scenario-stats summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--navy); }
 .scenario-stats p { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .scenario-stats p b { color: var(--ink-soft); }
