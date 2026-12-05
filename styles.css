@@ -2157,14 +2157,17 @@ body.welcome-open .priority-bar { display: none; }
 /* Moduł 2: tryb jednej kwoty bez rozbijania na kategorie. */
 .lump-toggle {
   margin-top: 12px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
+  padding: 16px 18px;
+  border: 1px solid #cfe3f5;
+  border-left: 4px solid var(--navy);
   border-radius: 6px;
-  background: var(--card);
+  background: var(--teal-soft);
 }
-.lump-toggle .exp-check { align-items: flex-start; }
-.lump-toggle .exp-check span { font-size: 13.5px; color: var(--muted); }
-.lump-toggle .exp-check b { color: var(--ink); }
+#expenses-form.is-lump .lump-toggle { background: #fff; border-color: var(--navy); }
+.lump-toggle .exp-check { align-items: flex-start; gap: 10px; }
+.lump-toggle .exp-check input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--navy); flex: none; }
+.lump-toggle .exp-check span { font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.lump-toggle .exp-check b { display: inline-block; margin-bottom: 2px; font-size: 15.5px; color: var(--navy); }
 .lump-toggle .exp-row { margin-top: 10px; max-width: 320px; }
 #expenses-form.is-lump .exp-cat,
 #expenses-form.is-lump .quick-note { display: none; }
