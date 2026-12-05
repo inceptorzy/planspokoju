@@ -3272,20 +3272,44 @@
 
     const close = $("#karta-doradcy-close");
 
+    /* Dossier musi wisieć poza ukrytymi sekcjami: przycisk stoi w pasku pod
+       wynikiem, a karta w środku planu, który bywa jeszcze ukryty. */
+    if (box.parentElement !== document.body) document.body.appendChild(box);
+
+    /* Dossier to okno na środku ekranu: w treści rozpychało stronę, a po wyniku
+       modułu 4 pojawiało się gdzieś pod przyciskiem. */
+    function openDossier() {
+      box.hidden = false;
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      document.body.classList.add("karta-open");
+      btn.setAttribute("aria-expanded", "true");
+      if (close) close.focus();
+    }
+
+    function closeDossier() {
+      box.hidden = true;
+      document.body.classList.remove("karta-open");
+      btn.setAttribute("aria-expanded", "false");
+      btn.focus();
+    }
+
     btn.addEventListener("click", () => {
-      const open = box.hidden;
-      box.hidden = !open;
-      btn.setAttribute("aria-expanded", String(open));
-      if (open) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (box.hidden) openDossier();
+      else closeDossier();
     });
 
-    if (close) {
-      close.addEventListener("click", () => {
-        box.hidden = true;
-        btn.setAttribute("aria-expanded", "false");
-        btn.focus();
-      });
-    }
+    if (close) close.addEventListener("click", closeDossier);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !box.hidden) closeDossier();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (box.hidden) return;
+      if (box.contains(event.target) || event.target.closest("#karta-doradcy-btn")) return;
+      closeDossier();
+    });
   }
 
   function init() {

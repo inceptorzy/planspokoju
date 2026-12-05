@@ -2260,12 +2260,35 @@ body.welcome-open .priority-bar { display: none; }
 #expenses-form.is-lump .quick-note { display: none; }
 
 /* Moduł 4: dossier doradcy pokazywane po kliknięciu. */
+/* Dossier otwiera się jako okno na środku ekranu, a nie rozwija w treści. */
 .karta-doradcy {
-  margin-top: 18px;
-  padding: 18px 20px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, .22);
-  background: rgba(255, 255, 255, .07);
+  position: fixed;
+  z-index: 60;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 640px);
+  max-height: 86vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 22px 24px 24px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-left: 4px solid var(--gold);
+  background: var(--navy);
+  box-shadow: 0 24px 60px rgba(3, 20, 36, .45);
+}
+body.karta-open { overflow: hidden; }
+body.karta-open::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(3, 20, 36, .55);
+  backdrop-filter: blur(2px);
+}
+@media (max-width: 560px) {
+  .karta-doradcy { width: 94vw; max-height: 88vh; padding: 18px 16px 20px; }
 }
 .karta-doradcy h3 { margin: 2px 0 0; color: #fff; font-size: 22px; }
 .karta-doradcy .karta-kicker {
