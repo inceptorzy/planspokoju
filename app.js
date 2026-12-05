@@ -3039,7 +3039,7 @@
     if (wasBubbleClosed("planSpokoju.costBubble")) return;
 
     const bubble = document.createElement("aside");
-    bubble.className = "float-bubble";
+    bubble.className = "float-bubble is-dark";
     bubble.setAttribute("role", "complementary");
     bubble.setAttribute("aria-label", "Moduł dodatkowy: koszty leczenia");
     bubble.innerHTML = [
@@ -3059,12 +3059,35 @@
   }
 
   /* Chmurka informacyjna: skąd biorą się pytania i co dzieje się z danymi.
-     Na stronie głównej i w module 1 zastępuje tekst, który wcześniej stał pod przyciskami. */
+     Pojawia się w każdym module z treścią wprowadzającą do tego modułu
+     (na planszy priorytetów tylko rozpraszała). */
+  const TRUST_BUBBLE_TEXT = {
+    risk: {
+      title: "Skąd te pytania",
+      text: "Czynniki zdrowotne według WHO, IARC i ESC, pytania z klasycznych ankiet wnioskowych. Dane zostają w Twojej przeglądarce, a każdy krok odblokowuje następny."
+    },
+    expenses: {
+      title: "Skąd te kategorie",
+      text: "Kategorie z typowych budżetów domowych. Wpisujesz sumy z wyciągu albo rozwijasz szczegóły i liczysz pozycje dokładniej. Dane zostają w Twojej przeglądarce."
+    },
+    gap: {
+      title: "Skąd ten wynik",
+      text: "Trzy sytuacje: poważna choroba, inwalidztwo i śmierć. Porównujemy Twoje miesięczne potrzeby z ochroną, którą już masz. Dane zostają w Twojej przeglądarce."
+    },
+    capacity: {
+      title: "Jak czytać odpowiedź",
+      text: "Pytania z klasycznej ankiety medycznej, bez żargonu. Odpowiedź pokazuje, czy wystarczą warunki standardowe, czy potrzebne będą badania lub indywidualna ocena. Dane zostają w Twojej przeglądarce."
+    },
+    cost: {
+      title: "Skąd te kwoty",
+      text: "Koszty terapii z danych publicznych, między innymi Oncoindex Fundacji Alivia, oraz pytania o Twoją obecną ochronę. Odpowiadasz tylko na to, co Cię dotyczy."
+    }
+  };
+
   let trustBubbleShown = false;
   function initTrustBubble() {
-    /* Chmurka pojawia się dopiero w module 1 (Ryzyko): na planszy i przy
-       pytaniach o priorytety tylko rozpraszała. */
-    if (document.body.dataset.page !== "risk") return;
+    const note = TRUST_BUBBLE_TEXT[document.body.dataset.page];
+    if (!note) return;
     if (trustBubbleShown) return;
 
     if (wasBubbleClosed("planSpokoju.trustBubble")) return;
@@ -3076,8 +3099,8 @@
     bubble.innerHTML = [
       '<button type="button" class="fb-close" aria-label="Zamknij informację o źródłach i danych">&times;</button>',
       '<p class="fb-kicker">Zanim odpowiesz</p>',
-      '<b class="fb-title">Skąd te pytania</b>',
-      '<p class="fb-text">Czynniki zdrowotne według WHO, IARC i ESC, pytania z klasycznych ankiet wnioskowych. Dane zostają w Twojej przeglądarce, a każdy krok odblokowuje następny.</p>'
+      '<b class="fb-title">' + note.title + '</b>',
+      '<p class="fb-text">' + note.text + '</p>'
     ].join("");
 
     bubble.querySelector(".fb-close").addEventListener("click", () => {
