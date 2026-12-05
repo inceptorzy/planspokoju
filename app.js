@@ -1572,9 +1572,14 @@
         } else {
           const diff = value - pct;
           forecast.hidden = false;
+          /* Prognoza i wynik bez oceniania: pokazujemy obie liczby i tłumaczymy
+             różnicę, zostawiając wniosek klientowi. */
+          const line = `<b>Twoja prognoza: ${value}%. Wynik: ${pct}%.</b>`;
           forecast.innerHTML = Math.abs(diff) < 5
-            ? `<b>${g("Myślałeś", "Myślałaś")} ${value}%, jest ${pct}%.</b> Twoje wyobrażenie było bliskie rzeczywistości.`
-            : `<b>${g("Myślałeś", "Myślałaś")} ${value}%, jest ${pct}%.</b> Twoje wyobrażenie było o ${Math.abs(diff)} punktów ${diff > 0 ? "za wysokie" : "za niskie"}.`;
+            ? `${line} Blisko, wyczucie szło w dobrym kierunku.`
+            : diff > 0
+              ? `${line} Różnica ${Math.abs(diff)} punktów. Część ochrony mogła się w międzyczasie skończyć albo suma jest niższa, niż pamiętamy.`
+              : `${line} Różnica ${Math.abs(diff)} punktów. Część ochrony bywa ukryta w umowach grupowych i dodatkach, o których łatwo zapomnieć.`;
         }
       }
 
