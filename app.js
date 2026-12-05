@@ -3454,6 +3454,9 @@
      korzysta z tej samej drogi: po policzeniu luki plansza ma się pojawić
      sama, bez szukania przycisku „Dalej”. */
   let introAdvance = null;
+  /* Uzupełnienie karty szybkiego wyniku zapisanymi liczbami, gdy karta wraca
+     z pierwszego ekranu do planu. */
+  let quickRestore = null;
 
   function initWelcome() {
     const welcome = $("#welcome");
@@ -3519,6 +3522,7 @@
           if (quickSlot && quickCard) {
             quickSlot.appendChild(quickCard);
             intro.classList.remove("has-quick");
+            if (quickRestore) quickRestore();
           }
           const first = boardWrap.querySelector("[data-pick]");
           if (first) first.focus({ preventScroll: true });
@@ -3802,7 +3806,11 @@
     if (!expEl || !covEl || !savEl || !out || !big) return;
 
     const saved = store.data.quick;
-    if (saved) {
+    /* Na pierwszym ekranie okienka są zawsze puste, niezależnie od liczby
+       wejść i tego, co ktoś wpisał wcześniej. Liczby z poprzedniej wizyty
+       wracają dopiero po przejściu do planu, w karcie w main. */
+    const inIntro = !!form.closest("#welcome-intro");
+    if (saved && !inIntro) {
       if (saved.expenses) expEl.value = inputMoney(saved.expenses);
       if (saved.coverage) covEl.value = inputMoney(saved.coverage);
       if (saved.savings) savEl.value = inputMoney(saved.savings);
@@ -3810,7 +3818,7 @@
 
     /* „Nie mam” i „Nie pamiętam” to najczęstsze odpowiedzi na pytanie o sumę
        ochrony. Bez nich klient zostawia pole puste i wynik milczy o powodzie. */
-    let coverChoice = (saved && saved.coverChoice) || "";
+    let coverChoice = (!inIntro && saved && saved.coverChoice) || "";
     const chips = $$("[data-cover]");
 
     function paintCoverChoice() {
@@ -3888,11 +3896,30 @@
     });
 
     /* Wynik zostaje po powrocie na stronę, tak jak wpisane liczby. Inaczej
-       pole ochrony bywa zablokowane chipem, a liczby na ekranie nie ma. */
-    if (saved && saved.expenses && saved.gap != null) {
+       pole ochrony bywa zablokowane chipem, a liczby na ekranie nie ma.
+       Wyjątkiem jest pierwszy ekran: tam karta startuje pusta. */
+    if (!inIntro && saved && saved.expenses && saved.gap != null) {
       const coverage = coverChoice ? 0 : (saved.coverage || 0);
       paintResult(quickNumbers(saved.expenses, coverage, saved.savings || 0), false);
     }
+
+    /* Po przejściu z pierwszego ekranu do planu pusta karta dostaje z powrotem
+       ostatnie liczby, ale tylko wtedy, gdy nikt nic w niej nie wpisał. */
+    quickRestore = function () {
+      const last = store.data.quick;
+      if (!last) return;
+      const untouched = !expEl.value.trim() && !covEl.value.trim() && !savEl.value.trim() && out.hidden && !coverChoice;
+      if (!untouched) return;
+      if (last.expenses) expEl.value = inputMoney(last.expenses);
+      if (last.coverage) covEl.value = inputMoney(last.coverage);
+      if (last.savings) savEl.value = inputMoney(last.savings);
+      coverChoice = last.coverChoice || "";
+      paintCoverChoice();
+      if (last.expenses && last.gap != null) {
+        const coverage = coverChoice ? 0 : (last.coverage || 0);
+        paintResult(quickNumbers(last.expenses, coverage, last.savings || 0), false);
+      }
+    };
   }
 
   /* ---------- Przerwij i wróć: link oraz kod postępu ---------- */
