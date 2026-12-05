@@ -2901,6 +2901,28 @@
     welcome.hidden = false;
     document.body.classList.add("welcome-open");
 
+    /* Intro z cytatem jest pierwsze: priorytety pokazujemy po kliknięciu „Dalej”
+       i cytatu na nich już nie ma. */
+    const intro = $("#welcome-intro");
+    const introNext = $("#welcome-intro-next");
+    const boardWrap = $("#welcome-board-wrap");
+    if (intro && introNext && boardWrap) {
+      intro.hidden = false;
+      boardWrap.hidden = true;
+      document.body.classList.add("intro-open");
+      window.setTimeout(() => intro.classList.add("is-ready"), 3400);
+      introNext.onclick = () => {
+        intro.classList.add("is-out");
+        window.setTimeout(() => {
+          intro.hidden = true;
+          boardWrap.hidden = false;
+          document.body.classList.remove("intro-open");
+          const first = boardWrap.querySelector("[data-pick]");
+          if (first) first.focus({ preventScroll: true });
+        }, 380);
+      };
+    }
+
     function syncEmpty() {
       [
         ["#welcome-left-empty", left],

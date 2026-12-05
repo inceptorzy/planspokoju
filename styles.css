@@ -2584,3 +2584,107 @@ html.bramka-zamknieta body .bramka { visibility: visible; }
 .bramka-przycisk { margin-top: 16px; width: 100%; justify-content: center; }
 .bramka-status { margin: 12px 0 0; font-size: 13.5px; line-height: 1.45; color: #b3261e; }
 .bramka-status:empty { display: none; }
+
+/* ---------- Intro z cytatem: pierwszy ekran, zanim pojawią się priorytety ---------- */
+/* Granatowa scena: cytat wchodzi linia po linii, autor na końcu, potem „Dalej”. */
+body.intro-open .welcome { padding: 0; background: var(--navy-2); }
+/* Intro jest samodzielnym ekranem: pasek z logo schowany, scena na całą wysokość. */
+body.intro-open .topbar { display: none; }
+.welcome-intro[hidden],
+.welcome-in[hidden] { display: none; }
+
+.welcome-intro {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: clamp(24px, 4vw, 42px);
+  padding: clamp(44px, 9vh, 110px) clamp(20px, 6vw, 90px);
+  background:
+    radial-gradient(900px 520px at 12% -12%, rgba(0, 92, 169, .55) 0%, rgba(0, 92, 169, 0) 70%),
+    radial-gradient(700px 460px at 100% 108%, rgba(245, 166, 35, .14) 0%, rgba(245, 166, 35, 0) 65%),
+    var(--navy-2);
+  color: #fff;
+  transition: opacity .38s ease;
+}
+.welcome-intro.is-out { opacity: 0; }
+
+.intro-quote {
+  position: relative;
+  margin: 0;
+  max-width: 36ch;
+  padding-left: clamp(18px, 2.4vw, 30px);
+}
+.intro-rule {
+  position: absolute; left: 0; top: 2px; bottom: 2px; width: 2px;
+  background: var(--gold);
+  transform-origin: top;
+  animation: intro-rule 1s cubic-bezier(.4, 0, .2, 1) .1s both;
+}
+.intro-quote blockquote { margin: 0; }
+.intro-line {
+  margin: 0;
+  font-size: clamp(21px, 3.1vw, 34px);
+  line-height: 1.32;
+  font-style: italic;
+  color: #fff;
+  text-wrap: pretty;
+}
+.intro-line + .intro-line { margin-top: .35em; }
+.intro-line[data-line="1"] { animation: intro-line 1.5s cubic-bezier(.22, .61, .36, 1) .35s both; }
+.intro-line[data-line="2"] { animation: intro-line 1.5s cubic-bezier(.22, .61, .36, 1) 1.7s both; }
+
+.intro-author {
+  display: block;
+  margin-top: clamp(18px, 2.4vw, 26px);
+  font-size: clamp(12px, 1.15vw, 14px);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .74);
+  animation: intro-soft 1.2s ease 3.1s both;
+}
+.intro-author span {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.12em;
+  font-weight: 400;
+  letter-spacing: .03em;
+  text-transform: none;
+  color: var(--gold);
+}
+
+.intro-next {
+  background: var(--gold);
+  color: #241a05;
+  padding: 15px 30px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  opacity: 0;
+  pointer-events: none;
+  animation: intro-soft 1s ease 3.7s both;
+}
+.welcome-intro.is-ready .intro-next { pointer-events: auto; }
+.intro-next:hover { background: #e79a15; transform: translateY(-1px); }
+.intro-next:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.intro-next span { margin-left: 6px; }
+
+@keyframes intro-rule { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes intro-line {
+  from { opacity: 0; transform: translateY(18px); filter: blur(7px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes intro-soft {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-rule, .intro-line, .intro-author, .intro-next { animation: none; opacity: 1; transform: none; }
+  .welcome-intro.is-ready .intro-next,
+  .intro-next { pointer-events: auto; }
+  .welcome-intro { transition: none; }
+}

@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
 <meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=96">
+<link rel="stylesheet" href="styles.css?v=98">
 <script src="bramka.js?v=1"></script>
 </head>
 <body>
@@ -40,14 +40,22 @@
 </header>
 
 <section class="welcome" id="welcome" aria-labelledby="welcome-title" hidden>
-  <div class="wrap welcome-in">
+  <div class="welcome-intro" id="welcome-intro" hidden>
+    <figure class="intro-quote">
+      <span class="intro-rule" aria-hidden="true"></span>
+      <blockquote>
+        <p class="intro-line" data-line="1">„Niełatwo jest cieszyć się każdą chwilą szczęścia i spokoju.</p>
+        <p class="intro-line" data-line="2">Doceniamy je dopiero, gdy szczęście pryska, a spokój zmienia się w rozpacz.”</p>
+      </blockquote>
+      <figcaption class="intro-author">Erich Maria Remarque<span>Trzej towarzysze</span></figcaption>
+    </figure>
+    <button class="btn intro-next" id="welcome-intro-next" type="button">Dalej <span aria-hidden="true">→</span></button>
+  </div>
+
+  <div class="wrap welcome-in" id="welcome-board-wrap">
     <header class="welcome-head">
       <p class="eyebrow">Zanim zaczniemy</p>
       <h1 id="welcome-title">Co jest dla Ciebie <em>naprawdę ważne</em>?</h1>
-      <blockquote class="welcome-quote">
-        <p>„Niełatwo jest cieszyć się każdą chwilą szczęścia i spokoju. Doceniamy je dopiero, gdy szczęście pryska, a spokój zmienia się w rozpacz.”</p>
-        <footer>Erich Maria Remarque, <cite>Trzej towarzysze</cite></footer>
-      </blockquote>
       <p class="welcome-lead">
         Kilka pytań i jedno kliknięcie na każde. Karta z odpowiedzią od razu trafia
         na lewo albo na prawo, więc widzisz swoje priorytety bez notowania.
@@ -301,6 +309,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=99"></script>
+<script src="app.js?v=100"></script>
 </body>
 </html>
