@@ -3869,7 +3869,14 @@
       box.setAttribute("aria-modal", "true");
       document.body.classList.add("karta-open");
       btn.setAttribute("aria-expanded", "true");
-      if (close) close.focus();
+      /* Fokus na „Zamknij” przewijał kartę na dół, więc zdjęcie i nagłówek
+         zostawały poza widokiem. Najpierw ustawiamy fokus bez przewijania,
+         potem dla pewności zerujemy przewinięcie karty. */
+      box.scrollTop = 0;
+      if (close) {
+        try { close.focus({ preventScroll: true }); } catch (error) { close.focus(); }
+      }
+      box.scrollTop = 0;
     }
 
     function closeDossier() {
