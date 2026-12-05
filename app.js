@@ -1622,6 +1622,10 @@
           : "";
       }
 
+      /* Pasek priorytetów ożywa razem z wynikiem: tylko przy policzonych
+         sytuacjach, inaczej zostaje neutralny. */
+      highlightPriorities(shown ? Object.keys(last) : []);
+
       saveData({
         gap: {
           coveragePct: pct,
@@ -2892,6 +2896,38 @@
       list.appendChild(item);
     });
     bar.hidden = list.children.length === 0;
+  }
+
+  /* Po policzeniu modułu 3 pasek przypomina priorytety, których dotyczą
+     sytuacje. Koszty leczenia mają osobny moduł, więc ten priorytet pomijamy. */
+  const PRIORITY_FOR_SCENARIO = {
+    ill: ["Zabezpieczenie na wypadek choroby", "Twoja stabilność finansowa"],
+    inv: ["Zabezpieczenie na wypadek wypadku"],
+    death: ["Stabilność finansowa rodziny"],
+  };
+  const PRIORITY_SKIP = "Dostęp do nowoczesnego leczenia";
+
+  function highlightPriorities(scenarioIds) {
+    const list = $("#priority-list");
+    if (!list) return;
+    const wanted = [];
+    scenarioIds.forEach((id) => {
+      (PRIORITY_FOR_SCENARIO[id] || []).forEach((label) => {
+        if (!wanted.includes(label)) wanted.push(label);
+      });
+    });
+    let hits = 0;
+    $$("li", list).forEach((item) => {
+      const label = item.textContent.trim();
+      const on = hits < 4 && label !== PRIORITY_SKIP && wanted.includes(label);
+      item.classList.toggle("is-hit", on);
+      if (on) {
+        hits += 1;
+        item.title = "Ten priorytet dotyczy policzonej sytuacji";
+      } else {
+        item.removeAttribute("title");
+      }
+    });
   }
 
   /* Ekran powitalny wraca po wyczyszczeniu danych, dlatego stan trzymamy

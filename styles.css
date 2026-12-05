@@ -2549,6 +2549,26 @@ body.welcome-open .priority-bar { display: none; }
   color: #fff;
 }
 
+/* Moduł 3: po policzeniu pasek podświetla priorytety, których dotyczą sytuacje. */
+.priority-list li.is-hit {
+  border-color: var(--gold);
+  background: rgba(245, 166, 35, .28);
+  font-weight: 700;
+  animation: priority-hit 1.1s ease-out 1;
+}
+.priority-list li.is-hit::before {
+  content: "✓";
+  margin-right: 5px;
+  color: var(--gold);
+}
+@keyframes priority-hit {
+  from { background: rgba(245, 166, 35, .85); }
+  to { background: rgba(245, 166, 35, .28); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .priority-list li.is-hit { animation: none; }
+}
+
 .hero h1 { font-size: clamp(29px, 3.4vw, 45px); max-width: 19ch; }
 
 .tile p.desc { -webkit-line-clamp: 3; }
