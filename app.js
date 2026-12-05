@@ -3462,8 +3462,8 @@
   let welcomePick = null;
   let welcomeBound = false;
   /* Przejście z ekranu z cytatem do planszy priorytetów. Szybki wynik
-     korzysta z tej samej drogi: po policzeniu luki plansza ma się pojawić
-     sama, bez szukania przycisku „Dalej”. */
+     korzysta z tej samej drogi tylko wtedy, gdy klient sam o to poprosi:
+     wynik zostaje na ekranie i nic nie przeskakuje w tle. */
   let introAdvance = null;
 
   function initWelcome() {
@@ -3891,9 +3891,8 @@
 
       const result = quickNumbers(expenses, coverage, savings);
       paintResult(result, true);
-      /* Wynik zostaje chwilę na ekranie, a potem plansza priorytetów
-         pojawia się sama. Ten sam warunek co przy „Dalej”. */
-      if (introAdvance) window.setTimeout(introAdvance, 2400);
+      /* Bez automatycznego przejścia: po policzeniu luki klient czyta wynik
+         i sam decyduje, kiedy przejść dalej („Dalej” albo link w wyniku). */
       saveData({ quick: { expenses, coverage, savings, coverChoice, gap: Math.round(result.gap) } });
       track("quick_result", { gap: Math.round(result.gap) });
       out.scrollIntoView({ behavior: "smooth", block: "nearest" });
