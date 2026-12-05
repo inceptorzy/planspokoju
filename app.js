@@ -3895,6 +3895,19 @@
       out.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
+    /* „Policz dokładnie, w czterech krokach” na pierwszym ekranie nie
+       przeskakuje od razu do modułu 3. Najpierw pokazuje planszę priorytetów,
+       tak samo jak „Dalej”. W karcie w main link działa normalnie. */
+    const deepLink = $("#quick-out a");
+    if (deepLink) {
+      deepLink.addEventListener("click", (event) => {
+        if (!introAdvance) return;
+        if (!event.currentTarget.closest("#welcome-intro")) return;
+        event.preventDefault();
+        introAdvance();
+      });
+    }
+
     /* Wynik zostaje po powrocie na stronę, tak jak wpisane liczby. Inaczej
        pole ochrony bywa zablokowane chipem, a liczby na ekranie nie ma.
        Wyjątkiem jest pierwszy ekran: tam karta startuje pusta. */
