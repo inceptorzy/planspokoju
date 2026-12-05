@@ -2126,7 +2126,43 @@
         if (teaser) teaser.hidden = true;
         if (!handoff) return;
         handoff.hidden = false;
+        /* Zamknięcie całego narzędzia idzie na sam koniec, po planie. */
+        const closing = $("#closing");
+        if (closing) closing.hidden = false;
         handoff.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    const startAgain = $("#start-again");
+    if (startAgain) {
+      startAgain.addEventListener("click", (event) => {
+        event.preventDefault();
+        const ok = confirm("Zacząć od początku? Zapisane odpowiedzi i wyniki znikną z tej przeglądarki.");
+        if (!ok) return;
+        try { localStorage.removeItem("planSpokoju.v2"); } catch (error) {}
+        window.location.href = "index.html";
+      });
+    }
+
+    const shareSite = $("#share-site");
+    if (shareSite) {
+      shareSite.addEventListener("click", async () => {
+        const out = $("#share-site-msg");
+        const url = "https://planspokoju.pl";
+        /* Najpierw schowek: działa wszędzie i daje widoczne potwierdzenie.
+           Systemowe okno udostępniania zostaje na wypadek, gdy schowek odmówi. */
+        try {
+          await navigator.clipboard.writeText(url);
+          if (out) out.textContent = "Link skopiowany. Wklej go tam, gdzie chcesz go pokazać.";
+          return;
+        } catch (error) { /* brak dostępu do schowka */ }
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "Plan spokoju", text: "Cztery kroki do spokoju finansowego.", url });
+            return;
+          } catch (error) { /* użytkownik anulował */ }
+        }
+        if (out) out.textContent = url;
       });
     }
 
