@@ -2721,6 +2721,16 @@
         : "Nie zgłosisz żadnego czynnika i BMI jest w normie, więc ścieżka standardowa jest realna.";
     }
 
+    /* Jednym zdaniem mówimy, ile rzeczy zmienia ocenę. Przy czystej ankiecie
+       i samym BMI klient od razu wie, że to jedyny powód innej ścieżki. */
+    const factorsLead = $("#cap-factors-lead");
+    if (factorsLead) {
+      const n = d.factors.length;
+      factorsLead.textContent = n === 1
+        ? "W Twoich odpowiedziach tylko jedna rzecz wpływa na ocenę:"
+        : `Na ocenę wpływają ${n} ${n < 5 ? "czynniki" : "czynników"}:`;
+    }
+
     $("#cap-factors").innerHTML = d.factors.map((f) => `
       <li class="factor-item">
         <b>${f.title}</b>
@@ -4044,15 +4054,42 @@
     const host = $("#capacity-result");
     if (!host || $(".contact-after", host)) return;
 
-    const email = '<button class="btn accent" type="button" data-contact-email>Wyślij plan na e-mail</button>';
-    const call = '<button class="btn ghost" type="button" data-contact-call>Poproś o telefon w 15 minut</button>';
+    /* Adres wpisuje klient. Bez adresata wiele programów pocztowych nie
+       otwiera wiadomości i kliknięcie kończy się niczym. */
+    const email = [
+      '<form class="contact-email" data-contact-email-form novalidate>',
+      '<label for="contact-email">Twój adres e-mail</label>',
+      '<div class="contact-email-row">',
+      '<input id="contact-email" type="email" inputmode="email" autocomplete="email" placeholder="np. jan@przyklad.pl">',
+      '<button class="btn accent" type="submit">Wyślij plan na e-mail</button>',
+      "</div>",
+      '<button class="link-btn" type="button" data-copy-plan>Kopiuj plan zamiast wysyłać</button>',
+      "</form>",
+    ].join("");
+
+    /* Telefon „w 15 minut” bywał obietnicą bez pokrycia, gdy doradca jest
+       zajęty. Klient wybiera dzień i przedział godzin, w którym jest dostępny. */
+    const windows = ["8:00–10:00", "10:00–12:00", "12:00–14:00", "14:00–16:00", "16:00–18:00", "18:00–20:00"];
+    const call = [
+      '<div class="contact-callback" data-callback>',
+      '<p class="contact-callback-title">Poproś o kontakt w wybranym terminie</p>',
+      '<div class="contact-callback-row">',
+      '<label>Dzień <input type="date" data-callback-day></label>',
+      '<label>Przedział godzin <select data-callback-window>',
+      windows.map((w) => `<option value="${w}">${w}</option>`).join(""),
+      "</select></label>",
+      "</div>",
+      '<button class="btn ghost" type="button" data-contact-call>Poproś o kontakt →</button>',
+      "</div>",
+    ].join("");
+
     const box = document.createElement("div");
     box.className = "contact-after";
     box.innerHTML = [
       '<p class="contact-after-kicker">Bez zobowiązań</p>',
       "<h3>Chcesz mieć ten wynik pod ręką?</h3>",
-      "<p>Wyślij go sobie albo poproś o telefon. Oba są dobrowolne i nic nie wychodzi z tej przeglądarki bez Twojego kliknięcia.</p>",
-      `<div class="contact-after-actions">${abVariant() === "b" ? call + email : email + call}</div>`,
+      "<p>Wyślij plan na swój adres albo poproś o kontakt wtedy, kiedy masz chwilę. Oba są dobrowolne i nic nie wychodzi z tej przeglądarki bez Twojego kliknięcia.</p>",
+      `<div class="contact-after-grid">${abVariant() === "b" ? call + email : email + call}</div>`,
       '<p class="contact-after-hint" role="status" hidden></p>',
     ].join("");
 
@@ -4068,25 +4105,61 @@
       hint.textContent = text;
     };
 
-    const emailBtn = $("[data-contact-email]", box);
-    if (emailBtn) {
-      emailBtn.addEventListener("click", () => {
+    const dayEl = $("[data-callback-day]", box);
+    if (dayEl) {
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      dayEl.min = today;
+      dayEl.value = today;
+    }
+
+    const emailForm = $("[data-contact-email-form]", box);
+    if (emailForm) {
+      emailForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = $("#contact-email", box);
+        const address = input ? input.value.trim() : "";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) {
+          say("Wpisz adres e-mail, na który otworzymy gotową wiadomość z planem.");
+          if (input) input.focus();
+          return;
+        }
         const subject = encodeURIComponent("Mój plan spokoju");
         const body = encodeURIComponent(planMessage());
-        window.location.href = `mailto:?subject=${subject}&body=${body}`;
-        say("Otworzyliśmy gotową wiadomość. Wpisz swój adres i wyślij. Nic nie wysyła się samo.");
+        window.location.href = `mailto:${encodeURIComponent(address)}?subject=${subject}&body=${body}`;
+        say(`Otworzyliśmy program pocztowy z planem na ${address}. Wiadomość wysyłasz sam. Jeśli okno się nie otworzyło, kliknij „Kopiuj plan”.`);
         track("cta_email");
+      });
+    }
+
+    const copyBtn = $("[data-copy-plan]", box);
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        copyText(planMessage()).then((ok) => {
+          say(ok
+            ? "Plan skopiowany. Wklej go w swojej poczcie."
+            : "Nie udało się skopiować. Zaznacz podsumowanie i skopiuj ręcznie.");
+        });
       });
     }
 
     const callBtn = $("[data-contact-call]", box);
     if (callBtn) {
       callBtn.addEventListener("click", () => {
+        const winEl = $("[data-callback-window]", box);
+        const slot = winEl ? winEl.value : windows[0];
+        const day = dayEl ? dayEl.value : "";
+        if (!day) {
+          say("Wybierz dzień, w którym masz chwilę na rozmowę.");
+          if (dayEl) dayEl.focus();
+          return;
+        }
+        const pretty = new Date(day + "T12:00:00").toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" });
         const gapLine = store.data.gap ? ` Moja luka to ${money(store.data.gap.capitalGap)}.` : "";
-        const body = encodeURIComponent("Dzień dobry, proszę o telefon w sprawie mojego planu spokoju." + gapLine);
+        const body = encodeURIComponent(`Dzień dobry, proszę o kontakt w sprawie mojego planu spokoju. Pasuje mi ${pretty}, między ${slot}.` + gapLine);
         window.location.href = `sms:+48510464331?body=${body}`;
-        say("Otworzyliśmy gotową wiadomość do doradcy: 510 464 331. Wysyłasz ją sam. Na komputerze zadzwoń pod ten numer.");
-        track("cta_callback");
+        say(`Termin: ${pretty}, ${slot}. Otworzyliśmy gotową wiadomość do doradcy: 510 464 331. Wysyłasz ją sam. Jeśli się nie otworzyła, zadzwoń pod ten numer i podaj termin.`);
+        track("cta_callback", { day, slot });
       });
     }
   }

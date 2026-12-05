@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 4: Czy dostaniesz ochronę | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=132">
+<link rel="stylesheet" href="styles.css?v=133">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body data-page="capacity">
@@ -265,6 +265,13 @@
             <p class="result-lead" id="cap-lead" aria-live="polite"></p>
           </div>
         </div>
+
+        <div class="cap-factors">
+          <h3>Co wpływa na ocenę</h3>
+          <p class="cap-factors-lead" id="cap-factors-lead"></p>
+          <ul class="action-list" id="cap-factors"></ul>
+        </div>
+
         <div class="result-hero compact">
           <small>Przewidywana ścieżka</small>
           <b class="result-hero-value small" id="cap-big">Standard</b>
@@ -279,8 +286,6 @@
           <div class="what-if-btns" id="cap-what-if-btns"></div>
           <p class="what-if-out" id="cap-what-if-out" aria-live="polite"></p>
         </div>
-        <h3 style="margin-top:28px;font-size:19px">Co wpływa na ocenę</h3>
-        <ul class="action-list" id="cap-factors"></ul>
         <details class="bmi-caveat" style="margin-top:28px">
           <summary>Jak przygotować się do wniosku</summary>
           <ul class="action-list" id="cap-actions"></ul>
@@ -316,7 +321,7 @@
           <p class="plan-sentence" id="plan-sentence"></p>
           <div class="plan-action">
             <a class="btn accent" href="tel:+48510464331">Omów wynik z doradcą: 510 464 331</a>
-            <span>Piętnaście minut, bez zobowiązań.</span>
+            <span>Krótka rozmowa, bez zobowiązań.</span>
           </div>
         </div>
 
@@ -328,8 +333,9 @@
           podsumowanie, które wystarczy pokazać lub przekazać dalej.
         </p>
         <p class="handoff-contract">
-          <b>Umówmy się na piętnaście minut.</b> Najpierw Ty mówisz, co chcesz mieć
+          <b>Umówmy się na krótką rozmowę.</b> Najpierw Ty mówisz, co chcesz mieć
           z głowy, potem patrzymy na Twoje liczby i sprawdzamy, co da się zrobić.
+          Dzień i przedział godzin wybierasz sam, a doradca oddzwania w tym oknie.
           Nic nie musisz decydować na miejscu.
         </p>
         <div class="summary-grid" id="final-summary"></div>
@@ -339,8 +345,8 @@
           <p class="handoff-cta-kicker">Ostatni krok</p>
           <p class="handoff-cta-title">Pokaż te cztery liczby doradcy.</p>
           <p>
-            Piętnaście minut rozmowy, bez zobowiązań. Doradca policzy składkę i powie,
-            co da się domknąć w Twoim budżecie.
+            Kilka minut rozmowy, bez zobowiązań. Doradca policzy składkę i powie,
+            co da się domknąć w Twoim budżecie. Termin wybierasz sam.
           </p>
           <a class="btn accent" href="tel:+48510464331">Omów wyniki z doradcą: 510 464 331</a>
         </div>
@@ -463,6 +469,6 @@
 
 <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
 
-<script src="app.js?v=151"></script>
+<script src="app.js?v=152"></script>
 </body>
 </html>
