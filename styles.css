@@ -3145,6 +3145,25 @@ body.intro-open .topbar { display: none; }
 }
 .quick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .quick-hint { font-size: 12.5px; color: #cfdae7; }
+/* Dwie odpowiedzi, których klient zwykle nie zna: brak ochrony albo suma
+   gdzieś w szufladzie. Chip zwalnia pole, żeby nie wisiało puste. */
+.quick-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quick-choice-label { font-size: 12.5px; color: #cfdae7; }
+.quick-chip {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  color: #e6eef7;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .3);
+  cursor: pointer;
+}
+.quick-chip:hover { background: rgba(255, 255, 255, .18); }
+.quick-chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #241a05; }
+.quick-chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.quick-fields .field input:disabled { opacity: .45; }
 .quick-out {
   display: grid;
   gap: 8px;

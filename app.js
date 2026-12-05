@@ -3800,10 +3800,63 @@
       if (saved.savings) savEl.value = inputMoney(saved.savings);
     }
 
+    /* „Nie mam” i „Nie pamiętam” to najczęstsze odpowiedzi na pytanie o sumę
+       ochrony. Bez nich klient zostawia pole puste i wynik milczy o powodzie. */
+    let coverChoice = (saved && saved.coverChoice) || "";
+    const chips = $$("[data-cover]");
+
+    function paintCoverChoice() {
+      chips.forEach((chip) => {
+        const on = chip.dataset.cover === coverChoice;
+        chip.setAttribute("aria-pressed", String(on));
+      });
+      covEl.disabled = !!coverChoice;
+      if (coverChoice) covEl.value = "";
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        coverChoice = coverChoice === chip.dataset.cover ? "" : chip.dataset.cover;
+        paintCoverChoice();
+      });
+    });
+
+    covEl.addEventListener("input", () => {
+      if (!coverChoice) return;
+      coverChoice = "";
+      paintCoverChoice();
+    });
+
+    paintCoverChoice();
+
+    function paintResult(result, animate) {
+      out.hidden = false;
+      if (animate) countUp(big, result.gap, money, 900);
+      else big.textContent = money(result.gap);
+      if (sentence) {
+        if (result.gap > 0) {
+          sentence.textContent = coverChoice === "none"
+            ? "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki. Ochrony nie odjęliśmy, bo jej nie masz."
+            : coverChoice === "unknown"
+              ? "Tyle brakuje, jeśli nie odliczać ochrony, której sumy nie znasz. To górna granica: z polisą będzie mniej."
+              : "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz.";
+        } else {
+          sentence.textContent = "Twoje oszczędności i obecna ochrona pokrywają dwa lata wydatków. To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje.";
+        }
+      }
+      if (note) {
+        /* Kwota bez kontekstu nic nie mówi, więc przetłumacz na czas. Nazwy
+           sytuacji zostawiamy modułowi 3, tutaj mówimy ogólnie. */
+        note.textContent = result.gap > 0
+          ? `To ${decimal(result.yearsOfExpenses)} roku Twoich wydatków. W kroku 3 policzysz to dokładnie, z podziałem na sytuacje.`
+          : "Dokładny wynik w kroku 3 pokaże, jak wygląda to w każdej sytuacji osobno.";
+      }
+    }
+
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const expenses = num(expEl.value);
-      const coverage = num(covEl.value);
+      const coverage = coverChoice ? 0 : num(covEl.value);
       const savings = num(savEl.value);
       if (msg) msg.hidden = true;
 
@@ -3817,23 +3870,18 @@
       }
 
       const result = quickNumbers(expenses, coverage, savings);
-      out.hidden = false;
-      countUp(big, result.gap, money, 900);
-      if (sentence) {
-        sentence.textContent = result.gap > 0
-          ? "Tyle brakuje Ci do pełnej ochrony na dwa lata bez dochodu, po odjęciu oszczędności i tego, co już masz."
-          : "Twoje oszczędności i obecna ochrona pokrywają dwa lata wydatków. To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje.";
-      }
-      if (note) {
-        /* Kwota bez kontekstu nic nie mówi, więc przetłumacz na czas. */
-        note.textContent = result.gap > 0
-          ? `To ${decimal(result.yearsOfExpenses)} roku Twoich wydatków. W czterech krokach policzysz to dokładnie: z chorobą, inwalidztwem i śmiercią.`
-          : "Dokładny wynik w czterech krokach pokaże, jak wygląda to przy chorobie, inwalidztwie i śmierci.";
-      }
-      saveData({ quick: { expenses, coverage, savings, gap: Math.round(result.gap) } });
+      paintResult(result, true);
+      saveData({ quick: { expenses, coverage, savings, coverChoice, gap: Math.round(result.gap) } });
       track("quick_result", { gap: Math.round(result.gap) });
       out.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
+
+    /* Wynik zostaje po powrocie na stronę, tak jak wpisane liczby. Inaczej
+       pole ochrony bywa zablokowane chipem, a liczby na ekranie nie ma. */
+    if (saved && saved.expenses && saved.gap != null) {
+      const coverage = coverChoice ? 0 : (saved.coverage || 0);
+      paintResult(quickNumbers(saved.expenses, coverage, saved.savings || 0), false);
+    }
   }
 
   /* ---------- Przerwij i wróć: link oraz kod postępu ---------- */

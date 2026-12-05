@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
 <meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=124">
+<link rel="stylesheet" href="styles.css?v=126">
 </head>
 <body>
 <a class="skip-link" href="#main">Przejdź do treści</a>
@@ -97,10 +97,10 @@
       <div class="quick-card">
         <div class="quick-head">
           <p class="eyebrow">Szybki wynik</p>
-          <h2 id="quick-title">Ile brakuje Ci do spokoju? Policz w 60 sekund.</h2>
+          <h2 id="quick-title">Gdybyś nie mógł pracować, ile brakuje Ci do spokoju?</h2>
           <p class="quick-lead">
-            Trzy liczby i jedno kliknięcie. Dokładniejszą wersję policzysz później,
-            w czterech krokach.
+            Trzy liczby o niezdolności do pracy i jedno kliknięcie. Dokładniej policzysz
+            to w kroku 3.
           </p>
         </div>
         <form class="quick-form" id="quick" novalidate>
@@ -118,6 +118,11 @@
               <input id="quick-sav" inputmode="decimal" autocomplete="off" placeholder="np. 20 000">
             </div>
           </div>
+          <div class="quick-choice" role="group" aria-label="Ochrona, której nie znasz">
+            <span class="quick-choice-label">Nie znasz sumy ochrony?</span>
+            <button class="quick-chip" type="button" data-cover="none" aria-pressed="false">Nie mam</button>
+            <button class="quick-chip" type="button" data-cover="unknown" aria-pressed="false">Nie pamiętam</button>
+          </div>
           <div class="quick-actions">
             <button class="btn accent" type="submit">Policz moją lukę →</button>
             <span class="quick-hint">Bez konta. Nic nie wychodzi z tej przeglądarki.</span>
@@ -125,7 +130,7 @@
           <p class="form-msg" id="quick-msg" hidden role="status"></p>
         </form>
         <div class="quick-out" id="quick-out" hidden aria-live="polite">
-          <small>Twoja luka w ochronie</small>
+          <small>Twoja luka, gdy nie możesz pracować</small>
           <b class="quick-big" id="quick-big">0 zł</b>
           <p class="quick-sentence" id="quick-sentence"></p>
           <p class="quick-time" id="quick-note"></p>
@@ -355,6 +360,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=139"></script>
+<script src="app.js?v=141"></script>
 </body>
 </html>
