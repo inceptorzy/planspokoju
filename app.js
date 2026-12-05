@@ -2028,7 +2028,16 @@
       if (fill) fill.style.width = (qStep / 3) * 100 + "%";
       const track = $("#cap-step-track");
       if (track) track.setAttribute("aria-valuenow", String(qStep));
-      if (scroll && qHead) qHead.scrollIntoView({ behavior: "smooth", block: "start" });
+      /* Przyklejony pasek zasłaniał początek kroku, więc przewijamy z zapasem
+         na jego wysokość, tak samo jak przy komunikacie o brakujących pytaniach. */
+      if (scroll && qHead) {
+        const topbar = $(".topbar");
+        const offset = (topbar ? topbar.offsetHeight : 0) + 12;
+        window.scrollTo({
+          top: qHead.getBoundingClientRect().top + window.scrollY - offset,
+          behavior: "smooth",
+        });
+      }
     }
 
     /* Krok puszcza dalej dopiero po odpowiedzi na wszystko, co na nim widać.
