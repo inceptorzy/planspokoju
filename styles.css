@@ -709,6 +709,40 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 .badge-warn { background: var(--gold-soft); color: #8a5a00; }
 .badge-red { background: var(--danger-soft); color: var(--danger); }
 
+/* Moduł 4: duży kafelek prowadzący do planu, pokazany dopiero po wyniku. */
+.plan-teaser {
+  margin-top: 30px;
+  padding: clamp(24px, 4vw, 42px) clamp(20px, 3vw, 36px);
+  border: 1px solid #cfe3f5;
+  border-left: 6px solid var(--gold);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f2f8ff 0%, #ffffff 72%);
+  text-align: center;
+  scroll-margin-top: 92px;
+}
+.plan-teaser-kicker {
+  font-size: 11px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--navy);
+}
+.plan-teaser h2 {
+  margin-top: 8px;
+  font-size: clamp(30px, 4.4vw, 46px);
+  line-height: 1.1;
+  color: var(--navy);
+}
+.plan-teaser p {
+  margin: 12px auto 0;
+  max-width: 54ch;
+  font-size: 14.5px; line-height: 1.55; color: var(--ink-soft);
+}
+.plan-teaser .plan-teaser-btn {
+  margin-top: 24px;
+  min-width: min(100%, 320px);
+  padding: 16px 34px;
+  font-size: 17px;
+  border-radius: 8px;
+}
+
 .handoff { margin-top: 30px; background: var(--navy); color: #ffffff; border-radius: 6px; padding: clamp(22px, 3vw, 32px); scroll-margin-top: 92px; }
 .handoff h2 { color: #fff; font-size: clamp(24px, 3vw, 30px); }
 .handoff p { color: rgba(255,255,255,.8); font-size: 14px; margin-top: 8px; max-width: 60ch; }

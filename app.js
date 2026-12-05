@@ -2050,7 +2050,10 @@
       complete(4);
       $("#capacity-next").hidden = false;
       buildHandoff();
-      $("#handoff").hidden = false;
+      /* Plan pokazujemy dopiero po kliknięciu w duży kafelek: zaraz po wyniku
+         był za szybko, zanim klient zdążył przeczytać ocenę. */
+      const teaser = $("#plan-teaser");
+      if (teaser) teaser.hidden = false;
       $("#capacity-result").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
@@ -2112,6 +2115,18 @@
 
       $$("[data-whatif]", btns).forEach((btn) => {
         btn.addEventListener("click", () => run(btn.dataset.whatif));
+      });
+    }
+
+    const showPlan = $("#show-plan");
+    if (showPlan) {
+      showPlan.addEventListener("click", () => {
+        const teaser = $("#plan-teaser");
+        const handoff = $("#handoff");
+        if (teaser) teaser.hidden = true;
+        if (!handoff) return;
+        handoff.hidden = false;
+        handoff.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
 
