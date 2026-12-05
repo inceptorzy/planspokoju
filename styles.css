@@ -1922,6 +1922,37 @@ body.welcome-open .priority-bar { display: none; }
 }
 .prep-note b { color: var(--navy); }
 
+/* Moduł 3: zapowiedź danych wejściowych ma przyciągnąć wzrok po wejściu. */
+.prep-card {
+  margin-top: 20px;
+  padding: 16px 18px 17px;
+  border: 1px solid rgba(245, 166, 35, .45);
+  border-left: 4px solid var(--gold);
+  border-radius: 6px;
+  background: #fff8ea;
+  max-width: 78ch;
+}
+.prep-kicker {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: #8a5b00;
+}
+.prep-lead {
+  margin-top: 5px;
+  font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--navy);
+}
+.prep-list {
+  margin: 10px 0 0; padding: 0; list-style: none;
+  display: grid; gap: 6px;
+}
+.prep-list li {
+  position: relative; padding-left: 20px;
+  font-size: 13.5px; line-height: 1.5; color: var(--ink-soft);
+}
+.prep-list li::before {
+  content: "✓"; position: absolute; left: 0; top: 0;
+  font-weight: 700; color: #b07a00;
+}
+
 /* Notka „Jak to działa” siedzi bezpośrednio pod paskiem postępu i ma jego rozmiar. */
 .hero > .how-it-works {
   margin-top: 8px;
