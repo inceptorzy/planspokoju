@@ -2542,3 +2542,45 @@ body.welcome-open .priority-bar { display: none; }
 .total-card p { color: var(--ink-soft); }
 .total-card .year { border-top-color: var(--line); color: var(--ink-soft); }
 .total-card .year b { color: var(--gold-deep); }
+
+/* Bramka hasła: do czasu wpisania hasła cała strona jest schowana. */
+html.bramka-zamknieta,
+html.bramka-zamknieta body { overflow: hidden; }
+html.bramka-zamknieta body { visibility: hidden; }
+html.bramka-zamknieta body .bramka { visibility: visible; }
+.bramka {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center; padding: 24px;
+  background: var(--navy-2);
+  font-family: inherit;
+}
+.bramka-karta {
+  width: 100%; max-width: 380px;
+  background: #fff; border-radius: 14px;
+  padding: 30px 28px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+  display: flex; flex-direction: column;
+}
+.bramka-logo { display: block; width: 168px; height: auto; margin-bottom: 22px; }
+.bramka-eyebrow {
+  margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--gold);
+  display: flex; align-items: center; gap: 10px;
+}
+.bramka-eyebrow::before { content: ""; width: 22px; height: 1.5px; background: var(--gold); }
+.bramka-karta h1 { margin: 0 0 10px; font-size: 23px; line-height: 1.25; color: var(--navy-2); }
+.bramka-opis { margin: 0 0 20px; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+.bramka-etykieta { font-size: 13px; font-weight: 700; color: var(--navy-2); margin-bottom: 6px; }
+.bramka-pole {
+  width: 100%; box-sizing: border-box;
+  padding: 12px 14px; font: inherit; font-size: 16px;
+  border: 1.5px solid var(--line); border-radius: 8px;
+  color: var(--ink); background: #fff;
+}
+.bramka-pole:focus {
+  outline: none; border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(0, 92, 169, .16);
+}
+.bramka-przycisk { margin-top: 16px; width: 100%; justify-content: center; }
+.bramka-status { margin: 12px 0 0; font-size: 13.5px; line-height: 1.45; color: #b3261e; }
+.bramka-status:empty { display: none; }
