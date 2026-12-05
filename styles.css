@@ -2713,12 +2713,31 @@ h1 em { font-style: italic; }
 }
 .tile-kicker { color: var(--gold-deep); }
 
-@media (min-width: 721px) {
-  .tile p.desc {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
+/* Opisu kafelka nie ucinamy kropkami: wcześniejsza reguła pokazuje go
+   w całości, a kafelek rośnie z treścią. Ucinanie zostawiało zdanie
+   urwane w połowie na tabletach. */
+
+/* ---------- Moduł kosztów leczenia: cztery grupy zdarzeń ---------- */
+
+.cover-groups {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px; list-style: none; padding: 0; margin: 10px 0 0;
+}
+.cover-groups li {
+  position: relative; padding-left: 16px;
+  font-size: 14px; line-height: 1.55; color: var(--ink-soft);
+}
+.cover-groups li::before {
+  content: ""; position: absolute; left: 0; top: 8px;
+  width: 6px; height: 6px; background: var(--gold);
+}
+.cover-groups li b { color: var(--ink); }
+.cover-groups-note {
+  margin-top: 12px; max-width: 72ch;
+  font-size: 13px; line-height: 1.5; color: var(--muted);
+}
+@media (max-width: 720px) {
+  .cover-groups { grid-template-columns: 1fr; gap: 6px; }
 }
 
 /* ---------- Priorytety wracają w wynikach ---------- */
@@ -2914,10 +2933,9 @@ body.welcome-open .priority-bar { display: none; }
 
 .hero h1 { font-size: clamp(29px, 3.4vw, 45px); max-width: 19ch; }
 
-.tile p.desc { -webkit-line-clamp: 3; }
-@media (min-width: 721px) {
-  .tile p.desc { -webkit-line-clamp: 3; }
-}
+/* Opis w kafelku pokazujemy w całości, kafelek rośnie z treścią.
+   Ucinanie kropkami zostawiało zdanie urwane w połowie. */
+.tile p.desc { display: block; overflow: visible; -webkit-line-clamp: unset; }
 
 .result-hero {
   background: var(--gold-wash);
