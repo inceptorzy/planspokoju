@@ -1654,7 +1654,15 @@
       complete(3);
       $("#gap-next").hidden = false;
       paintPriorityNote(summary, "gap");
-      summary.scrollIntoView({ behavior: "smooth", block: "start" });
+      /* Przewijamy do kart scenariuszy, a nie do podsumowania: tuż pod paskami
+         pokrycia widać czerwone pola „Tyle brakuje do spokoju”. */
+      const anchor = $(".scenario-grid") || summary;
+      const topbar = $(".topbar");
+      const offset = (topbar ? topbar.offsetHeight : 0) + 16;
+      window.scrollTo({
+        top: anchor.getBoundingClientRect().top + window.scrollY - offset,
+        behavior: "smooth",
+      });
     });
 
     setLock();
