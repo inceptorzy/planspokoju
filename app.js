@@ -3450,6 +3450,10 @@
   let welcomeIndex = 0;
   let welcomePick = null;
   let welcomeBound = false;
+  /* Przejście z ekranu z cytatem do planszy priorytetów. Szybki wynik
+     korzysta z tej samej drogi: po policzeniu luki plansza ma się pojawić
+     sama, bez szukania przycisku „Dalej”. */
+  let introAdvance = null;
 
   function initWelcome() {
     const welcome = $("#welcome");
@@ -3504,7 +3508,8 @@
         intro.classList.add("has-quick");
       }
 
-      introNext.onclick = () => {
+      const leaveIntro = () => {
+        if (intro.hidden || intro.classList.contains("is-out")) return;
         intro.classList.add("is-out");
         window.setTimeout(() => {
           intro.hidden = true;
@@ -3519,6 +3524,9 @@
           if (first) first.focus({ preventScroll: true });
         }, 380);
       };
+
+      introNext.onclick = leaveIntro;
+      introAdvance = leaveIntro;
     }
 
     function syncEmpty() {
@@ -3871,6 +3879,9 @@
 
       const result = quickNumbers(expenses, coverage, savings);
       paintResult(result, true);
+      /* Wynik zostaje chwilę na ekranie, a potem plansza priorytetów
+         pojawia się sama. Ten sam warunek co przy „Dalej”. */
+      if (introAdvance) window.setTimeout(introAdvance, 2400);
       saveData({ quick: { expenses, coverage, savings, coverChoice, gap: Math.round(result.gap) } });
       track("quick_result", { gap: Math.round(result.gap) });
       out.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -4071,6 +4082,49 @@
     document.body.appendChild(box);
   }
 
+  /* ---------- Tryb ciemny ---------- */
+  /* Wybór motywu to preferencja, nie postęp: trzymamy go pod osobnym kluczem,
+     więc zostaje po wyczyszczeniu danych. Pierwszy ekran z cytatem jest ciemny
+     zawsze, a przełącznik stoi w nagłówku widocznym od ekranu priorytetów. */
+  const THEME_KEY = "planSpokoju.theme";
+
+  function initTheme() {
+    const root = document.documentElement;
+    const btn = $("#theme-toggle");
+    if (!btn) return;
+
+    const icon = $(".tt-icon", btn);
+    const text = $(".tt-text", btn);
+
+    const paint = () => {
+      const dark = root.dataset.theme === "dark";
+      const label = dark ? "Włącz tryb jasny" : "Włącz tryb ciemny";
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+      if (text) text.textContent = dark ? "Tryb jasny" : "Tryb ciemny";
+      if (icon) icon.textContent = dark ? "☀" : "☾";
+    };
+
+    try {
+      if (!root.dataset.theme) {
+        root.dataset.theme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+      }
+    } catch (error) {
+      root.dataset.theme = root.dataset.theme || "light";
+    }
+
+    paint();
+
+    btn.addEventListener("click", () => {
+      const dark = root.dataset.theme !== "dark";
+      root.dataset.theme = dark ? "dark" : "light";
+      try { localStorage.setItem(THEME_KEY, root.dataset.theme); } catch (error) {}
+      paint();
+      track("theme_toggle", { mode: root.dataset.theme });
+    });
+  }
+
   function init() {
     captureSource();
     track("page_view", store.data.src ? { src: store.data.src } : null);
@@ -4078,6 +4132,7 @@
       if (event.target.closest('a[href^="tel:"]')) track("cta_call");
     });
     paintChrome();
+    initTheme();
     paintGender();
     initAccordion();
     initWelcome();
