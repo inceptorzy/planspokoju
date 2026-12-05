@@ -1583,7 +1583,9 @@
         btn.addEventListener("click", () => switchVariant(index));
         variantTabs.appendChild(btn);
       });
-      if (variantAdd) variantAdd.hidden = shown || variants.length >= MAX_VARIANTS;
+      /* Dodanie kolejnego zestawu lat ma sens także po policzeniu wyniku:
+         klient porównuje krótszą ochronę z dłuższą, nie tracąc wyniku. */
+      if (variantAdd) variantAdd.hidden = variants.length >= MAX_VARIANTS;
       if (variantHint) {
         variantHint.textContent = variants.length > 1
           ? "Przełączaj scenariusze, żeby zobaczyć, jak zmienia się luka. Kolejność lat: zachorowanie, inwalidztwo, śmierć."
