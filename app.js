@@ -1620,16 +1620,6 @@
       actions.push(`Średnie pokrycie trzech sytuacji to <strong>${pct}%</strong>. Resztę domkniesz ochroną dopasowaną do budżetu.`);
       $("#gap-actions").innerHTML = actions.map((a) => `<li>${a}</li>`).join("");
 
-      // Bez wymyślonych widełek: pokazujemy, co realnie kształtuje koszt ochrony.
-      const costNeed = Math.max(...rows.map((r) => r.need), 0);
-      const costCard = $("#gap-cost");
-      if (costCard) {
-        costCard.hidden = costNeed <= 0;
-        costCard.innerHTML = costNeed > 0
-          ? `<b>Od czego zależy koszt ochrony</b><p>Największa potrzeba to ${money(costNeed)}. Miesięczny koszt zależy przede wszystkim od sumy, wieku, zakresu (samo życie, poważne zachorowanie, inwalidztwo), okresu ochrony i historii medycznej. Ten sam zakres bywa kilka razy droższy dla osoby starszej. Składkę policzy doradca na podstawie Twoich odpowiedzi.</p>`
-          : "";
-      }
-
       /* Pasek priorytetów ożywa razem z wynikiem: tylko przy policzonych
          sytuacjach, inaczej zostaje neutralny. */
       highlightPriorities(shown ? Object.keys(last) : []);
