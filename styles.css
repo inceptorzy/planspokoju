@@ -3414,6 +3414,10 @@ body.intro-open .topbar { display: none; }
 }
 .contact-email-row input { flex: 1 1 190px; min-width: 0; }
 .contact-email .link-btn { justify-self: start; }
+/* Odnośnik stoi na jasnej karcie, więc biała czcionka z .link-btn była
+   niewidoczna w trybie jasnym. --text-navy sam zmienia odcień w ciemnym. */
+.contact-email .link-btn { color: var(--text-navy); }
+.contact-email .link-btn:hover { color: var(--text-navy-2); }
 .contact-callback-title { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--text-navy); }
 .contact-callback-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .contact-callback-row label { flex: 1 1 150px; }
