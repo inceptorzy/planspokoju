@@ -1824,6 +1824,21 @@
       });
     });
 
+    /* Składki nie liczymy: przycisk nie podaje kwoty, tylko pokazuje kontakt
+       do doradcy, który policzy ją dla widocznej luki. */
+    const premiumBtn = $("#premium-btn");
+    const premiumContact = $("#premium-contact");
+    if (premiumBtn && premiumContact) {
+      premiumBtn.addEventListener("click", () => {
+        const open = premiumContact.hidden;
+        premiumContact.hidden = !open;
+        premiumBtn.setAttribute("aria-expanded", String(open));
+        premiumBtn.textContent = open
+          ? "Ukryj kontakt do doradcy"
+          : "Policz składkę dla mojej luki →";
+      });
+    }
+
     setLock();
     renderVariantTabs();
   }

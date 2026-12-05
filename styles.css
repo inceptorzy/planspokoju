@@ -2334,6 +2334,29 @@ body.welcome-open .priority-bar { display: none; }
 }
 .variant-hint { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 
+/* Składki nie liczymy: zamiast kwoty klient dostaje kontakt do doradcy. */
+.premium-ask {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border: 1px solid #cfe3f5;
+  border-left: 4px solid var(--navy);
+  border-radius: 6px;
+  background: var(--teal-soft);
+}
+.premium-ask h3 { font-size: 19px; max-width: 62ch; }
+.premium-ask p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); max-width: 72ch; }
+.premium-actions { margin-top: 13px; }
+.premium-contact { margin-top: 15px; padding-top: 12px; border-top: 1px solid #cfe3f5; }
+.premium-contact p { margin-top: 4px; }
+.premium-contact .premium-contact-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--teal-dark);
+}
+.premium-contact a { color: var(--navy); font-weight: 700; }
+
 /* Po policzeniu karta scenariusza pokazuje tylko wynik z linkiem do poprawy. */
 .scenario .gap-edit {
   display: none;
