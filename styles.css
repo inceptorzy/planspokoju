@@ -2145,6 +2145,21 @@ body.welcome-open .priority-bar { display: none; }
 .scenario .cover-label { font-size: 14.5px; font-weight: 600; color: var(--ink); }
 .scenario .gap-box label { font-size: 12.5px; }
 .scenario .gap-box b { font-size: 28px; }
+/* Po policzeniu karta scenariusza pokazuje tylko wynik z linkiem do poprawy. */
+.scenario .gap-edit {
+  display: none;
+  margin: 0 17px 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 13.5px/1.4 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
+  color: var(--navy);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.scenario.is-calc .gap-edit { display: inline-block; }
+.scenario.is-calc .scenario-body { display: none; }
+
 .scenario-stats {
   padding: 12px 17px 14px;
   border-top: 1px solid var(--line);

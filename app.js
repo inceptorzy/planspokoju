@@ -1414,6 +1414,7 @@
       setLock();
       shown = true;
       calc();
+      markCalculated();
     }
 
     function setLock() {
@@ -1427,7 +1428,27 @@
       calc();
     }
 
+    /* Po policzeniu karta chowa pola, zostawia wynik i link do poprawy danych. */
+    function markCalculated() {
+      scenarios.forEach((sc) => {
+        sc.classList.toggle("is-calc", isOn(sc.dataset.scenario));
+      });
+    }
+
+    scenarios.forEach((sc) => {
+      const edit = $(".gap-edit", sc);
+      if (edit) {
+        edit.addEventListener("click", () => {
+          sc.classList.remove("is-calc");
+          const first = $(".scenario-body input", sc);
+          if (first) first.focus({ preventScroll: true });
+          sc.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
+    });
+
     function resetScenario(sc) {
+      sc.classList.remove("is-calc");
       $("[data-need]", sc).textContent = "do obliczenia";
       $("[data-gap]", sc).textContent = "do policzenia";
       $("[data-msg]", sc).textContent = "Aktywna po zaznaczeniu powyżej.";
@@ -1651,6 +1672,7 @@
       msg.hidden = true;
       shown = true;
       calc();
+      markCalculated();
       complete(3);
       $("#gap-next").hidden = false;
       paintPriorityNote(summary, "gap");
