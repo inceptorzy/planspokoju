@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 4: Zdolność ubezpieczeniowa | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=116">
+<link rel="stylesheet" href="styles.css?v=117">
 <script src="bramka.js?v=1"></script>
 </head>
 <body data-page="capacity">
@@ -52,6 +52,17 @@
 <main id="module-body">
   <section class="module">
     <div class="wrap">
+      <section class="shared-result" id="shared-result" hidden aria-labelledby="shared-result-title">
+        <p class="shared-result-kicker">Wynik przesłany linkiem</p>
+        <h2 id="shared-result-title">Liczby z analizy, którą dostałeś w linku</h2>
+        <p class="shared-result-lead">
+          Link zawiera tylko kwoty, bez imienia i danych kontaktowych. Poniżej to,
+          co klient policzył w Planie spokoju.
+        </p>
+        <div class="shared-tiles" id="shared-result-grid"></div>
+        <p class="shared-result-note" id="shared-result-note"></p>
+      </section>
+
       <div class="module-head">
         <p class="eyebrow">Moduł 4 z 4 · Zdolność ubezpieczeniowa</p>
         <h1>Plan jest gotowy. Czy zdolność ubezpieczeniowa pozwoli go wdrożyć?</h1>
@@ -315,6 +326,17 @@
         </p>
         <div class="summary-grid" id="final-summary"></div>
         <p class="summary-sentence">Cztery liczby, które streszczają Twoją sytuację. Pokaż je doradcy, resztę policzy razem z Tobą.</p>
+
+        <div class="handoff-cta">
+          <p class="handoff-cta-kicker">Ostatni krok</p>
+          <p class="handoff-cta-title">Pokaż te cztery liczby doradcy.</p>
+          <p>
+            Piętnaście minut rozmowy, bez zobowiązań. Doradca policzy składkę i powie,
+            co da się domknąć w Twoim budżecie.
+          </p>
+          <a class="btn accent" href="tel:+48510464331">Omów wyniki z doradcą: 510 464 331</a>
+        </div>
+
         <ul class="handoff-list" id="handoff-list"></ul>
 
         <div class="handoff-questions">
@@ -334,10 +356,10 @@
         </div>
 
         <div class="handoff-actions">
-          <a class="btn" href="tel:+48510464331">Zadzwoń: 510 464 331</a>
           <button class="btn ghost" type="button" id="print-plan">Pobierz one-pager (PDF)</button>
           <button class="btn ghost" type="button" id="share-plan">Wyślij podsumowanie</button>
           <button class="link-btn" type="button" id="copy-plan">Kopiuj podsumowanie</button>
+          <button class="link-btn" type="button" id="share-link">Kopiuj link do wyników</button>
           <a class="link-btn" href="index.html">Wróć na stronę główną</a>
         </div>
 
@@ -418,14 +440,19 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <p><b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji. Dane pozostają w Twojej przeglądarce.</p>
-    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a></p>
+    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a> · <a href="prywatnosc.html">Prywatność i dane</a></p>
     <p>Doradca: Krzysztof Gonet · nr wpisu KNF 11746072/P (pracownik agenta) · tel. <a href="tel:+48510464331">510 464 331</a></p>
     <p class="foot-rights">© 2026 planspokoju.pl · Wszelkie prawa zastrzeżone.</p>
   </div>
 </footer>
 
+<div class="call-bar" id="call-bar" hidden>
+  <a class="call-bar-btn" href="tel:+48510464331">Zadzwoń do doradcy: 510 464 331</a>
+  <button class="call-bar-close" type="button" aria-label="Zamknij pasek z numerem">×</button>
+</div>
+
 <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
 
-<script src="app.js?v=133"></script>
+<script src="app.js?v=134"></script>
 </body>
 </html>

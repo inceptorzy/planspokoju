@@ -117,6 +117,83 @@
   }
 
 
+  /* ---------- Pasek telefonu po wyniku (widoczny tylko na wąskim ekranie) ---------- */
+
+  function showCallBar() {
+    const bar = $("#call-bar");
+    if (!bar) return;
+    bar.hidden = false;
+  }
+
+  function initCallBar() {
+    const bar = $("#call-bar");
+    if (!bar) return;
+    const close = $(".call-bar-close", bar);
+    if (close) close.addEventListener("click", () => { bar.hidden = true; });
+  }
+
+  /* ---------- Link do wyników: kwoty w adresie, bez serwera ---------- */
+
+  /* Kodujemy tylko liczby: wydatki, lukę, pokrycie, scenariusze i ścieżkę.
+     Bez imienia, wieku i danych kontaktowych. */
+  function resultCode() {
+    const d = store.data;
+    if (!d.expensesTotal && !d.gap && !d.capacity) return "";
+    const payload = {
+      v: 1,
+      e: Math.round(d.expensesTotal || 0),
+      c: Math.round((d.gap && d.gap.capitalGap) || 0),
+      p: Math.round((d.gap && d.gap.coveragePct) || 0),
+      s: ((d.gap && d.gap.scenarios) || []).map((s) => [s.name, Math.round(s.need), Math.round(s.gap), s.years]),
+      k: d.capacity ? d.capacity.level : "",
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeResult(code) {
+    const b64 = code.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  /* Doradca, który dostaje link, widzi te same liczby bez sięgania do
+     przeglądarki klienta. */
+  function renderSharedResult() {
+    const host = $("#shared-result");
+    if (!host) return;
+    const match = /^#w=(.+)$/.exec(window.location.hash);
+    if (!match) return;
+    let data = null;
+    try { data = decodeResult(match[1]); } catch (error) { return; }
+    if (!data || data.v !== 1) return;
+
+    const tiles = [
+      ["Wydatki miesięczne", data.e ? money(data.e) : "brak danych"],
+      ["Luka w ochronie", data.c ? money(data.c) : "brak danych"],
+      ["Pokrycie potrzeb", data.p ? data.p + "%" : "brak danych"],
+      ["Ścieżka wniosku", data.k && CAPACITY_META[data.k] ? CAPACITY_META[data.k].label : "brak danych"],
+    ];
+    const grid = $("#shared-result-grid");
+    if (grid) {
+      grid.innerHTML = tiles.map(([label, value]) =>
+        `<div class="shared-tile"><small>${label}</small><b>${value}</b></div>`).join("");
+    }
+    const note = $("#shared-result-note");
+    const rows = (data.s || []).filter((row) => row[1] > 0);
+    if (note) {
+      note.textContent = rows.length
+        ? "Scenariusze: " + rows.map(([name, need, gap]) =>
+          `${name}, potrzeba ${money(need)}, luka ${money(gap)}`).join(". ") + "."
+        : "";
+    }
+    host.hidden = false;
+  }
+
   function loadStore() {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -1809,6 +1886,7 @@
       saveActiveYears();
       calc();
       markCalculated();
+      showCallBar();
       renderVariantTabs();
       complete(3);
       $("#gap-next").hidden = false;
@@ -2196,6 +2274,7 @@
       lastParsed = Object.assign({}, parsed);
       renderCapacity(result);
       renderWhatIf();
+      showCallBar();
       msg.hidden = true;
 
       saveData({
@@ -2384,6 +2463,27 @@
           $("#copy-msg").textContent = "Skopiowano. Możesz wysłać podsumowanie bliskiej osobie.";
         } catch {
           $("#copy-msg").textContent = "Nie udało się skopiować. Zaznacz podsumowanie i skopiuj ręcznie.";
+        }
+      });
+    }
+
+    /* Link z liczbami w adresie: klient wysyła go doradcy zamiast dyktować
+       kwoty z ekranu. */
+    const shareLink = $("#share-link");
+    if (shareLink) {
+      shareLink.addEventListener("click", async () => {
+        const msg = $("#copy-msg");
+        const code = resultCode();
+        if (!code) {
+          if (msg) msg.textContent = "Najpierw policz wynik, żeby powstał link.";
+          return;
+        }
+        const url = location.origin + location.pathname + "#w=" + code;
+        try {
+          await navigator.clipboard.writeText(url);
+          if (msg) msg.textContent = "Link skopiowany. Otworzy te same liczby u doradcy, bez imienia i danych kontaktowych.";
+        } catch (error) {
+          if (msg) msg.textContent = url;
         }
       });
     }
@@ -3548,6 +3648,8 @@
     initAccordion();
     initWelcome();
     renderPriorities();
+    initCallBar();
+    renderSharedResult();
 
     if ($("#print-sheet")) {
       document.body.classList.add("printable");
