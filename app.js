@@ -857,7 +857,7 @@
     const expActions = $(".form-actions", form);
     const expEdit = document.createElement("button");
     expEdit.type = "button";
-    expEdit.className = "link-btn";
+    expEdit.className = "link-btn exp-edit";
     expEdit.textContent = "Zmień odpowiedzi";
     expEdit.hidden = true;
     if (expActions) expActions.appendChild(expEdit);
