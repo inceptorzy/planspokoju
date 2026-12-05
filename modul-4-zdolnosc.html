@@ -10,16 +10,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Plan spokoju">
 <meta property="og:locale" content="pl_PL">
-<meta property="og:title" content="Moduł 4: Zdolność ubezpieczeniowa | Plan spokoju">
+<meta property="og:title" content="Moduł 4: Czy dostaniesz ochronę | Plan spokoju">
 <meta property="og:description" content="Cztery krótkie kroki do spokoju: ryzyko, wydatki, ochrona i zdolność ubezpieczeniowa. Bez konta i bez wysyłania danych.">
 <meta property="og:url" content="https://planspokoju.pl/modul-4-zdolnosc.html">
 <meta property="og:image" content="https://planspokoju.pl/assets/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<title>Moduł 4: Zdolność ubezpieczeniowa | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=117">
-<script src="bramka.js?v=1"></script>
+<title>Moduł 4: Czy dostaniesz ochronę | Plan spokoju</title>
+<link rel="stylesheet" href="styles.css?v=118">
 </head>
 <body data-page="capacity">
 <a class="skip-link" href="#main">Przejdź do treści</a>
@@ -33,21 +32,10 @@
       <a href="modul-1-ryzyko.html" data-step="1"><span>1</span>Ryzyko</a>
       <a href="modul-2-wydatki.html" data-step="2"><span>2</span>Wydatki</a>
       <a href="modul-3-luka.html" data-step="3"><span>3</span>Ochrona</a>
-      <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Zdolność</a>
+      <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Wniosek</a>
     </nav>
   </div>
 </header>
-
-<section class="locked-screen" id="locked-screen" hidden>
-  <div class="wrap">
-    <div class="locked-card">
-      <div class="lock-icon" aria-hidden="true">🔒</div>
-      <h1>Ten moduł jeszcze na Ciebie czeka</h1>
-      <p id="locked-text">Moduły odblokowują się po kolei. Najpierw ukończ poprzedni krok.</p>
-      <a class="btn" id="locked-back" href="modul-3-luka.html">Wróć do poprzedniego kroku</a>
-    </div>
-  </div>
-</section>
 
 <main id="module-body">
   <section class="module">
@@ -64,12 +52,13 @@
       </section>
 
       <div class="module-head">
-        <p class="eyebrow">Moduł 4 z 4 · Zdolność ubezpieczeniowa</p>
-        <h1>Plan jest gotowy. Czy zdolność ubezpieczeniowa pozwoli go wdrożyć?</h1>
+        <p class="eyebrow">Moduł 4 z 4 · Czy dostaniesz ochronę</p>
+        <h1>Plan jest gotowy. Czy dostaniesz ochronę?</h1>
         <p class="lead">
           Co odpowiesz o swoim zdrowiu, gdy zapytają o nie we wniosku? Najlepszy plan
-          zostaje na papierze, jeśli ochrona nie może powstać. Kilka pytań z ankiety
-          medycznej, bez żargonu, pokaże, na czym stoisz, zanim podejmiesz decyzję.
+          zostaje na papierze, jeśli ochrona nie może powstać. To, co branża nazywa
+          zdolnością ubezpieczeniową, sprawdzisz tutaj bez żargonu: kilka pytań
+          z ankiety medycznej pokaże, na czym stoisz, zanim podejmiesz decyzję.
         </p>
         <blockquote class="welcome-quote">
           <p>„Najlepszy czas na naprawę dachu jest wtedy, gdy świeci słońce.”</p>
@@ -313,7 +302,22 @@
       </section>
 
       <section class="handoff" id="handoff" hidden>
-        <h2>Twój plan jest gotowy. Ostatni krok robimy razem.</h2>
+        <div class="plan-head">
+          <p class="plan-kicker">Twój plan jest gotowy</p>
+          <div class="plan-number">
+            <small>Twoja największa luka</small>
+            <b class="plan-big" id="plan-big">0 zł</b>
+            <span id="plan-big-sub"></span>
+          </div>
+          <p class="plan-sentence" id="plan-sentence"></p>
+          <div class="plan-action">
+            <a class="btn accent" href="tel:+48510464331">Omów wynik z doradcą: 510 464 331</a>
+            <span>Piętnaście minut, bez zobowiązań.</span>
+          </div>
+        </div>
+
+        <details class="plan-more">
+        <summary>Pełne podsumowanie, dokumenty i co dalej</summary>
         <p>
           Składkę oblicza doradca na podstawie Twoich wyników i indywidualnej
           oceny wniosku. Ty nie musisz nic więcej liczyć. Poniżej masz
@@ -404,6 +408,7 @@
         </aside>
         <p class="hint" style="color:#b9c7da;margin-top:10px">PDF zapiszesz w oknie wydruku: jako drukarkę wybierz „Zapisz jako PDF”.</p>
         <p class="hint" id="copy-msg" style="color:#b9c7da;margin-top:12px" role="status"></p>
+        </details>
       </section>
 
       <div class="next-bar" id="capacity-next" hidden>
@@ -453,6 +458,6 @@
 
 <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
 
-<script src="app.js?v=134"></script>
+<script src="app.js?v=135"></script>
 </body>
 </html>

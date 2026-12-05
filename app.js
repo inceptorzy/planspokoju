@@ -37,6 +37,96 @@
   }
 
   /* =========================================================
+     Zdarzenia: nazwa, strona, wariant testu, źródło.
+     Bez cookies, bez identyfikatorów, bez odpowiedzi klienta.
+     ========================================================= */
+
+  const EVENTS_KEY = "planSpokoju.zdarzenia";
+  const MAX_EVENTS = 300;
+
+  function readEvents() {
+    try {
+      return JSON.parse(localStorage.getItem(EVENTS_KEY) || "[]");
+    } catch (error) {
+      return [];
+    }
+  }
+
+  /* Wariant testu A/B czytamy z adresu (?ab=b) i trzymamy w karcie, żeby
+     kolejne strony pokazywały ten sam układ. Domyślnie wariant A. */
+  function abVariant() {
+    try {
+      const saved = sessionStorage.getItem("planSpokoju.ab");
+      if (saved) return saved;
+      const fromUrl = new URLSearchParams(location.search).get("ab");
+      const variant = fromUrl === "b" ? "b" : "a";
+      sessionStorage.setItem("planSpokoju.ab", variant);
+      return variant;
+    } catch (error) {
+      return "a";
+    }
+  }
+
+  function track(name, extra) {
+    const row = Object.assign({
+      n: name,
+      t: new Date().toISOString().slice(0, 16).replace("T", " "),
+      p: (document.body && document.body.dataset.page) || "index",
+      ab: abVariant(),
+    }, extra || {});
+
+    try {
+      const list = readEvents();
+      list.push(row);
+      localStorage.setItem(EVENTS_KEY, JSON.stringify(list.slice(-MAX_EVENTS)));
+    } catch (error) { /* tryb prywatny: zdarzenia zostają w pamięci karty */ }
+    (window.planSpokojuEvents = window.planSpokojuEvents || []).push(row);
+
+    /* Zbiorczy endpoint ustawia się jednym wpisem, bez biblioteki i bez
+       cookies: window.PLAN_ANALYTICS_ENDPOINT = "https://..."; */
+    const endpoint = window.PLAN_ANALYTICS_ENDPOINT;
+    if (!endpoint) return;
+    try {
+      const body = JSON.stringify(row);
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(endpoint, new Blob([body], { type: "text/plain;charset=UTF-8" }));
+      } else {
+        fetch(endpoint, { method: "POST", body, keepalive: true, mode: "no-cors" });
+      }
+    } catch (error) { /* brak sieci: zdarzenie zostaje lokalnie */ }
+  }
+
+  /* Wynik pokazujemy raz na moduł, żeby nie dublować zdarzenia przy każdej
+     zmianie kwoty. */
+  const trackedResults = {};
+  function trackResult(n) {
+    if (trackedResults[n]) return;
+    trackedResults[n] = true;
+    track("result_shown", { n });
+  }
+
+  function captureSource() {
+    try {
+      const src = new URLSearchParams(location.search).get("src");
+      if (src) saveData({ src: String(src).slice(0, 40) });
+    } catch (error) { /* adres bez parametrów */ }
+  }
+
+  /* ---------- Szybki wynik na stronie głównej ---------- */
+
+  /* Trzy liczby i jedno kliknięcie. Liczymy dwa lata bez dochodu, tak jak
+     domyślny scenariusz poważnego zachorowania w module 3. */
+  const QUICK_YEARS = 2;
+
+  function quickNumbers(expenses, coverage, savings) {
+    const need = expenses * 12 * QUICK_YEARS;
+    const gap = Math.max(0, need - Math.min(savings, need) - coverage);
+    return { need, gap, yearsOfExpenses: expenses > 0 ? gap / (expenses * 12) : 0 };
+  }
+
+  const decimal = (value) => String(value.toFixed(1)).replace(".", ",");
+
+  /* =========================================================
      Postęp i odblokowywanie modułów
      ========================================================= */
 
@@ -239,7 +329,10 @@
     return false;
   };
   const isDone = (n) => !!store.progress[n] || hasStepData(n);
-  const isUnlocked = (n) => n === 1 || isDone(n - 1);
+  /* Moduły nie są już zamykane. Kolejność zostaje rekomendacją: krok bez
+     danych z poprzedniego etapu działa, tylko liczy mniej dokładnie. */
+  const isUnlocked = () => true;
+  const isSuggested = (n) => n === 1 || isDone(n - 1);
   const doneCount = () => [1, 2, 3, 4].filter(isDone).length;
 
   function complete(n) {
@@ -248,6 +341,7 @@
       store.progress[n] = true;
       persist();
     }
+    track("step_done", { n });
     paintChrome();
   }
 
@@ -293,24 +387,24 @@
 
     $$("[data-tile]").forEach((tile) => {
       const n = +tile.dataset.tile;
-      const unlocked = isUnlocked(n);
       const finished = isDone(n);
+      const suggested = isSuggested(n);
 
-      tile.classList.toggle("is-locked", !unlocked);
+      tile.classList.remove("is-locked");
       tile.classList.toggle("is-done", finished);
-      tile.dataset.locked = unlocked ? "" : "1";
+      tile.dataset.locked = "";
 
       const state = $("[data-tile-state]", tile);
       const cta = $("[data-tile-cta]", tile);
       if (finished) {
         state.textContent = "Ukończony";
         cta.textContent = "Zobacz wynik";
-      } else if (unlocked) {
+      } else if (suggested) {
         state.textContent = "Gotowy";
         cta.textContent = "Rozpocznij";
       } else {
-        state.textContent = "Zablokowany";
-        cta.textContent = "Najpierw krok " + (n - 1);
+        state.textContent = "Otwarty";
+        cta.textContent = "Rozpocznij";
       }
     });
 
@@ -321,40 +415,24 @@
     if (over) over.hidden = done === 0;
   }
 
-  function guardModule(n) {
-    if (isUnlocked(n)) return true;
-
-    const body = $("#module-body");
-    const screen = $("#locked-screen");
-    if (body) body.hidden = true;
-    if (screen) screen.hidden = false;
-
-    const target = firstIncomplete();
-    const text = $("#locked-text");
-    if (text) {
-      text.textContent =
-        `Aby odblokować moduł ${n} (${NAMES[n]}), ` +
-        `najpierw ukończ moduł ${target}: ${NAMES[target]}. ` +
-        "To kilka minut, a każdy krok opiera się na poprzednim.";
-    }
-    const back = $("#locked-back");
-    if (back) {
-      back.href = PAGES[target];
-      back.textContent = `Przejdź do modułu ${target}`;
-    }
-    return false;
+  /* Miękka bramka: moduł nigdy nie jest zamknięty. Jeśli brakuje danych
+     z poprzedniego kroku, mówimy o tym i dajemy link, ale nie zawracamy
+     nikogo z drogi. */
+  function initSoftGate(n) {
+    if (!n || n <= 1) return;
+    const prev = n - 1;
+    if (isDone(prev)) return;
+    const wrap = $(".module .wrap") || $("#module-body");
+    if (!wrap) return;
+    const note = document.createElement("aside");
+    note.className = "soft-gate";
+    note.innerHTML = [
+      `<p><b>Ten krok liczy dokładniej z danych z modułu ${prev}.</b> Możesz wypełnić go teraz, a brakującą liczbę uzupełnić po drodze.</p>`,
+      `<a class="soft-gate-link" href="${PAGES[prev]}">Uzupełnij moduł ${prev}: ${NAMES[prev]} →</a>`,
+    ].join("");
+    const head = $(".module-head", wrap);
+    wrap.insertBefore(note, head || wrap.firstChild);
   }
-
-  document.addEventListener("click", (e) => {
-    const tile = e.target.closest("[data-tile][data-locked='1']");
-    if (!tile) return;
-    e.preventDefault();
-    const state = $("[data-tile-state]", tile);
-    if (!state) return;
-    const n = +tile.dataset.tile;
-    state.textContent = "Najpierw ukończ krok " + (n - 1);
-    setTimeout(paintChrome, 1800);
-  });
 
   /* =========================================================
      MODUŁ 1: ryzyko zdrowotne
@@ -1550,6 +1628,16 @@
 
     if (store.data.expensesTotal) exp.value = inputMoney(store.data.expensesTotal);
 
+    /* Trzy liczby z szybkiego wyniku przenosimy do środka, ale nie oznaczamy
+       modułu 2 jako ukończonego: to szacunek, nie pełna lista wydatków. */
+    const quick = store.data.quick;
+    if (quick) {
+      if (!store.data.expensesTotal && quick.expenses) exp.value = inputMoney(quick.expenses);
+      if (quick.savings && !sav.value) sav.value = inputMoney(quick.savings);
+      const illCover = $("#c-ill");
+      if (quick.coverage && illCover && !illCover.value) illCover.value = inputMoney(quick.coverage);
+    }
+
     const savedGap = store.data.gap;
     if (savedGap) {
       if (savedGap.expenses) exp.value = inputMoney(savedGap.expenses);
@@ -1887,6 +1975,7 @@
       calc();
       markCalculated();
       showCallBar();
+      trackResult(3);
       renderVariantTabs();
       complete(3);
       $("#gap-next").hidden = false;
@@ -2575,6 +2664,7 @@
   }
 
   function renderCapacity(d) {
+    trackResult(4);
     const meta = CAPACITY_META[d.level];
     $("#capacity-result").hidden = false;
     $("#cap-title").textContent = meta.title;
@@ -2659,6 +2749,25 @@
 
   function buildHandoff() {
     const d = store.data;
+
+    /* Ekran wyniku: jedna liczba, jedno zdanie, jedna akcja. Reszta żyje
+       w rozwinięciu. */
+    const gapValue = d.gap && d.gap.capitalGap != null ? d.gap.capitalGap : 0;
+    countUp($("#plan-big"), gapValue, money, 900);
+    const biggest = (d.gap && d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null);
+    const bigSub = $("#plan-big-sub");
+    if (bigSub) {
+      bigSub.textContent = gapValue > 0 && biggest
+        ? `w sytuacji „${biggest.name}”`
+        : "w Twoich odpowiedziach";
+    }
+    const planSentence = $("#plan-sentence");
+    if (planSentence) {
+      planSentence.textContent = gapValue > 0
+        ? "Tyle brakuje Ci do pełnej ochrony. Doradca przeliczy, ile kosztuje domknięcie tej luki w Twoim budżecie."
+        : "Twoja ochrona pokrywa policzone potrzeby. Warto sprawdzić, czy nadąża za wydatkami.";
+    }
+
     const grid = $("#final-summary");
     if (grid) {
       const items = [
@@ -3372,7 +3481,25 @@
       intro.hidden = false;
       boardWrap.hidden = true;
       document.body.classList.add("intro-open");
-      window.setTimeout(() => intro.classList.add("is-ready"), 3400);
+      /* Bez sztucznego oczekiwania: przycisk jest gotowy od razu. */
+      intro.classList.add("is-ready");
+      /* Droga na skróty do pierwszej liczby. Priorytetów nie oznaczamy jako
+         przejść: przy kolejnym wejściu pytania wracają. */
+      const introSkip = $("#welcome-skip");
+      if (introSkip) {
+        introSkip.onclick = () => {
+          const box = $("#welcome");
+          if (box) box.hidden = true;
+          document.body.classList.remove("welcome-open", "intro-open");
+          track("intro_skip");
+          const quickExp = $("#quick-exp");
+          if (quickExp) {
+            quickExp.scrollIntoView({ behavior: "smooth", block: "center" });
+            quickExp.focus({ preventScroll: true });
+          }
+        };
+      }
+
       introNext.onclick = () => {
         intro.classList.add("is-out");
         window.setTimeout(() => {
@@ -3642,7 +3769,255 @@
     });
   }
 
+  /* ---------- Szybki wynik: trzy pola, jedno kliknięcie ---------- */
+
+  function initQuick() {
+    const form = $("#quick");
+    if (!form) return;
+    const expEl = $("#quick-exp");
+    const covEl = $("#quick-cover");
+    const savEl = $("#quick-sav");
+    const msg = $("#quick-msg");
+    const out = $("#quick-out");
+    const big = $("#quick-big");
+    const sentence = $("#quick-sentence");
+    const note = $("#quick-note");
+    if (!expEl || !covEl || !savEl || !out || !big) return;
+
+    const saved = store.data.quick;
+    if (saved) {
+      if (saved.expenses) expEl.value = inputMoney(saved.expenses);
+      if (saved.coverage) covEl.value = inputMoney(saved.coverage);
+      if (saved.savings) savEl.value = inputMoney(saved.savings);
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const expenses = num(expEl.value);
+      const coverage = num(covEl.value);
+      const savings = num(savEl.value);
+      if (msg) msg.hidden = true;
+
+      if (expenses <= 0) {
+        if (msg) {
+          msg.hidden = false;
+          msg.textContent = "Wpisz miesięczne wydatki. To jedyna liczba, bez której nie da się policzyć.";
+        }
+        expEl.focus();
+        return;
+      }
+
+      const result = quickNumbers(expenses, coverage, savings);
+      out.hidden = false;
+      countUp(big, result.gap, money, 900);
+      if (sentence) {
+        sentence.textContent = result.gap > 0
+          ? "Tyle brakuje Ci do pełnej ochrony na dwa lata bez dochodu, po odjęciu oszczędności i tego, co już masz."
+          : "Twoje oszczędności i obecna ochrona pokrywają dwa lata wydatków. To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje.";
+      }
+      if (note) {
+        /* Kwota bez kontekstu nic nie mówi, więc przetłumacz na czas. */
+        note.textContent = result.gap > 0
+          ? `To ${decimal(result.yearsOfExpenses)} roku Twoich wydatków. W czterech krokach policzysz to dokładnie: z chorobą, inwalidztwem i śmiercią.`
+          : "Dokładny wynik w czterech krokach pokaże, jak wygląda to przy chorobie, inwalidztwie i śmierci.";
+      }
+      saveData({ quick: { expenses, coverage, savings, gap: Math.round(result.gap) } });
+      track("quick_result", { gap: Math.round(result.gap) });
+      out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+
+  /* ---------- Przerwij i wróć: link oraz kod postępu ---------- */
+
+  function progressCode() {
+    const payload = { v: 2, p: store.progress || {}, d: store.data || {} };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function applyProgressCode(code) {
+    const clean = String(code || "").trim();
+    if (!clean) return false;
+    try {
+      const b64 = clean.replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      if (!payload || payload.v !== 2) return false;
+      store = { progress: payload.p || {}, data: payload.d || {} };
+      persist();
+      track("progress_restore");
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+      area.remove();
+      return ok;
+    });
+  }
+
+  function initResume() {
+    const page = document.body.dataset.page;
+    if (page !== "expenses" && page !== "gap") return;
+    const wrap = $(".module .wrap");
+    if (!wrap) return;
+    const note = document.createElement("aside");
+    note.className = "resume-note";
+    note.innerHTML = [
+      "<p><b>Możesz przerwać w każdej chwili.</b> Wróć tu później, a odpowiedzi zostaną w tej przeglądarce. Jeśli czyścisz przeglądarkę albo zmieniasz urządzenie, skopiuj kod postępu.</p>",
+      '<div class="resume-actions">',
+      '<button class="link-btn" type="button" data-resume-link>Kopiuj link do powrotu</button>',
+      '<button class="link-btn" type="button" data-resume-code>Kopiuj kod postępu</button>',
+      "</div>",
+      '<p class="resume-msg" role="status" hidden></p>',
+    ].join("");
+
+    const card = $(".card", wrap);
+    if (card) wrap.insertBefore(note, card);
+    else wrap.appendChild(note);
+
+    const msg = $(".resume-msg", note);
+    const say = (text) => {
+      if (!msg) return;
+      msg.hidden = false;
+      msg.textContent = text;
+    };
+
+    const linkBtn = $("[data-resume-link]", note);
+    if (linkBtn) {
+      linkBtn.addEventListener("click", () => {
+        copyText(location.origin + location.pathname).then((ok) => {
+          say(ok
+            ? "Link skopiowany. Otworzy ten krok na tym samym urządzeniu."
+            : "Skopiuj adres z paska przeglądarki.");
+        });
+        track("resume_copy", { kind: "link" });
+      });
+    }
+
+    const codeBtn = $("[data-resume-code]", note);
+    if (codeBtn) {
+      codeBtn.addEventListener("click", () => {
+        copyText(progressCode()).then((ok) => {
+          say(ok
+            ? "Kod skopiowany. Wklej go na stronie głównej w „Wczytaj kod postępu”."
+            : "Nie udało się skopiować. Zaznacz kod ręcznie.");
+        });
+        track("resume_copy", { kind: "code" });
+      });
+    }
+  }
+
+  function initCodeRestore() {
+    const btn = $("#import-code");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const code = window.prompt("Wklej kod postępu z innego urządzenia albo z kopii zapasowej.");
+      if (!code) return;
+      if (applyProgressCode(code)) {
+        window.location.reload();
+        return;
+      }
+      window.alert("Ten kod nie pasuje. Skopiuj go jeszcze raz, w całości.");
+    });
+  }
+
+  /* ---------- Kontakt po wartości: e-mail i telefon ---------- */
+
+  function planMessage() {
+    const lines = ["Mój plan spokoju", ""];
+    handoffRows().forEach(([label, value]) => lines.push(`${label}: ${value}`));
+    lines.push("", "Policzone na planspokoju.pl, bez konta i bez wysyłania danych.");
+    return lines.join("\n");
+  }
+
+  function initContactAfter() {
+    const host = $("#capacity-result");
+    if (!host || $(".contact-after", host)) return;
+
+    const email = '<button class="btn accent" type="button" data-contact-email>Wyślij plan na e-mail</button>';
+    const call = '<button class="btn ghost" type="button" data-contact-call>Poproś o telefon w 15 minut</button>';
+    const box = document.createElement("div");
+    box.className = "contact-after";
+    box.innerHTML = [
+      '<p class="contact-after-kicker">Bez zobowiązań</p>',
+      "<h3>Chcesz mieć ten wynik pod ręką?</h3>",
+      "<p>Wyślij go sobie albo poproś o telefon. Oba są dobrowolne i nic nie wychodzi z tej przeglądarki bez Twojego kliknięcia.</p>",
+      `<div class="contact-after-actions">${abVariant() === "b" ? call + email : email + call}</div>`,
+      '<p class="contact-after-hint" role="status" hidden></p>',
+    ].join("");
+
+    /* Po wartości, nie przed nią: blok stoi zaraz pod wielką liczbą. */
+    const hero = $(".result-hero", host);
+    if (hero && hero.nextSibling) host.insertBefore(box, hero.nextSibling);
+    else host.appendChild(box);
+
+    const hint = $(".contact-after-hint", box);
+    const say = (text) => {
+      if (!hint) return;
+      hint.hidden = false;
+      hint.textContent = text;
+    };
+
+    const emailBtn = $("[data-contact-email]", box);
+    if (emailBtn) {
+      emailBtn.addEventListener("click", () => {
+        const subject = encodeURIComponent("Mój plan spokoju");
+        const body = encodeURIComponent(planMessage());
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        say("Otworzyliśmy gotową wiadomość. Wpisz swój adres i wyślij. Nic nie wysyła się samo.");
+        track("cta_email");
+      });
+    }
+
+    const callBtn = $("[data-contact-call]", box);
+    if (callBtn) {
+      callBtn.addEventListener("click", () => {
+        const gapLine = store.data.gap ? ` Moja luka to ${money(store.data.gap.capitalGap)}.` : "";
+        const body = encodeURIComponent("Dzień dobry, proszę o telefon w sprawie mojego planu spokoju." + gapLine);
+        window.location.href = `sms:+48510464331?body=${body}`;
+        say("Otworzyliśmy gotową wiadomość do doradcy: 510 464 331. Wysyłasz ją sam. Na komputerze zadzwoń pod ten numer.");
+        track("cta_callback");
+      });
+    }
+  }
+
+  /* Podgląd zdarzeń bez żadnego zewnętrznego narzędzia: index.html?zdarzenia=1 */
+  function initEventsPanel() {
+    if (!/[?&]zdarzenia=1/.test(location.search)) return;
+    const list = readEvents();
+    const box = document.createElement("section");
+    box.className = "events-panel";
+    box.innerHTML = [
+      "<h2>Zdarzenia zapisane w tej przeglądarce</h2>",
+      `<p class="hint">Tylko nazwa, strona, wariant testu i data. Bez cookies i bez odpowiedzi. Wpisów: ${list.length}.</p>`,
+      "<table><thead><tr><th>Data</th><th>Zdarzenie</th><th>Strona</th><th>Wariant</th></tr></thead><tbody>",
+      list.slice(-40).reverse().map((row) =>
+        `<tr><td>${escHtml(row.t)}</td><td>${escHtml(row.n)}</td><td>${escHtml(row.p)}</td><td>${escHtml(row.ab || "")}</td></tr>`).join(""),
+      "</tbody></table>",
+    ].join("");
+    document.body.appendChild(box);
+  }
+
   function init() {
+    captureSource();
+    track("page_view", store.data.src ? { src: store.data.src } : null);
+    document.addEventListener("click", (event) => {
+      if (event.target.closest('a[href^="tel:"]')) track("cta_call");
+    });
     paintChrome();
     paintGender();
     initAccordion();
@@ -3659,7 +4034,12 @@
     const page = document.body.dataset.page;
     const moduleNumber = PAGE_NUM[page];
 
-    if (moduleNumber && !guardModule(moduleNumber)) return;
+    /* Każdy moduł otwiera się od razu. Brak danych z poprzedniego kroku to
+       podpowiedź, nie blokada. */
+    if (moduleNumber) {
+      initSoftGate(moduleNumber);
+      track("module_start", { n: moduleNumber });
+    }
 
     if (page === "risk") initRisk();
     if (page === "expenses") initExpenses();
@@ -3671,6 +4051,11 @@
     initCostBubble();
     initTrustBubble();
     initAdvisorDossier();
+    initQuick();
+    initResume();
+    initCodeRestore();
+    initContactAfter();
+    initEventsPanel();
 
     initDataTools();
 
