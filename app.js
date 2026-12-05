@@ -3483,21 +3483,16 @@
       document.body.classList.add("intro-open");
       /* Bez sztucznego oczekiwania: przycisk jest gotowy od razu. */
       intro.classList.add("is-ready");
-      /* Droga na skróty do pierwszej liczby. Priorytetów nie oznaczamy jako
-         przejść: przy kolejnym wejściu pytania wracają. */
-      const introSkip = $("#welcome-skip");
-      if (introSkip) {
-        introSkip.onclick = () => {
-          const box = $("#welcome");
-          if (box) box.hidden = true;
-          document.body.classList.remove("welcome-open", "intro-open");
-          track("intro_skip");
-          const quickExp = $("#quick-exp");
-          if (quickExp) {
-            quickExp.scrollIntoView({ behavior: "smooth", block: "center" });
-            quickExp.focus({ preventScroll: true });
-          }
-        };
+
+      /* Szybki wynik stoi na pierwszym ekranie, pod cytatem: trzy liczby dają
+         odpowiedź, zanim ktokolwiek zapyta o priorytety. To ta sama karta,
+         przenoszona z main i z powrotem, żeby nie mieć dwóch formularzy. */
+      const introQuick = $("#intro-quick");
+      const quickSlot = $("#quick-slot");
+      const quickCard = quickSlot ? $(".quick-card", quickSlot) : null;
+      if (introQuick && quickCard) {
+        introQuick.appendChild(quickCard);
+        intro.classList.add("has-quick");
       }
 
       introNext.onclick = () => {
@@ -3506,6 +3501,11 @@
           intro.hidden = true;
           boardWrap.hidden = false;
           document.body.classList.remove("intro-open");
+          /* Karta wraca na swoje miejsce w main, z tym co już wpisane. */
+          if (quickSlot && quickCard) {
+            quickSlot.appendChild(quickCard);
+            intro.classList.remove("has-quick");
+          }
           const first = boardWrap.querySelector("[data-pick]");
           if (first) first.focus({ preventScroll: true });
         }, 380);

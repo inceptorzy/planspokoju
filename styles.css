@@ -2927,6 +2927,56 @@ body.intro-open .topbar { display: none; }
 .intro-next:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .intro-next span { margin-left: 6px; }
 
+/* Pierwszy ekran: cytat, a pod nim trzy liczby. Ta sama karta przenosi się
+   tu z main i wraca, więc nie ma drugiego formularza ani dwóch miejsc
+   z tym samym wynikiem. */
+.intro-quick { width: min(720px, 100%); }
+/* Z formularzem scena musi się zmieścić na ekranie laptopa: mniej powietrza
+   u góry i dołu, mniejszy odstęp między cytatem, kartą i przyciskiem. */
+.welcome-intro.has-quick {
+  gap: clamp(16px, 2.4vw, 26px);
+  padding-top: clamp(22px, 5vh, 56px);
+  padding-bottom: clamp(22px, 5vh, 56px);
+}
+/* Na szerokim ekranie cytat i formularz stoją obok siebie: pierwsza liczba
+   jest widoczna bez przewijania, a cytat zostaje na swoim miejscu. */
+@media (min-width: 1021px) {
+  .welcome-intro.has-quick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "quote quick"
+      "actions quick";
+    align-content: center;
+    justify-items: start;
+    column-gap: clamp(28px, 4.5vw, 72px);
+    row-gap: clamp(18px, 2.4vw, 28px);
+  }
+  .welcome-intro.has-quick .intro-quote { grid-area: quote; align-self: end; justify-self: end; max-width: min(44ch, 100%); }
+  .welcome-intro.has-quick .intro-quick { grid-area: quick; justify-self: start; width: 100%; max-width: 560px; }
+  .welcome-intro.has-quick .intro-actions { grid-area: actions; align-self: start; justify-content: flex-start; }
+  .welcome-intro.has-quick .quick-card { text-align: left; }
+}
+.intro-quick:empty { display: none; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+.welcome-intro .quick-card {
+  gap: 14px;
+  padding: clamp(18px, 2.4vw, 26px);
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .2);
+}
+.welcome-intro .quick-head h2 { font-size: clamp(19px, 2.3vw, 25px); line-height: 1.25; }
+.welcome-intro .quick-lead { font-size: 13.5px; color: #d7e3f0; }
+.welcome-intro .quick-big { font-size: clamp(32px, 4.6vw, 48px); }
+/* Główna akcja pierwszego ekranu to policzenie luki, „Dalej” schodzi na bok. */
+.welcome-intro.has-quick .intro-next {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .42);
+  padding: 12px 22px;
+}
+.welcome-intro.has-quick .intro-next:hover { background: rgba(255, 255, 255, .1); transform: none; }
+
 @keyframes intro-rule { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes intro-line {
   from { opacity: 0; transform: translateY(18px); filter: blur(7px); }
@@ -3221,12 +3271,3 @@ body.intro-open .topbar { display: none; }
 .events-panel table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 12.5px; }
 .events-panel th, .events-panel td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); }
 .events-panel th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-
-/* Skrót z ekranu z cytatem do pierwszej liczby. */
-.intro-skip {
-  margin-top: 14px;
-  font-size: 13px;
-  color: #fff;
-  border-bottom: 1px solid rgba(255, 255, 255, .45);
-}
-.intro-skip:hover { color: var(--gold); border-bottom-color: var(--gold); }
