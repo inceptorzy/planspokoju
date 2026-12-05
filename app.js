@@ -3079,8 +3079,8 @@
       text: "Pytania z klasycznej ankiety medycznej, bez żargonu. Odpowiedź pokazuje, czy wystarczą warunki standardowe, czy potrzebne będą badania lub indywidualna ocena. Dane zostają w Twojej przeglądarce."
     },
     cost: {
-      title: "O czym jest ten moduł",
-      text: "Najpierw zobaczysz, ile może kosztować leczenie i jak długo czeka się na badania. Potem sprawdzisz składkę dla swojego wieku i wybierzesz, kogo chcesz objąć planem. Wszystko zostaje w Twojej przeglądarce, nic nie jest wysyłane."
+      title: "Najpierw jedna liczba",
+      text: "W Polsce pełną refundację ma 58 z 181 nowoczesnych terapii onkologicznych. Ten moduł pokazuje, co to znaczy w praktyce: co pokrywa ochrona kosztów leczenia i ile wynosi składka w Twoim wieku."
     }
   };
 
