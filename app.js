@@ -3080,7 +3080,7 @@
     },
     cost: {
       title: "O czym jest ten moduł",
-      text: "Najpierw zobaczysz, ile może kosztować leczenie i jak długo czeka się na badania. Potem sprawdzisz składkę dla swojego wieku i wybierzesz, kogo chcesz objąć planem. Odpowiadasz tylko na to, co Cię dotyczy."
+      text: "Najpierw zobaczysz, ile może kosztować leczenie i jak długo czeka się na badania. Potem sprawdzisz składkę dla swojego wieku i wybierzesz, kogo chcesz objąć planem. Wszystko zostaje w Twojej przeglądarce, nic nie jest wysyłane."
     }
   };
 
