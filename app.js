@@ -415,20 +415,27 @@
     if (over) over.hidden = done === 0;
   }
 
-  /* Miękka bramka: moduł nigdy nie jest zamknięty. Jeśli brakuje danych
-     z poprzedniego kroku, mówimy o tym i dajemy link, ale nie zawracamy
-     nikogo z drogi. */
+  /* Miękka bramka: moduł nigdy nie jest zamknięty. Pokazujemy ją tylko tam,
+     gdzie krok naprawdę korzysta z wcześniejszych danych, i mówimy wprost
+     z których. Moduł 2 (wydatki) i moduł 4 (ocena zdrowia) są niezależne:
+     nie ma czego uzupełniać, więc żadnej bramki w nich nie ma. */
+  const DEPENDS = {
+    3: {
+      on: 2,
+      text: "<b>Ten krok liczy z miesięcznych wydatków z modułu 2.</b> Możesz go wypełnić teraz, a wydatki uzupełnić po drodze.",
+    },
+  };
+
   function initSoftGate(n) {
-    if (!n || n <= 1) return;
-    const prev = n - 1;
-    if (isDone(prev)) return;
+    const dep = DEPENDS[n];
+    if (!dep || isDone(dep.on)) return;
     const wrap = $(".module .wrap") || $("#module-body");
     if (!wrap) return;
     const note = document.createElement("aside");
     note.className = "soft-gate";
     note.innerHTML = [
-      `<p><b>Ten krok liczy dokładniej z danych z modułu ${prev}.</b> Możesz wypełnić go teraz, a brakującą liczbę uzupełnić po drodze.</p>`,
-      `<a class="soft-gate-link" href="${PAGES[prev]}">Uzupełnij moduł ${prev}: ${NAMES[prev]} →</a>`,
+      `<p>${dep.text}</p>`,
+      `<a class="soft-gate-link" href="${PAGES[dep.on]}">Przejdź do modułu ${dep.on}: ${NAMES[dep.on]} →</a>`,
     ].join("");
     const head = $(".module-head", wrap);
     wrap.insertBefore(note, head || wrap.firstChild);
