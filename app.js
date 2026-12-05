@@ -3079,8 +3079,8 @@
       text: "Pytania z klasycznej ankiety medycznej, bez żargonu. Odpowiedź pokazuje, czy wystarczą warunki standardowe, czy potrzebne będą badania lub indywidualna ocena. Dane zostają w Twojej przeglądarce."
     },
     cost: {
-      title: "Skąd te kwoty",
-      text: "Koszty terapii z danych publicznych, między innymi Oncoindex Fundacji Alivia, oraz pytania o Twoją obecną ochronę. Odpowiadasz tylko na to, co Cię dotyczy."
+      title: "O czym jest ten moduł",
+      text: "Najpierw zobaczysz, ile może kosztować leczenie i jak długo czeka się na badania. Potem sprawdzisz składkę dla swojego wieku i wybierzesz, kogo chcesz objąć planem. Odpowiadasz tylko na to, co Cię dotyczy."
     }
   };
 
