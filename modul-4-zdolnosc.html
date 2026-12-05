@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 4: Czy dostaniesz ochronę | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=133">
+<link rel="stylesheet" href="styles.css?v=134">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body data-page="capacity">
@@ -301,13 +301,14 @@
       </section>
 
       <section class="plan-teaser" id="plan-teaser" hidden>
-        <p class="plan-teaser-kicker">Wszystkie cztery kroki gotowe</p>
+        <p class="plan-teaser-kicker" id="plan-teaser-kicker">Wszystkie cztery kroki gotowe</p>
         <h2>Zobacz Twój plan</h2>
         <p>
           Cztery liczby z Twoich odpowiedzi, wniosek z każdego kroku i lista tego,
           co warto zrobić dalej. Bez nowych pytań.
         </p>
-        <button class="btn accent plan-teaser-btn" type="button" id="show-plan">Zobacz Twój plan →</button>
+        <button class="btn accent plan-teaser-btn" type="button" id="show-plan" aria-describedby="plan-teaser-msg">Zobacz Twój plan →</button>
+        <p class="plan-teaser-msg" id="plan-teaser-msg" role="status" hidden></p>
       </section>
 
       <section class="handoff" id="handoff" hidden>
@@ -469,6 +470,6 @@
 
 <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
 
-<script src="app.js?v=152"></script>
+<script src="app.js?v=153"></script>
 </body>
 </html>

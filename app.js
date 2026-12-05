@@ -334,6 +334,22 @@
   const isUnlocked = () => true;
   const doneCount = () => [1, 2, 3, 4].filter(isDone).length;
 
+  /* Plan w module 4 zbiera wyniki czterech kroków, więc nie otwiera się,
+     dopóki klient nie przejdzie pierwszych trzech. Kolejność jest jego,
+     ale brakujące kroki muszą być nazwane, żeby wiedział, po co wracać. */
+  const STEP_SHORT = { 1: "ryzyko", 2: "wydatki", 3: "ochrona" };
+  const missingSteps = () => [1, 2, 3].filter((n) => !isDone(n));
+
+  function planBlockedMessage() {
+    const missing = missingSteps();
+    if (!missing.length) return "";
+    const labels = missing.map((n) => `kroku ${n} (${STEP_SHORT[n]})`);
+    const list = labels.length === 1
+      ? labels[0]
+      : labels.slice(0, -1).join(", ") + " i " + labels[labels.length - 1];
+    return `Plan zbiera wyniki wszystkich czterech kroków. Brakuje jeszcze ${list}. Otworzy się, gdy je przejdziesz.`;
+  }
+
   function complete(n) {
     // Flagę zapisujemy zawsze, także gdy dane kroku już istnieją.
     if (!store.progress[n]) {
@@ -2401,7 +2417,17 @@
       /* Plan pokazujemy dopiero po kliknięciu w duży kafelek: zaraz po wyniku
          był za szybko, zanim klient zdążył przeczytać ocenę. */
       const teaser = $("#plan-teaser");
-      if (teaser) teaser.hidden = false;
+      if (teaser) {
+        teaser.hidden = false;
+        /* Nagłówek nie może obiecywać czterech gotowych kroków, gdy część
+           wyników jeszcze nie istnieje. */
+        const kicker = $("#plan-teaser-kicker");
+        if (kicker) {
+          kicker.textContent = missingSteps().length
+            ? "Plan po wszystkich czterech krokach"
+            : "Wszystkie cztery kroki gotowe";
+        }
+      }
       $("#capacity-result").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
@@ -2469,6 +2495,17 @@
     const showPlan = $("#show-plan");
     if (showPlan) {
       showPlan.addEventListener("click", () => {
+        const blocked = planBlockedMessage();
+        const msg = $("#plan-teaser-msg");
+        if (blocked) {
+          if (msg) {
+            msg.hidden = false;
+            msg.textContent = blocked;
+          }
+          track("plan_blocked");
+          return;
+        }
+        if (msg) msg.hidden = true;
         const teaser = $("#plan-teaser");
         const handoff = $("#handoff");
         if (teaser) teaser.hidden = true;

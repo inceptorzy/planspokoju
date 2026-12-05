@@ -856,6 +856,14 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
   max-width: 54ch;
   font-size: 14.5px; line-height: 1.55; color: var(--ink-soft);
 }
+.plan-teaser-msg {
+  margin: 12px 0 0;
+  max-width: 68ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
 .plan-teaser .plan-teaser-btn {
   margin-top: 24px;
   min-width: min(100%, 320px);
