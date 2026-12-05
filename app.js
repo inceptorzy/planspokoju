@@ -3942,9 +3942,11 @@
       '<p class="resume-msg" role="status" hidden></p>',
     ].join("");
 
-    const card = $(".card", wrap);
-    if (card) wrap.insertBefore(note, card);
-    else wrap.appendChild(note);
+    /* Notka stoi na początku treści modułu. Pierwsza karta bywa schowana
+       w kolumnie bocznej (moduł 2), więc nie wstawiamy jej względem karty. */
+    const head = $(".module-head", wrap);
+    const anchor = head && head.parentNode === wrap ? head.nextSibling : wrap.firstChild;
+    wrap.insertBefore(note, anchor);
 
     const msg = $(".resume-msg", note);
     const say = (text) => {
@@ -4126,15 +4128,10 @@
         sessionStorage.removeItem("planSpokoju.trustBubble");
         sessionStorage.removeItem("planSpokoju.costBubble");
       } catch (error) {}
-      paintChrome();
-      renderPriorities();
-      /* Po wyczyszczeniu danych ekran wraca do pytań o priorytety. */
-      if ($("#welcome")) {
-        initWelcome();
-        window.scrollTo({ top: 0, behavior: "auto" });
-      } else {
-        window.location.href = "index.html";
-      }
+      /* Pełne przeładowanie strony głównej: czyści też pola formularzy,
+         szybki wynik i komunikaty, które żyją tylko w DOM. Bez tego ekran
+         wyglądałby na niewyczyszczony. */
+      window.location.replace("index.html");
     }
 
     ["#reset-progress", "#start-over"].forEach((sel) => {
