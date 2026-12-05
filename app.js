@@ -3000,7 +3000,7 @@
      użytkownikowi przez całą wizytę, aż do zamknięcia. */
   const COST_BUBBLE_TEXT = {
     risk: "Zachorowanie to także rachunek. Sprawdź, ile może kosztować leczenie.",
-    expenses: "Wydatki to nie cały rachunek. Sprawdź, ile może kosztować leczenie.",
+    expenses: "Znasz już swoje miesięczne potrzeby. Leczenie to rachunek, który nie mieści się w tym budżecie. Zobacz, jak go zaplanować.",
     gap: "Twoja luka to nie cały rachunek. Sprawdź, ile może kosztować leczenie.",
     capacity: "Zanim wyślesz wniosek, sprawdź, ile może kosztować leczenie."
   };
@@ -3055,7 +3055,24 @@
       markBubbleClosed("planSpokoju.costBubble");
     });
 
-    window.setTimeout(() => bubbleStack().appendChild(bubble), 1400);
+    const reveal = () => {
+      bubbleStack().appendChild(bubble);
+    };
+
+    /* W module 2 chmurka czeka na wynik: dopiero gdy klient zobaczy swoje
+       miesięczne potrzeby, rachunek leczenia brzmi jak dalszy ciąg. */
+    if (document.body.dataset.page === "expenses") {
+      const poll = window.setInterval(() => {
+        const result = $("#expenses-result");
+        const ready = result && !result.hidden && (store.data.expensesTotal || 0) > 0;
+        if (!ready) return;
+        window.clearInterval(poll);
+        window.setTimeout(reveal, 1600);
+      }, 700);
+      return;
+    }
+
+    window.setTimeout(reveal, 1400);
   }
 
   /* Chmurka informacyjna: skąd biorą się pytania i co dzieje się z danymi.
