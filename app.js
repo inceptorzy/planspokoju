@@ -1368,6 +1368,12 @@
     const loanField = $("#loan-field");
     const guess = $("#gap-guess");
     const guessOut = $("#gap-guess-out");
+    const variantBar = $("#variant-bar");
+    const variantTabs = $("#variant-tabs");
+    const variantAdd = $("#variant-add");
+    const variantHint = $("#variant-hint");
+    /* Do trzech wariantów okresu: bazowy i dwa dodatkowe. */
+    const MAX_VARIANTS = 3;
 
     /* Prognoza przed wynikiem: użytkownik najpierw stawia własną liczbę,
        a potem zderza ją z obliczeniem. To najtańszy moment zaskoczenia. */
@@ -1384,6 +1390,83 @@
 
     let shown = false;
     let last = {};
+
+    /* Klient może policzyć równolegle kilka zestawów lat. Karty scenariuszy
+       zawsze pokazują aktywny wariant, więc edycja i podgląd idą razem. */
+    const variantYears = () => ({
+      ill: num($("#y-ill").value),
+      inv: num($("#y-inv").value),
+      death: num($("#y-death").value),
+    });
+    let variants = [{ years: variantYears() }];
+    let activeVariant = 0;
+
+    function applyVariantYears(years) {
+      ["ill", "inv", "death"].forEach((id) => {
+        const input = $("#y-" + id);
+        if (input && years[id]) input.value = years[id];
+      });
+    }
+
+    function saveActiveYears() {
+      if (variants[activeVariant]) variants[activeVariant].years = variantYears();
+    }
+
+    function renderVariantTabs() {
+      if (!variantBar || !variantTabs) return;
+      variantBar.hidden = false;
+      variantTabs.textContent = "";
+      variants.forEach((variant, index) => {
+        const y = variant.years;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "variant-tab" + (index === activeVariant ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(index === activeVariant));
+        btn.innerHTML = `<b>Scenariusz ${index + 1}</b><span>${y.ill} / ${y.inv} / ${y.death} lat</span>`;
+        btn.addEventListener("click", () => switchVariant(index));
+        variantTabs.appendChild(btn);
+      });
+      if (variantAdd) variantAdd.hidden = shown || variants.length >= MAX_VARIANTS;
+      if (variantHint) {
+        variantHint.textContent = variants.length > 1
+          ? "Przełączaj scenariusze, żeby zobaczyć, jak zmienia się luka. Kolejność lat: zachorowanie, inwalidztwo, śmierć."
+          : "Możesz dodać drugi zestaw okresów i porównać krótszą ochronę z dłuższą.";
+      }
+    }
+
+    function switchVariant(index) {
+      if (index === activeVariant) return;
+      saveActiveYears();
+      activeVariant = index;
+      applyVariantYears(variants[index].years);
+      renderVariantTabs();
+      if (shown) calc();
+    }
+
+    if (variantAdd) {
+      variantAdd.addEventListener("click", () => {
+        if (variants.length >= MAX_VARIANTS) return;
+        saveActiveYears();
+        const base = variants[activeVariant].years;
+        /* Nowy wariant startuje z dłuższym okresem, żeby od razu było co porównywać. */
+        variants.push({ years: { ill: base.ill + 1, inv: base.inv + 2, death: base.death + 5 } });
+        activeVariant = variants.length - 1;
+        applyVariantYears(variants[activeVariant].years);
+        renderVariantTabs();
+        if (shown) calc();
+      });
+    }
+
+    ["ill", "inv", "death"].forEach((id) => {
+      const input = $("#y-" + id);
+      if (input) {
+        input.addEventListener("input", () => {
+          saveActiveYears();
+          renderVariantTabs();
+        });
+      }
+    });
 
     const isOn = (id) => (id === "death" ? others.checked : self.checked);
 
@@ -1409,6 +1492,12 @@
           const useEl = $("[data-usesav]", sc);
           if (useEl && s.useSavings != null) useEl.checked = !!s.useSavings;
         });
+      }
+
+      if (Array.isArray(savedGap.variants) && savedGap.variants.length) {
+        variants = savedGap.variants.slice(0, MAX_VARIANTS).map((variant) => ({ years: Object.assign({}, variant.years) }));
+        activeVariant = Math.min(savedGap.active || 0, variants.length - 1);
+        applyVariantYears(variants[activeVariant].years);
       }
 
       setLock();
@@ -1541,6 +1630,34 @@
       updateSummary();
     }
 
+    /* Liczby dla dowolnego wariantu, bez ruszania ekranu: potrzebne do
+       zapisu i do wydruku z dodatkowymi scenariuszami. */
+    function rowsForVariant(years) {
+      const expenses = num(exp.value);
+      const savings = num(sav.value);
+      return ["ill", "inv", "death"].map((id) => {
+        if (!isOn(id)) return null;
+        const y = years[id];
+        if (!y || !expenses) return null;
+        const sc = scenarios.find((item) => item.dataset.scenario === id);
+        if (!sc) return null;
+        const coverage = num($("#c-" + id).value);
+        const useSavings = $("[data-usesav]", sc).checked;
+        const months = Math.round(y * 12);
+        const loanAmount = id === "death" ? num(loan.value) : 0;
+        const gross = expenses * months + loanAmount;
+        const need = gross - (useSavings ? Math.min(savings, gross) : 0);
+        return {
+          id,
+          name: sc.dataset.name,
+          years: y,
+          need: Math.round(need),
+          coverage: Math.round(coverage),
+          gap: Math.round(need - coverage),
+        };
+      }).filter(Boolean);
+    }
+
     function updateSummary() {
       const rows = ["ill", "inv", "death"].map((id) => last[id]).filter((r) => r && r.need > 0);
       if (!shown || !rows.length) {
@@ -1629,6 +1746,8 @@
           coveragePct: pct,
           capitalGap: Math.round(Math.max(...rows.map((r) => r.gap), 0)),
           scenarios: rows.map((r) => ({ name: r.name, need: Math.round(r.need), gap: Math.round(r.gap), years: r.years, coverage: Math.round(r.coverage), useSavings: !!r.useSavings })),
+          variants: variants.map((variant) => ({ years: variant.years, rows: rowsForVariant(variant.years) })),
+          active: activeVariant,
           expenses: num(exp.value),
           savings: num(sav.value),
           loan: num(loan.value),
@@ -1673,8 +1792,10 @@
       }
       msg.hidden = true;
       shown = true;
+      saveActiveYears();
       calc();
       markCalculated();
+      renderVariantTabs();
       complete(3);
       $("#gap-next").hidden = false;
       paintPriorityNote(summary, "gap");
@@ -1690,6 +1811,7 @@
     });
 
     setLock();
+    renderVariantTabs();
   }
 
   /* =========================================================
@@ -2512,6 +2634,39 @@
         </table>`
       : "";
 
+    /* Warianty okresu: każdy policzony scenariusz dostaje wiersz, a przy mniej
+       niż trzech zostaje puste miejsce na kolejny, do omówienia na wydruku. */
+    const gapVariants = (d.gap && Array.isArray(d.gap.variants)) ? d.gap.variants : [];
+    const lata = (value) => {
+      const n = Number(value) || 0;
+      if (n === 1) return "rok";
+      const rest = n % 10;
+      const tens = n % 100;
+      return rest >= 2 && rest <= 4 && !(tens >= 12 && tens <= 14) ? "lata" : "lat";
+    };
+    let variantTable = "";
+    if (gapVariants.length > 1) {
+      const rowsHtml = gapVariants.map((variant, index) => {
+        const years = variant.years || {};
+        const biggest = (variant.rows || []).reduce((a, b) => (b.gap > (a ? a.gap : 0) ? b : a), null);
+        return `<tr>
+          <td>Scenariusz ${index + 1}</td>
+          <td>${years.ill || 0} ${lata(years.ill)}</td>
+          <td>${years.inv || 0} ${lata(years.inv)}</td>
+          <td>${years.death || 0} ${lata(years.death)}</td>
+          <td class="num">${biggest ? money(biggest.gap) : "nie dotyczy"}</td>
+        </tr>`;
+      }).join("");
+      const blanks = Array.from({ length: Math.max(0, 3 - gapVariants.length) })
+        .map(() => `<tr class="ps-blank"><td>Scenariusz do omówienia</td><td>___ lat</td><td>___ lat</td><td>___ lat</td><td class="num">___ zł</td></tr>`)
+        .join("");
+      variantTable = `<h2 class="ps-h2">Warianty okresu ochrony</h2>
+        <table class="ps-table">
+          <thead><tr><th>Wariant</th><th>Zachorowanie</th><th>Inwalidztwo</th><th>Śmierć</th><th class="num">Największa luka</th></tr></thead>
+          <tbody>${rowsHtml}${blanks}</tbody>
+        </table>`;
+    }
+
     const next = [
       "Składkę policzy doradca na podstawie tego podsumowania.",
       d.capacity && d.capacity.level !== "standard"
@@ -2542,6 +2697,7 @@
           </div>`).join("")}
       </div>
       ${table}
+      ${variantTable}
       <h2 class="ps-h2">Co dalej</h2>
       <ul class="ps-list">${next.map((item) => `<li>${item}</li>`).join("")}</ul>
       <div class="ps-foot">

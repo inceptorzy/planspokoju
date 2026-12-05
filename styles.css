@@ -2259,6 +2259,46 @@ body.welcome-open .priority-bar { display: none; }
 .scenario .cover-label { font-size: 14.5px; font-weight: 600; color: var(--ink); }
 .scenario .gap-box label { font-size: 12.5px; }
 .scenario .gap-box b { font-size: 28px; }
+/* Moduł 3: warianty okresu, do trzech scenariuszy policzonych równolegle. */
+.variant-bar {
+  margin-top: 18px;
+  padding: 14px 16px 15px;
+  border: 1px solid #cfe3f5;
+  border-radius: 6px;
+  background: #f7fbff;
+}
+.variant-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px;
+}
+.variant-label {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--navy);
+}
+.variant-bar .variant-add {
+  color: var(--navy);
+  font-size: 13px;
+  padding: 2px 0;
+}
+.variant-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.variant-tab {
+  display: grid; gap: 1px;
+  padding: 8px 12px;
+  border: 1px solid #cfe3f5;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.variant-tab b { font-size: 12.5px; color: var(--navy); }
+.variant-tab span { font-size: 12.5px; color: var(--ink-soft); }
+.variant-tab.is-active {
+  border-color: var(--navy);
+  background: var(--teal-soft);
+  box-shadow: inset 0 0 0 1px var(--navy);
+}
+.variant-hint { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
 /* Po policzeniu karta scenariusza pokazuje tylko wynik z linkiem do poprawy. */
 .scenario .gap-edit {
   display: none;
