@@ -1789,7 +1789,7 @@
       lead: "Dobre wiadomości: w Twoich odpowiedziach nie ma nic, co zwykle zmienia ocenę. Ochrona powinna być dostępna na warunkach standardowych.",
       actions: [
         "Wniosek zwykle bez dodatkowych badań, wystarczy krótka ankieta.",
-        "Pamiętaj: pełna ankieta przy wniosku jest szersza niż to narzędzie. Jeśli na któreś z pytań odpowiesz „tak”, ocena może pójść inną ścieżką.",
+        "Pamiętaj: pełna ankieta przy wniosku jest szersza niż to narzędzie, ale inna ocena zdarza się tylko wtedy, gdy na któreś z pytań odpowiesz „tak”.",
       ],
     },
     elevated: {
@@ -2251,7 +2251,7 @@
       if (individualNeeded || yes("prevDecision") || yes("sickLeave")) level = "individual";
     }
 
-    if (!factors.length) factors.push({ title: "Brak czynników podwyższających ryzyko", detail: "Profil standardowy. Pełna ankieta przy wniosku jest szersza niż to narzędzie." });
+    if (!factors.length) factors.push({ title: "Brak czynników podwyższających ryzyko", detail: "Profil standardowy. Pełna ankieta przy wniosku jest szersza niż to narzędzie, ale inna ocena zdarza się tylko wtedy, gdy na któreś z pytań odpowiesz „tak”." });
 
     return {
       level,
