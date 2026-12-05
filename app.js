@@ -3925,9 +3925,9 @@
       if (sentence) {
         if (result.gap > 0) {
           sentence.textContent = coverChoice === "none"
-            ? "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki. Ochrony nie odjęliśmy, bo jej nie masz."
+            ? "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki. Jak poradzisz sobie bez ochrony?"
             : coverChoice === "unknown"
-              ? "Tyle brakuje, jeśli nie odliczać ochrony, której sumy nie znasz. To górna granica: z polisą będzie mniej."
+              ? "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki. Sprawdź swoją obecną ochronę i przelicz, na jak długo wystarczy."
               : "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz.";
         } else {
           sentence.textContent = "Twoje oszczędności i obecna ochrona pokrywają dwa lata wydatków. To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje.";
@@ -3936,8 +3936,12 @@
       if (note) {
         /* Kwota bez kontekstu nic nie mówi, więc przetłumacz na czas. Nazwy
            sytuacji zostawiamy modułowi 3, tutaj mówimy ogólnie. */
+        /* Gdy zdanie nad kwotą mówi już o dwóch latach wydatków, nie
+           powtarzamy tego samego pod spodem. */
         note.textContent = result.gap > 0
-          ? `To ${yearsPhrase(result.yearsOfExpenses)} Twoich wydatków. W kroku 3 policzysz to dokładnie, z podziałem na sytuacje.`
+          ? (coverChoice
+            ? "W kroku 3 policzysz to dokładnie, z podziałem na sytuacje."
+            : `To ${yearsPhrase(result.yearsOfExpenses)} Twoich wydatków. W kroku 3 policzysz to dokładnie, z podziałem na sytuacje.`)
           : "Dokładny wynik w kroku 3 pokaże, jak wygląda to w każdej sytuacji osobno.";
       }
     }
