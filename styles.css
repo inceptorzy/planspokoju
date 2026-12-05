@@ -538,6 +538,16 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 
 .sources h2 { font-size: 20px; }
 .sources .hint { margin-top: 6px; max-width: 82ch; }
+.sources > summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  list-style-position: inside;
+  padding-left: 2px;
+}
+.sources > summary::marker { color: var(--teal); }
+.sources[open] > summary { margin-bottom: 4px; }
 
 .source-list {
   margin: 12px 0 0; padding-left: 18px;
@@ -1746,6 +1756,17 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 }
 .need-list b { display: block; font-size: 15.5px; line-height: 1.35; color: var(--ink); }
 .need-list p { margin-top: 7px; font-size: 13.5px; color: var(--muted); }
+
+/* Pytania z modułu kosztów: na wierzchu tylko pytanie, odpowiedź po rozwinięciu. */
+.need-list .need-q > summary {
+  cursor: pointer;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.need-list .need-q > summary::marker { color: var(--teal-dark); }
+.need-list .need-q[open] > summary { color: var(--navy); }
 .need-close {
   margin-top: 18px;
   padding: 14px 16px;
@@ -2019,6 +2040,12 @@ body.welcome-open .priority-bar { display: none; }
   font-size: 10.5px; font-weight: 700; letter-spacing: .14em;
   text-transform: uppercase; color: #8a5b00;
 }
+.prep-card > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+.prep-card > summary::-webkit-details-marker { display: none; }
+.prep-card > summary::after { content: "+"; margin-left: auto; font-size: 15px; color: #8a5b00; }
+.prep-card[open] > summary::after { content: "−"; }
+.prep-card[open] > summary { margin-bottom: 4px; }
+.q-intro-more { margin-top: 10px; }
 .prep-lead {
   margin-top: 5px;
   font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--navy);

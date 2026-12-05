@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 4: Zdolność ubezpieczeniowa | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=109">
+<link rel="stylesheet" href="styles.css?v=112">
 <script src="bramka.js?v=1"></script>
 </head>
 <body data-page="capacity">
@@ -78,11 +78,14 @@
           <p class="eyebrow" style="color:var(--teal-dark)">Klasyczna ankieta medyczna</p>
           <h2>Odpowiedz na to, o co zapytają we wniosku</h2>
           <p class="micro-note">Znaczna liczba wniosków jest przyjmowana na warunkach standardowych. Sprawdź, czy Twój.</p>
-          <p class="hint">
-            Poniższe pytania pochodzą z ankiety, którą wypełnia się przy wniosku
-            o ochronę na życie. Odpowiadaj spokojnie, nic nie jest wysyłane,
-            a wynik służy tylko Tobie.
-          </p>
+          <details class="bmi-caveat q-intro-more">
+            <summary>Skąd te pytania i co się z nimi dzieje</summary>
+            <p>
+              Poniższe pytania pochodzą z ankiety, którą wypełnia się przy wniosku
+              o ochronę na życie. Odpowiadaj spokojnie, nic nie jest wysyłane,
+              a wynik służy tylko Tobie.
+            </p>
+          </details>
           <p class="live-count" id="cap-counter">Odpowiedziano 0 z 14 pytań.</p>
         </div>
 
@@ -274,8 +277,10 @@
         </div>
         <h3 style="margin-top:28px;font-size:19px">Co wpływa na ocenę</h3>
         <ul class="action-list" id="cap-factors"></ul>
-        <h3 style="margin-top:28px;font-size:19px">Jak przygotować się do wniosku</h3>
-        <ul class="action-list" id="cap-actions"></ul>
+        <details class="bmi-caveat" style="margin-top:28px">
+          <summary>Jak przygotować się do wniosku</summary>
+          <ul class="action-list" id="cap-actions"></ul>
+        </details>
         <div class="risk-banner compact">
           <b>Ankieta to nie formalność</b>
           <p>Zatajenie choroby może być podstawą do odmowy wypłaty.</p>
