@@ -3111,7 +3111,9 @@ body.intro-open .topbar { display: none; }
 }
 .quick-big { font-size: clamp(38px, 6vw, 64px); line-height: 1; color: #fff; letter-spacing: -.02em; }
 .quick-sentence { max-width: 62ch; font-size: 15px; line-height: 1.5; color: #e6eef7; }
-.quick-note { max-width: 62ch; font-size: 13px; line-height: 1.5; color: #b9c7da; }
+/* Uwaga: klasa nie może nazywać się .quick-note, bo ta nazwa należy do
+   modułu 2 i ma białe tło, na którym jasny tekst znikał. */
+.quick-time { max-width: 62ch; font-size: 13px; line-height: 1.5; color: #dce7f3; }
 .quick-out .btn { margin-top: 6px; }
 @media (max-width: 760px) {
   .quick-fields { grid-template-columns: 1fr; }
