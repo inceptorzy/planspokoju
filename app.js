@@ -3775,7 +3775,7 @@
       text: "Trzy sytuacje, jedna odpowiedź: ile brakuje Ci do pełnej ochrony. Konkretna kwota zamiast ogólników."
     },
     capacity: {
-      title: "Wiedz, zanim wyślesz wniosek",
+      title: "Czy wiesz, jak wygląda Twoja zdolność ubezpieczeniowa?",
       text: "Te same pytania, które usłyszysz w ankiecie medycznej, tylko bez żargonu. Zobaczysz, czy wystarczą warunki standardowe, czy potrzebne będą badania."
     },
     cost: {
