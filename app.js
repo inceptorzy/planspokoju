@@ -3616,7 +3616,7 @@
     risk: "Zachorowanie to także rachunek. Sprawdź, ile może kosztować leczenie.",
     expenses: "Znasz już swoje miesięczne potrzeby. Leczenie to rachunek, który nie mieści się w tym budżecie. Zobacz, jak go zaplanować.",
     gap: "Twoja luka to nie cały rachunek. Sprawdź, ile może kosztować leczenie.",
-    capacity: "Zanim wyślesz wniosek, sprawdź, ile może kosztować leczenie."
+    capacity: "Czy wiesz, jak wysokie mogą być koszty leczenia?"
   };
 
   /* Wspólny stos chmurek, żeby nie nachodziły na siebie na małych ekranach. */
