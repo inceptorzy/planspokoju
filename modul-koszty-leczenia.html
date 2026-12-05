@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Koszty leczenia: moduł dodatkowy | Plan spokoju</title>
 <meta name="description" content="Choroba to nie tylko pytanie o zdrowie, ale też rachunek. Zobacz, co obejmuje ochrona kosztów leczenia, ile kosztuje miesięcznie i jak wygląda leczenie za granicą.">
-<link rel="stylesheet" href="styles.css?v=99">
+<link rel="stylesheet" href="styles.css?v=100">
 <script src="bramka.js?v=1"></script>
 </head>
 <body data-page="cost">
@@ -432,8 +432,8 @@
         <p class="eyebrow" style="color:var(--teal-dark)">Ile to kosztuje</p>
         <h2>Składka zależy tylko od wieku.</h2>
         <p class="lead" style="margin-top:8px">
-          Wpisz wiek, a pokażemy składkę dla Twojego przedziału. Poniżej pełna tabela:
-          kwoty miesięczne za jedną osobę, obowiązujące w danym przedziale wiekowym.
+          Wpisz wiek, a pokażemy składkę dla Twojego przedziału. Jeśli chcesz zobaczyć
+          wszystkie kwoty, rozwiń pełną tabelę pod kalkulatorem.
         </p>
 
         <div class="card cost-calc">
@@ -461,6 +461,9 @@
           </p>
         </div>
 
+        <details class="bmi-caveat prem-more">
+          <summary>Pełna tabela składek według wieku</summary>
+          <p>Kwoty miesięczne za jedną osobę, obowiązujące w danym przedziale wiekowym.</p>
         <div class="prem-wrap">
           <table class="prem-table" id="prem-table">
             <caption class="sr-only">Miesięczna składka za koszty leczenia według wieku</caption>
@@ -485,6 +488,7 @@
             </tbody>
           </table>
         </div>
+        </details>
 
         <div class="cost-compare" id="cost-compare" hidden></div>
       </section>

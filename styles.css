@@ -1418,6 +1418,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
   overflow: hidden;
   max-width: 560px;
 }
+.prem-more { margin-top: 20px; max-width: 560px; }
+.prem-more .prem-wrap { margin-top: 12px; max-width: none; }
 .prem-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .prem-table th, .prem-table td { padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--line); }
 .prem-table thead th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--paper); }
