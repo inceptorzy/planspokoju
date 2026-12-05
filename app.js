@@ -1618,7 +1618,6 @@
         actions.push("W wybranych sytuacjach Twoja ochrona pokrywa całą potrzebę. Warto co roku sprawdzać, czy nadąża za wydatkami.");
       }
       actions.push(`Średnie pokrycie trzech sytuacji to <strong>${pct}%</strong>. Resztę domkniesz ochroną dopasowaną do budżetu.`);
-      actions.push("Wyników z trzech sytuacji nie dodajemy: to alternatywne scenariusze, a nie trzy oddzielne zabezpieczenia.");
       $("#gap-actions").innerHTML = actions.map((a) => `<li>${a}</li>`).join("");
 
       // Bez wymyślonych widełek: pokazujemy, co realnie kształtuje koszt ochrony.
