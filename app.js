@@ -3923,15 +3923,16 @@
       if (animate) countUp(big, result.gap, money, 900);
       else big.textContent = money(result.gap);
       if (sentence) {
-        if (result.gap > 0) {
-          sentence.textContent = coverChoice === "none"
-            ? "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki. Jak poradzisz sobie bez ochrony?"
+        /* Druga myśl idzie w osobnym wierszu: pod dużą kwotą jedna ciągła
+           linijka tekstu była nieczytelna. */
+        const lines = result.gap > 0
+          ? (coverChoice === "none"
+            ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Jak poradzisz sobie bez ochrony?"]
             : coverChoice === "unknown"
-              ? "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki. Sprawdź swoją obecną ochronę i przelicz, na jak długo wystarczy."
-              : "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz.";
-        } else {
-          sentence.textContent = "Twoje oszczędności i obecna ochrona pokrywają dwa lata wydatków. To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje.";
-        }
+              ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Sprawdź swoją obecną ochronę i przelicz, na jak długo wystarczy."]
+              : ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz."])
+          : ["Twoje oszczędności i obecna ochrona pokrywają dwa lata wydatków.", "To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje."];
+        sentence.innerHTML = lines.join("<br>");
       }
       if (note) {
         /* Kwota bez kontekstu nic nie mówi, więc przetłumacz na czas. Nazwy
