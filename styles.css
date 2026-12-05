@@ -2364,6 +2364,14 @@ body.welcome-open .priority-bar { display: none; }
 .scenario-stats summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--navy); }
 .scenario-stats p { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .scenario-stats p b { color: var(--ink-soft); }
+/* Pytanie otwiera kartę sytuacji: to pytanie, na które odpowiada wynik. */
+.scenario header .scenario-ask {
+  margin-top: 7px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
 
 /* Moduł 2: tryb jednej kwoty bez rozbijania na kategorie. */
 .lump-toggle {
