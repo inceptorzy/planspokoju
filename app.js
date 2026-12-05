@@ -1895,11 +1895,60 @@
       if (scroll && qHead) qHead.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    /* Krok puszcza dalej dopiero po odpowiedzi na wszystko, co na nim widać.
+       Wcześniej brakujące pytanie wychodziło dopiero przy wyniku i trzeba było
+       wracać przez dwa ekrany. */
+    function stepMissing(holder) {
+      const names = [];
+      $$('input[type="radio"]', holder).forEach((input) => {
+        if (!names.includes(input.name)) names.push(input.name);
+      });
+      const missingNames = names.filter((name) => !holder.querySelector(`input[name="${name}"]:checked`));
+      const missingFields = $$('input[type="number"]', holder).filter((input) => !input.value.trim());
+      return { missingNames, missingFields };
+    }
+
     form.addEventListener("click", (event) => {
       const next = event.target.closest("[data-q-next]");
-      if (next) showQStep(+next.dataset.qNext, true);
       const back = event.target.closest("[data-q-back]");
-      if (back) showQStep(+back.dataset.qBack, true);
+      if (back) {
+        showQStep(+back.dataset.qBack, true);
+        return;
+      }
+      if (!next) return;
+
+      const holder = next.closest(".q-step");
+      const { missingNames, missingFields } = stepMissing(holder);
+      if (missingNames.length || missingFields.length) {
+        clearMissing();
+        markMissing(missingNames);
+        missingFields.forEach((input) => {
+          const field = input.closest(".field");
+          if (field) field.classList.add("is-missing");
+        });
+        const text = missingNames.length && missingFields.length
+          ? "Uzupełnij brakujące odpowiedzi na tym ekranie, w tym wagę i wzrost."
+          : missingFields.length
+            ? "Uzupełnij wagę i wzrost, bez nich nie policzymy BMI."
+            : missingNames.length === 1
+              ? "Zostało jedno pytanie bez odpowiedzi na tym ekranie. Zaznacz „Tak” albo „Nie”, także tam, gdzie odpowiedzią jest „Nie”"
+              : `Brakuje ${missingNames.length} z ${CAPACITY_QUESTIONS.length} pytań. Zaznacz „Tak” albo „Nie” w każdym z nich na tym ekranie.`;
+        /* Komunikat staje na górze bieżącego kroku, żeby był widoczny razem
+           z czerwonymi ramkami, a nie na samym dole formularza. */
+        if (msg.parentElement !== holder) holder.insertBefore(msg, holder.firstChild);
+        msg.hidden = false;
+        msg.textContent = text;
+        const topbar = $(".topbar");
+        const offset = (topbar ? topbar.offsetHeight : 0) + 12;
+        window.scrollTo({
+          top: holder.getBoundingClientRect().top + window.scrollY - offset,
+          behavior: "smooth",
+        });
+        return;
+      }
+
+      msg.hidden = true;
+      showQStep(+next.dataset.qNext, true);
     });
 
     function warn(text, target) {
@@ -1947,6 +1996,10 @@
       e.preventDefault();
       clearMissing();
       const data = new FormData(form);
+
+      /* Komunikat trzyma się bieżącego kroku, także po przejściu dalej. */
+      const currentStep = qHolders[qStep - 1];
+      if (currentStep && msg.parentElement !== currentStep) currentStep.insertBefore(msg, currentStep.firstChild);
 
       const weight = +data.get("weight");
       const height = +data.get("height");
