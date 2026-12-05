@@ -658,6 +658,11 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 .gap-card > .calc-section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
 .calc-section > h2 { font-size: 21px; }
 .calc-section > .hint { display: block; margin: 4px 0 16px; }
+/* Po policzeniu karta pokazuje od razu wyniki: pola i ich nagłówki znikają. */
+.gap-card.is-result > .calc-section.calc-who,
+.gap-card.is-result > .calc-section.calc-situation,
+.gap-card.is-result > .calc-section.calc-have > h2,
+.gap-card.is-result > .calc-section.calc-have > .hint { display: none; }
 
 .scenario-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
 

@@ -1366,6 +1366,7 @@
     const msg = $("#gap-msg");
     const summary = $("#gap-summary");
     const loanField = $("#loan-field");
+    const gapCard = $(".gap-card");
     const guess = $("#gap-guess");
     const guessOut = $("#gap-guess-out");
     const variantBar = $("#variant-bar");
@@ -1515,6 +1516,17 @@
       loan.disabled = !others.checked;
       if (loanField) loanField.style.opacity = others.checked ? "1" : ".55";
       calc();
+      syncResultView();
+    }
+
+    /* Gdy wszystkie zaznaczone sytuacje mają wynik, nagłówki pól znikają
+       z karty i strona zaczyna się od pól „Tyle brakuje do spokoju”.
+       „Popraw dane” przywraca pola razem z nagłówkami. */
+    function syncResultView() {
+      if (!gapCard) return;
+      const active = scenarios.filter((sc) => isOn(sc.dataset.scenario));
+      const allDone = active.length > 0 && active.every((sc) => sc.classList.contains("is-calc"));
+      gapCard.classList.toggle("is-result", allDone);
     }
 
     /* Po policzeniu karta chowa pola, zostawia wynik i link do poprawy danych. */
@@ -1525,6 +1537,7 @@
       /* Wynik jest na ekranie, więc przycisk nie ma czego jeszcze policzyć.
          Wraca razem z polami przy „Popraw dane”. */
       button.hidden = true;
+      syncResultView();
     }
 
     scenarios.forEach((sc) => {
@@ -1533,6 +1546,7 @@
         edit.addEventListener("click", () => {
           sc.classList.remove("is-calc");
           button.hidden = false;
+          syncResultView();
           const first = $(".scenario-body input", sc);
           if (first) first.focus({ preventScroll: true });
           sc.scrollIntoView({ behavior: "smooth", block: "center" });
