@@ -332,7 +332,6 @@
   /* Moduły nie są już zamykane. Kolejność zostaje rekomendacją: krok bez
      danych z poprzedniego etapu działa, tylko liczy mniej dokładnie. */
   const isUnlocked = () => true;
-  const isSuggested = (n) => n === 1 || isDone(n - 1);
   const doneCount = () => [1, 2, 3, 4].filter(isDone).length;
 
   function complete(n) {
@@ -359,10 +358,13 @@
   function paintChrome() {
     const current = PAGE_NUM[document.body.dataset.page] || 0;
 
+    /* Górny pasek pokazuje tylko, gdzie klient jest. Ukończenie modułów
+       widać na planszy z krokami, więc nic nie sugeruje tu z góry wybranego
+       kroku. */
     $$("[data-step]").forEach((link) => {
       const n = +link.dataset.step;
       link.classList.toggle("is-current", n === current);
-      link.classList.toggle("is-done", isDone(n));
+      link.classList.remove("is-done");
       link.classList.toggle("is-locked", !isUnlocked(n));
     });
 
@@ -388,7 +390,6 @@
     $$("[data-tile]").forEach((tile) => {
       const n = +tile.dataset.tile;
       const finished = isDone(n);
-      const suggested = isSuggested(n);
 
       tile.classList.remove("is-locked");
       tile.classList.toggle("is-done", finished);
@@ -399,17 +400,11 @@
       if (finished) {
         state.textContent = "Ukończony";
         cta.textContent = "Zobacz wynik";
-      } else if (suggested) {
-        state.textContent = "Gotowy";
-        cta.textContent = "Rozpocznij";
       } else {
-        state.textContent = "Otwarty";
-        cta.textContent = "Rozpocznij";
+        state.textContent = "Wybierz";
+        cta.textContent = "Zacznij tutaj";
       }
     });
-
-    const start = $("[data-start-link]");
-    if (start) start.textContent = done > 0 ? "Wróć do swojego planu →" : "Zacznij od pierwszego kroku →";
 
     const over = $("#start-over");
     if (over) over.hidden = done === 0;
@@ -3470,9 +3465,6 @@
      korzysta z tej samej drogi: po policzeniu luki plansza ma się pojawić
      sama, bez szukania przycisku „Dalej”. */
   let introAdvance = null;
-  /* Uzupełnienie karty szybkiego wyniku zapisanymi liczbami, gdy karta wraca
-     z pierwszego ekranu do planu. */
-  let quickRestore = null;
 
   function initWelcome() {
     const welcome = $("#welcome");
@@ -3534,12 +3526,8 @@
           intro.hidden = true;
           boardWrap.hidden = false;
           document.body.classList.remove("intro-open");
-          /* Karta wraca na swoje miejsce w main, z tym co już wpisane. */
-          if (quickSlot && quickCard) {
-            quickSlot.appendChild(quickCard);
-            intro.classList.remove("has-quick");
-            if (quickRestore) quickRestore();
-          }
+          /* Szybki wynik zostaje na pierwszym ekranie. Do planu nie wraca,
+             bo tam klient wybiera już tylko jeden z czterech kroków. */
           const first = boardWrap.querySelector("[data-pick]");
           if (first) first.focus({ preventScroll: true });
         }, 380);
@@ -3611,8 +3599,8 @@
         welcomeEls = null;
         welcomePick = null;
         renderPriorities();
-        const start = $("[data-start-link]");
-        if (start) start.focus();
+        const choose = $("[data-tile]");
+        if (choose) choose.focus();
       });
 
       welcomeBound = true;
@@ -3932,23 +3920,6 @@
       paintResult(quickNumbers(saved.expenses, coverage, saved.savings || 0), false);
     }
 
-    /* Po przejściu z pierwszego ekranu do planu pusta karta dostaje z powrotem
-       ostatnie liczby, ale tylko wtedy, gdy nikt nic w niej nie wpisał. */
-    quickRestore = function () {
-      const last = store.data.quick;
-      if (!last) return;
-      const untouched = !expEl.value.trim() && !covEl.value.trim() && !savEl.value.trim() && out.hidden && !coverChoice;
-      if (!untouched) return;
-      if (last.expenses) expEl.value = inputMoney(last.expenses);
-      if (last.coverage) covEl.value = inputMoney(last.coverage);
-      if (last.savings) savEl.value = inputMoney(last.savings);
-      coverChoice = last.coverChoice || "";
-      paintCoverChoice();
-      if (last.expenses && last.gap != null) {
-        const coverage = coverChoice ? 0 : (last.coverage || 0);
-        paintResult(quickNumbers(last.expenses, coverage, last.savings || 0), false);
-      }
-    };
   }
 
   /* ---------- Przerwij i wróć: link oraz kod postępu ---------- */
