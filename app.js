@@ -1855,7 +1855,7 @@
     const qBlocks = $$(".q-block", form);
     const qActions = $(".form-actions", form);
     const qGroups = [[1, 2, 3, 4], [5, 6, 7], [0]];
-    const Q_STEP_NOTES = ["Zdrowie i leczenie", "Rodzina, sport i praca", "Wniosek i wynik"];
+    const Q_STEP_NOTES = ["Zdrowie i leczenie", "Rodzina, sport i praca", "Historia i wynik"];
     let qStep = 1;
 
     const qHead = document.createElement("div");
@@ -1874,7 +1874,7 @@
       const nav = document.createElement("div");
       nav.className = "step-nav";
       if (index > 0) nav.insertAdjacentHTML("beforeend", `<button class="btn ghost" type="button" data-q-back="${index}">← Wstecz</button>`);
-      if (index < 2) nav.insertAdjacentHTML("beforeend", `<button class="btn accent" type="button" data-q-next="${index + 2}">${index === 0 ? "Dalej: rodzina i praca →" : "Dalej: wniosek →"}</button>`);
+      if (index < 2) nav.insertAdjacentHTML("beforeend", `<button class="btn accent" type="button" data-q-next="${index + 2}">${index === 0 ? "Dalej: rodzina i praca →" : "Dalej: wynik →"}</button>`);
       holder.appendChild(nav);
       if (qActions) form.insertBefore(holder, qActions);
       return holder;
