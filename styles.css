@@ -205,6 +205,21 @@ p { margin: 0; }
 .steps a.is-done span { background: var(--teal); color: #fff; }
 .steps a.is-locked { opacity: .55; }
 
+/* Skrót do gotowego planu: pojawia się w nagłówku dopiero wtedy, gdy klient
+   przejdzie wszystkie cztery moduły. Stoi między krokami a przełącznikiem
+   motywu. Reguła z [hidden] jest konieczna, bo display nadpisałby atrybut. */
+.topbar-plan {
+  display: inline-flex; align-items: center;
+  margin-left: auto;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--navy); color: #fff; text-decoration: none;
+  font: 700 12.5px/1 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
+  white-space: nowrap;
+  transition: background .18s;
+}
+.topbar-plan:hover { background: var(--navy-2); color: #fff; }
+.topbar-plan[hidden] { display: none; }
+
 /* Przełącznik motywu stoi w nagłówku, więc jest widoczny od ekranu
    priorytetów w każdym module. Pierwszy ekran z cytatem jest ciemny
    domyślnie i nagłówka wtedy nie ma. */
@@ -229,8 +244,12 @@ html[data-theme="dark"] .theme-toggle { color: var(--ink); }
    motywu u góry, kroki pod nimi w jednym przewijanym rzędzie. */
 @media (max-width: 720px) {
   .topbar-in { flex-wrap: wrap; row-gap: 4px; padding-bottom: 6px; }
-  .theme-toggle { margin-left: auto; }
+  .theme-toggle { margin-left: 0; }
+  .topbar-plan { padding: 8px 11px; font-size: 12px; }
   .steps { order: 3; width: 100%; }
+}
+@media (max-width: 400px) {
+  .topbar-plan { padding: 8px 9px; font-size: 11.5px; }
 }
 
 /* ---------- Strona startowa ---------- */

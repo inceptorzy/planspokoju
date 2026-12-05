@@ -407,6 +407,12 @@
     });
 
     const done = doneCount();
+
+    /* Skrót do planu w nagłówku pojawia się dopiero po czwartym kroku:
+       wcześniej nie ma czego pokazać. */
+    const planLink = $("#topbar-plan");
+    if (planLink) planLink.hidden = done < 4;
+
     const fill = $("#progress-fill");
     if (fill) fill.style.width = (done / 4) * 100 + "%";
     const pct = $("#progress-pct");
@@ -2539,6 +2545,34 @@
         handoff.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
+
+    /* Ten sam plan, tylko wejście z górnego paska, z dowolnej strony.
+       Link prowadzi do modułu 4 z #plan; tam plan otwiera się od razu. */
+    function revealPlan() {
+      const handoff = $("#handoff");
+      if (!handoff) return;
+      const teaser = $("#plan-teaser");
+      if (teaser) teaser.hidden = true;
+      buildHandoff();
+      handoff.hidden = false;
+      const closing = $("#closing");
+      if (closing) closing.hidden = false;
+      handoff.scrollIntoView({ behavior: "smooth", block: "start" });
+      track("plan_open", { from: "topbar" });
+    }
+
+    const topbarPlan = $("#topbar-plan");
+    if (topbarPlan) {
+      topbarPlan.addEventListener("click", (event) => {
+        if (missingSteps().length) return;
+        /* Na module 4 samo przejście do #plan nie odświeży strony,
+           więc plan otwieramy od razu. */
+        event.preventDefault();
+        revealPlan();
+        try { history.replaceState(null, "", "#plan"); } catch (error) {}
+      });
+    }
+    if (location.hash === "#plan" && !missingSteps().length) revealPlan();
 
     const startAgain = $("#start-again");
     if (startAgain) {
