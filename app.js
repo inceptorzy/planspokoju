@@ -1786,7 +1786,7 @@
       label: "Standard",
       title: "Warunki standardowe",
       badge: "badge badge-green",
-      lead: "Nie widzimy czynników, które zwykle komplikują wniosek. Ochrona powinna być dostępna na warunkach standardowych.",
+      lead: "Dobre wiadomości: w Twoich odpowiedziach nie ma nic, co zwykle zmienia ocenę. Ochrona powinna być dostępna na warunkach standardowych.",
       actions: [
         "Wniosek zwykle bez dodatkowych badań, wystarczy krótka ankieta.",
         "Pamiętaj: pełna ankieta przy wniosku jest szersza niż to narzędzie. Jeśli na któreś z pytań odpowiesz „tak”, ocena może pójść inną ścieżką.",
@@ -1796,7 +1796,7 @@
       label: "Możliwa wyższa składka",
       title: "Możliwa wyższa składka",
       badge: "badge badge-warn",
-      lead: "Pojedyncze czynniki mogą podnieść składkę lub wymagać krótkiego wyjaśnienia, ale rzadko blokują ochronę.",
+      lead: "Jedna lub dwie odpowiedzi „tak” to jeszcze nie powód do zmartwienia. Taka odpowiedź zwykle kończy się krótkim wyjaśnieniem lub wyższą składką, a nie brakiem ochrony.",
       actions: [
         "Przygotuj ostatnie wyniki badań i listę przyjmowanych leków.",
       ],
@@ -1805,7 +1805,7 @@
       label: "Indywidualna ocena ryzyka",
       title: "Decyzja po dokumentacji",
       badge: "badge badge-warn",
-      lead: "Wniosek najprawdopodobniej trafi do indywidualnej oceny. To normalna ścieżka. Nie oznacza odmowy.",
+      lead: "Kilka odpowiedzi „tak” sprawia, że wniosek trafi do indywidualnej oceny. To zwykła ścieżka i nie musi być powodem do zmartwienia: decyzja zależy od dokumentacji, a nie od samego zaznaczenia.",
       actions: [
         "Zbierz dokumentację medyczną: rozpoznania, wyniki, historię leczenia.",
         "Licz się z dodatkowymi badaniami albo podwyższoną składką.",
@@ -1815,7 +1815,7 @@
       label: "Wymaga konsultacji",
       title: "Najpierw rozmowa z doradcą",
       badge: "badge badge-red",
-      lead: "Co najmniej jeden czynnik wymaga rozmowy przed złożeniem wniosku. To nie odmowa, tylko sygnał, żeby nie składać wniosku na oślep.",
+      lead: "Co najmniej jedna odpowiedź wymaga rozmowy przed złożeniem wniosku. To nie odmowa i nie musi być powodem do zmartwienia: doradca sprawdzi dokumentację i podpowie, czy składać teraz, czy poczekać.",
       actions: [
         "Nie składaj wniosku bez konsultacji, bo odrzucenie zostaje w historii i utrudnia kolejne próby.",
         "Przygotuj pełną dokumentację leczenia i aktualne wyniki.",
