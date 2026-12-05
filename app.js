@@ -51,7 +51,7 @@
     1: "analiza ryzyka",
     2: "analiza wydatków",
     3: "analiza ochrony",
-    4: "ocena wniosku",
+    4: "zdolność ubezpieczeniowa",
   };
   const PAGE_NUM = { risk: 1, expenses: 2, gap: 3, capacity: 4 };
 
