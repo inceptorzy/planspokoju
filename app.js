@@ -1556,10 +1556,12 @@
 
     /* Klient może policzyć równolegle kilka zestawów lat. Karty scenariuszy
        zawsze pokazują aktywny wariant, więc edycja i podgląd idą razem. */
+    /* Lata trzymamy tak, jak je wpisano, razem z pustym polem: nowy
+       scenariusz nie dostaje żadnych domyślnych okresów. */
     const variantYears = () => ({
-      ill: num($("#y-ill").value),
-      inv: num($("#y-inv").value),
-      death: num($("#y-death").value),
+      ill: String($("#y-ill").value || "").trim(),
+      inv: String($("#y-inv").value || "").trim(),
+      death: String($("#y-death").value || "").trim(),
     });
     let variants = [{ years: variantYears() }];
     let activeVariant = 0;
@@ -1567,7 +1569,7 @@
     function applyVariantYears(years) {
       ["ill", "inv", "death"].forEach((id) => {
         const input = $("#y-" + id);
-        if (input && years[id]) input.value = years[id];
+        if (input) input.value = years[id] == null ? "" : years[id];
       });
     }
 
@@ -1586,7 +1588,11 @@
         btn.className = "variant-tab" + (index === activeVariant ? " is-active" : "");
         btn.setAttribute("role", "tab");
         btn.setAttribute("aria-selected", String(index === activeVariant));
-        btn.innerHTML = `<b>Scenariusz ${index + 1}</b><span>${y.ill} / ${y.inv} / ${y.death} lat</span>`;
+        const filled = [y.ill, y.inv, y.death].filter((v) => v !== "" && v != null);
+        const label = filled.length
+          ? `${y.ill || "?"} / ${y.inv || "?"} / ${y.death || "?"} lat`
+          : "uzupełnij lata";
+        btn.innerHTML = `<b>Scenariusz ${index + 1}</b><span>${label}</span>`;
         btn.addEventListener("click", () => switchVariant(index));
         variantTabs.appendChild(btn);
       });
@@ -1594,9 +1600,13 @@
          klient porównuje krótszą ochronę z dłuższą, nie tracąc wyniku. */
       if (variantAdd) variantAdd.hidden = variants.length >= MAX_VARIANTS;
       if (variantHint) {
-        variantHint.textContent = variants.length > 1
-          ? "Przełączaj scenariusze, żeby zobaczyć, jak zmienia się luka. Kolejność lat: zachorowanie, inwalidztwo, śmierć."
-          : "Możesz dodać drugi zestaw okresów i porównać krótszą ochronę z dłuższą.";
+        const anyEmpty = variants.some((variant) => [variant.years.ill, variant.years.inv, variant.years.death]
+          .some((v) => v === "" || v == null));
+        variantHint.textContent = anyEmpty
+          ? "Nowy scenariusz startuje z pustymi latami. Wpisz je sam, a zapiszą się w zakładce. Kolejność: zachorowanie, inwalidztwo, śmierć."
+          : variants.length > 1
+            ? "Przełączaj scenariusze, żeby zobaczyć, jak zmienia się luka. Kolejność lat: zachorowanie, inwalidztwo, śmierć."
+            : "Możesz dodać drugi zestaw okresów i porównać krótszą ochronę z dłuższą.";
       }
     }
 
@@ -1613,13 +1623,19 @@
       variantAdd.addEventListener("click", () => {
         if (variants.length >= MAX_VARIANTS) return;
         saveActiveYears();
-        const base = variants[activeVariant].years;
-        /* Nowy wariant startuje z dłuższym okresem, żeby od razu było co porównywać. */
-        variants.push({ years: { ill: base.ill + 1, inv: base.inv + 2, death: base.death + 5 } });
+        /* Nowy scenariusz jest pusty: lata wpisuje klient, nic nie jest
+           zgadywane za niego. */
+        variants.push({ years: { ill: "", inv: "", death: "" } });
         activeVariant = variants.length - 1;
         applyVariantYears(variants[activeVariant].years);
         renderVariantTabs();
+        /* Pola lat muszą być widoczne, skoro trzeba je wypełnić. */
+        scenarios.forEach((sc) => { if (isOn(sc.dataset.scenario)) sc.classList.remove("is-calc"); });
+        if (button) button.hidden = false;
+        syncResultView();
         if (shown) calc();
+        const firstYear = $("#y-ill");
+        if (firstYear && !firstYear.disabled) firstYear.focus({ preventScroll: true });
       });
     }
 
