@@ -1433,6 +1433,9 @@
       scenarios.forEach((sc) => {
         sc.classList.toggle("is-calc", isOn(sc.dataset.scenario));
       });
+      /* Wynik jest na ekranie, więc przycisk nie ma czego jeszcze policzyć.
+         Wraca razem z polami przy „Popraw dane”. */
+      button.hidden = true;
     }
 
     scenarios.forEach((sc) => {
@@ -1440,6 +1443,7 @@
       if (edit) {
         edit.addEventListener("click", () => {
           sc.classList.remove("is-calc");
+          button.hidden = false;
           const first = $(".scenario-body input", sc);
           if (first) first.focus({ preventScroll: true });
           sc.scrollIntoView({ behavior: "smooth", block: "center" });
