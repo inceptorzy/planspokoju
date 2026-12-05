@@ -126,6 +126,28 @@
 
   const decimal = (value) => String(value.toFixed(1)).replace(".", ",");
 
+  /* Lata wydatków mówimy po ludzku, zaokrąglone do pół roku: „prawie pół
+     roku”, „pół roku”, „ponad pół roku”, aż do „dwa lata”. Liczba „2,0 roku”
+     brzmi jak wyliczenie, a nie jak odpowiedź. Pełne dwa lata wychodzą przy
+     zerowej ochronie i zerowych oszczędnościach. */
+  const YEARS_PHRASES = [
+    [6, "pół roku"],
+    [12, "rok"],
+    [18, "półtora roku"],
+    [24, "dwa lata"],
+  ];
+
+  function yearsPhrase(years) {
+    const months = years * 12;
+    let i = Math.round(months / 6);
+    if (i < 1) i = 1;
+    if (i > YEARS_PHRASES.length) i = YEARS_PHRASES.length;
+    const [target, label] = YEARS_PHRASES[i - 1];
+    const diff = months - target;
+    if (Math.abs(diff) < 0.5) return label;
+    return (diff < 0 ? "prawie " : "ponad ") + label;
+  }
+
   /* =========================================================
      Postęp i odblokowywanie modułów
      ========================================================= */
@@ -3915,7 +3937,7 @@
         /* Kwota bez kontekstu nic nie mówi, więc przetłumacz na czas. Nazwy
            sytuacji zostawiamy modułowi 3, tutaj mówimy ogólnie. */
         note.textContent = result.gap > 0
-          ? `To ${decimal(result.yearsOfExpenses)} roku Twoich wydatków. W kroku 3 policzysz to dokładnie, z podziałem na sytuacje.`
+          ? `To ${yearsPhrase(result.yearsOfExpenses)} Twoich wydatków. W kroku 3 policzysz to dokładnie, z podziałem na sytuacje.`
           : "Dokładny wynik w kroku 3 pokaże, jak wygląda to w każdej sytuacji osobno.";
       }
     }
