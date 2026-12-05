@@ -3080,7 +3080,7 @@
     },
     cost: {
       title: "Miliony za ułamek ceny",
-      text: "Tylko 58 z 181 nowoczesnych terapii ma w Polsce pełną refundację. Ochrona kosztów leczenia sięga 2 000 000 EUR, a składka to od 62 do 312 zł miesięcznie."
+      text: "Ochrona warta kilka milionów złotych kosztuje miesięcznie niewielki ułamek tej kwoty. Zobacz, co obejmuje i jak działa."
     }
   };
 
