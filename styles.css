@@ -94,7 +94,6 @@ html[data-theme="dark"] .welcome {
 }
 html[data-theme="dark"] .welcome-col { background: rgba(255, 255, 255, .05); }
 html[data-theme="dark"] .bridge b { color: var(--teal-dark); }
-html[data-theme="dark"] .float-bubble.is-note .fb-close:hover { background: var(--paper-2); color: var(--ink); }
 
 /* W druku ciemny motyw wraca do jasnych barw: kartka zostaje biała. */
 @media print {
@@ -991,7 +990,7 @@ body.exp-result #expenses-result { margin-top: 0; }
 /* ---------- Moduł 4: ankieta ---------- */
 
 .q-intro { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.q-intro h2 { font-size: clamp(20px, 2.6vw, 25px); margin-top: 6px; }
+.q-intro h2 { font-size: clamp(22px, 2.8vw, 27px); margin-top: 6px; }
 .q-intro .hint { display: block; margin-top: 8px; max-width: 76ch; }
 
 .q-block { padding: 22px 0; border-bottom: 1px solid var(--line); }
@@ -1202,130 +1201,6 @@ body.exp-result #expenses-result { margin-top: 0; }
 }
 .bridge p { margin-top: 5px; font-size: 14px; color: var(--ink-soft); max-width: 72ch; }
 
-/* Stos chmurek w prawym dolnym rogu: kolejne chmurki układają się jedna nad drugą. */
-.float-bubbles {
-  position: fixed;
-  right: 18px;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  z-index: 90;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-end;
-  gap: 10px;
-  max-width: min(330px, calc(100vw - 28px));
-  pointer-events: none;
-}
-
-/* Pływająca chmurka modułu dodatkowego: towarzyszy użytkownikowi przez całą wizytę. */
-.float-bubble {
-  position: relative;
-  z-index: 1;
-  width: min(330px, calc(100vw - 28px));
-  pointer-events: auto;
-  padding: 15px 42px 16px 18px;
-  background: var(--gold-wash);
-  border: 1px solid #f0d9a8;
-  border-left: 4px solid var(--gold);
-  border-radius: 12px;
-  box-shadow: 0 16px 34px rgba(0, 59, 108, .18);
-  transition: box-shadow .2s ease;
-  animation: fb-in .5s cubic-bezier(.22, 1.15, .36, 1) both, fb-bob 6s 1s ease-in-out infinite;
-}
-.float-bubble:hover { box-shadow: 0 20px 42px rgba(0, 59, 108, .24); }
-
-.fb-close {
-  position: absolute; top: 7px; right: 7px;
-  width: 28px; height: 28px;
-  border: 0; border-radius: 50%;
-  background: transparent; color: var(--muted);
-  font: 700 17px/1 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
-  cursor: pointer;
-}
-.fb-close:hover { background: var(--paper-2); color: var(--text-gold); }
-
-.fb-kicker {
-  display: flex; align-items: center; gap: 7px;
-  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--text-gold);
-}
-.fb-kicker::before {
-  content: ""; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--gold);
-  animation: fb-ping 2.2s ease-out infinite;
-}
-
-.fb-title { display: block; margin-top: 5px; font-size: 16px; color: var(--text-navy-2); }
-.fb-text { margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
-.fb-link { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--text-navy); }
-
-/* Wariant informacyjny: spokojny niebieski, bez akcentu sprzedażowego. */
-.float-bubble.is-note {
-  background: var(--card-2);
-  border-color: var(--line);
-  border-left-color: var(--text-navy);
-}
-.float-bubble.is-note .fb-close:hover { background: #e6f0f9; color: var(--text-navy-2); }
-.float-bubble.is-note .fb-kicker { color: var(--text-navy); }
-.float-bubble.is-note .fb-kicker::before {
-  background: var(--navy);
-  animation: fb-ping-navy 2.2s ease-out infinite;
-}
-
-/* Wariant ciemny: tło i typografia jak na ekranie startowym. */
-.float-bubble.is-dark {
-  background:
-    radial-gradient(320px 180px at 8% -10%, rgba(0, 92, 169, .55) 0%, rgba(0, 92, 169, 0) 70%),
-    var(--navy-2);
-  border-color: rgba(255, 255, 255, .14);
-  border-left-color: var(--gold);
-  box-shadow: 0 18px 38px rgba(0, 34, 62, .34);
-}
-.float-bubble.is-dark:hover { box-shadow: 0 22px 46px rgba(0, 34, 62, .42); }
-.float-bubble.is-dark .fb-close { color: rgba(255, 255, 255, .62); }
-.float-bubble.is-dark .fb-close:hover { background: rgba(255, 255, 255, .12); color: #fff; }
-.float-bubble.is-dark .fb-kicker { color: var(--gold); }
-.float-bubble.is-dark .fb-title { color: #fff; }
-.float-bubble.is-dark .fb-text { color: rgba(255, 255, 255, .82); }
-.float-bubble.is-dark .fb-link { color: #cfe3f5; }
-.float-bubble.is-dark .fb-link:hover { color: #fff; }
-
-@keyframes fb-in {
-  from { opacity: 0; transform: translateY(20px) scale(.95); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes fb-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes fb-ping {
-  0% { box-shadow: 0 0 0 0 rgba(245, 166, 35, .55); }
-  70% { box-shadow: 0 0 0 9px rgba(245, 166, 35, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0); }
-}
-@keyframes fb-ping-navy {
-  0% { box-shadow: 0 0 0 0 rgba(0, 92, 169, .45); }
-  70% { box-shadow: 0 0 0 9px rgba(0, 92, 169, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 92, 169, 0); }
-}
-
-@media (max-width: 640px) {
-  .float-bubbles {
-    left: 12px;
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    max-width: none;
-    align-items: stretch;
-  }
-  .float-bubble {
-    width: auto;
-    padding: 14px 42px 15px 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .float-bubble { animation: none; }
-  .fb-kicker::before { animation: none; }
-}
 
 .exp-row input.is-key { border-left: 3px solid var(--navy); }
 
@@ -3127,7 +3002,7 @@ html.gate-locked body > *:not(.gate) { display: none !important; }
   .priority-list li { flex: none; }
 }
 
-.hero h1 { font-size: clamp(29px, 3.4vw, 45px); max-width: 19ch; }
+.hero h1 { font-size: clamp(30px, 3.7vw, 46px); max-width: 19ch; }
 
 /* Opis w kafelku pokazujemy w całości, kafelek rośnie z treścią.
    Ucinanie kropkami zostawiało zdanie urwane w połowie. */
@@ -4118,4 +3993,43 @@ html.drawer-open { overflow: hidden; }
   }
 
   .tile.is-open .tile-hint { display: none; }
+}
+
+/* ---------- Szablon nagłówka karty i spokojniejsza hierarchia ---------- */
+
+/* Tytuł karty w kroku ma ten sam rozmiar we wszystkich modułach. */
+.card-title { margin: 18px 0 0; font-size: clamp(22px, 2.8vw, 27px); color: var(--ink); }
+
+/* Listy w pytaniach ankiety: krótkie pytanie, pod nim warunki do przejrzenia. */
+.q-list { margin: 10px 0 0; padding-left: 20px; color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
+.q-list li + li { margin-top: 4px; }
+.q-item p b { color: var(--ink); }
+
+/* Chmurka zniknęła, więc jej treść trafia do paneli bocznych. */
+.drawer-extra { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.drawer-extra h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+.drawer-extra p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.drawer-extra p b { color: var(--ink); }
+.drawer-extra .risk-drawer-link { margin-top: 10px; }
+
+/* Odnośnik do ryzyk w karcie scenariusza: link, nie pole formularza. */
+.scenario-risk-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 10px 0 0; padding: 0;
+  background: none; border: 0; border-bottom: 1px solid currentColor;
+  font: inherit; font-size: 13px; font-weight: 700;
+  color: var(--teal-dark); cursor: pointer;
+  align-self: flex-start;
+}
+.scenario-risk-link:hover { color: var(--text-navy); }
+
+/* Kwota braku to informacja, nie błąd: czerwony zostaje dla komunikatów. */
+.scenario .gap-box.small { background: var(--paper-2); }
+.scenario .gap-box.small b { color: var(--text-navy); }
+
+/* Cytaty startują z tej samej wysokości, niezależnie od długości tekstu. */
+.welcome-quote { min-height: 188px; display: flex; flex-direction: column; justify-content: center; }
+
+@media (max-width: 860px) {
+  .welcome-quote { min-height: 0; }
 }

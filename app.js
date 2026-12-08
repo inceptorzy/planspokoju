@@ -2445,7 +2445,7 @@
     qHead.innerHTML = '<span class="step-count" id="cap-step-count">Krok 1 z 3</span>' +
       '<div class="step-track" id="cap-step-track" role="progressbar" aria-label="Postęp oceny wniosku" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><i id="cap-step-fill"></i></div>' +
       '<span class="step-note" id="cap-step-note">Zdrowie i leczenie</span>';
-    if (qIntro) qIntro.after(qHead);
+    if (qIntro) qIntro.before(qHead);
 
     const qHolders = qGroups.map((group, index) => {
       const holder = document.createElement("div");
@@ -4027,145 +4027,6 @@
     render();
   }
 
-  /* Pływająca chmurka modułu dodatkowego: pojawia się po chwili i towarzyszy
-     użytkownikowi przez całą wizytę, aż do zamknięcia. */
-  const COST_BUBBLE_TEXT = {
-    risk: "Zachorowanie to także rachunek. Sprawdź, ile może kosztować leczenie.",
-    expenses: "Znasz już swoje miesięczne potrzeby. Leczenie to rachunek, który nie mieści się w tym budżecie. Zobacz, jak go zaplanować.",
-    gap: "Twoja luka to nie cały rachunek. Sprawdź, ile może kosztować leczenie.",
-    capacity: "Czy wiesz, jak wysokie mogą być koszty leczenia?"
-  };
-
-  /* Wspólny stos chmurek, żeby nie nachodziły na siebie na małych ekranach. */
-  function bubbleStack() {
-    let stack = document.querySelector(".float-bubbles");
-    if (!stack) {
-      stack = document.createElement("div");
-      stack.className = "float-bubbles";
-      document.body.appendChild(stack);
-    }
-    return stack;
-  }
-
-  /* Zamknięcie chmurki działa do końca tej wizyty w karcie. Po kolejnym wejściu
-     na stronę chmurka wraca: ma towarzyszyć użytkownikowi, a nie znikać na zawsze.
-     Stare, trwałe wpisy z localStorage usuwamy przy pierwszym sprawdzeniu. */
-  function wasBubbleClosed(key) {
-    try {
-      localStorage.removeItem(key);
-      return sessionStorage.getItem(key) === "hidden";
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function markBubbleClosed(key) {
-    try { sessionStorage.setItem(key, "hidden"); } catch (error) {}
-  }
-
-  function initCostBubble() {
-    const text = COST_BUBBLE_TEXT[document.body.dataset.page];
-    if (!text) return;
-
-    if (wasBubbleClosed("planSpokoju.costBubble")) return;
-
-    const bubble = document.createElement("aside");
-    bubble.className = "float-bubble is-dark";
-    bubble.setAttribute("role", "complementary");
-    bubble.setAttribute("aria-label", "Moduł dodatkowy: koszty leczenia");
-    bubble.innerHTML = [
-      '<button type="button" class="fb-close" aria-label="Zamknij informację o kosztach leczenia">&times;</button>',
-      '<p class="fb-kicker">Moduł dodatkowy</p>',
-      '<b class="fb-title">Koszty leczenia</b>',
-      '<p class="fb-text">' + text + '</p>',
-      '<a class="fb-link" href="modul-koszty-leczenia.html">Sprawdź koszty leczenia →</a>'
-    ].join("");
-
-    bubble.querySelector(".fb-close").addEventListener("click", () => {
-      bubble.remove();
-      markBubbleClosed("planSpokoju.costBubble");
-    });
-
-    const reveal = () => {
-      bubbleStack().appendChild(bubble);
-    };
-
-    /* W module 2 chmurka czeka na wynik: dopiero gdy klient zobaczy swoje
-       miesięczne potrzeby, rachunek leczenia brzmi jak dalszy ciąg. */
-    if (document.body.dataset.page === "expenses") {
-      const poll = window.setInterval(() => {
-        const result = $("#expenses-result");
-        const ready = result && !result.hidden && (store.data.expensesTotal || 0) > 0;
-        if (!ready) return;
-        window.clearInterval(poll);
-        window.setTimeout(reveal, 1600);
-      }, 700);
-      return;
-    }
-
-    window.setTimeout(reveal, 1400);
-  }
-
-  /* Chmurka informacyjna: skąd biorą się pytania i co dzieje się z danymi.
-     Pojawia się w każdym module z treścią wprowadzającą do tego modułu
-     (na planszy priorytetów tylko rozpraszała). */
-  const TRUST_BUBBLE_TEXT = {
-    risk: {
-      title: "Zobacz, co na Ciebie działa",
-      text: "Kilka pytań o tryb życia, pracę i rodzinę pokaże, które czynniki dotyczą właśnie Ciebie i od czego warto zacząć. Bez procentów i bez straszenia."
-    },
-    expenses: {
-      title: "Ile naprawdę potrzebujesz?",
-      text: "Przejdziesz po kategoriach i zobaczysz pełną kwotę swoich miesięcznych potrzeb. Zaskakuje nie suma, a to, co się w niej kryje."
-    },
-    gap: {
-      title: "Ile spokoju już masz?",
-      text: "Trzy sytuacje, jedna odpowiedź: ile brakuje Ci do pełnej ochrony. Konkretna kwota zamiast ogólników."
-    },
-    capacity: {
-      title: "Czy wiesz, jak wygląda Twoja zdolność ubezpieczeniowa?",
-      text: "Te same pytania, które usłyszysz w ankiecie medycznej, tylko bez żargonu. Zobaczysz, czy wystarczą warunki standardowe, czy potrzebne będą badania."
-    },
-    cost: {
-      /* W module dodatkowym nie ma pytań, więc „Zanim odpowiesz”
-         wprowadzało w błąd. Nadtytuł mówi, czego dotyczy chmurka. */
-      kicker: "Warto wiedzieć",
-      title: "Miliony za ułamek ceny",
-      text: "Ochrona warta kilka milionów złotych kosztuje miesięcznie niewielki ułamek tej kwoty. Zobacz, co obejmuje i jak działa."
-    }
-  };
-
-  let trustBubbleShown = false;
-  function initTrustBubble() {
-    const note = TRUST_BUBBLE_TEXT[document.body.dataset.page];
-    if (!note) return;
-    if (trustBubbleShown) return;
-
-    if (wasBubbleClosed("planSpokoju.trustBubble")) return;
-
-    const bubble = document.createElement("aside");
-    bubble.className = "float-bubble is-note";
-    bubble.setAttribute("role", "complementary");
-    bubble.setAttribute("aria-label", "Źródła pytań i Twoje dane");
-    bubble.innerHTML = [
-      '<button type="button" class="fb-close" aria-label="Zamknij informację o źródłach i danych">&times;</button>',
-      '<p class="fb-kicker">' + (note.kicker || "Zanim odpowiesz") + '</p>',
-      '<b class="fb-title">' + note.title + '</b>',
-      '<p class="fb-text">' + note.text + '</p>'
-    ].join("");
-
-    bubble.querySelector(".fb-close").addEventListener("click", () => {
-      bubble.remove();
-      markBubbleClosed("planSpokoju.trustBubble");
-    });
-
-    trustBubbleShown = true;
-    window.setTimeout(() => {
-      if (document.body.contains(bubble)) return;
-      bubbleStack().appendChild(bubble);
-    }, 2600);
-  }
-
   /* Dossier doradcy: krótka karta zamiast samego numeru telefonu. */
   function initAdvisorDossier() {
     const btn = $("#karta-doradcy-btn");
@@ -4907,8 +4768,6 @@
     if (page === "cost") initCost();
     if (page === "cost") initFamilyPlan();
     initExtraPlanSummary();
-    initCostBubble();
-    initTrustBubble();
     initAdvisorDossier();
     initPlanPremium();
     initQuick();
@@ -4922,12 +4781,6 @@
       if (!confirm("Wyczyścić cały postęp i zapisane wyniki? Tej operacji nie można cofnąć.")) return;
       store = { progress: {}, data: {} };
       persist();
-      trustBubbleShown = false;
-      document.querySelectorAll(".float-bubble.is-note").forEach((el) => el.remove());
-      try {
-        sessionStorage.removeItem("planSpokoju.trustBubble");
-        sessionStorage.removeItem("planSpokoju.costBubble");
-      } catch (error) {}
       /* Pełne przeładowanie strony głównej: czyści też pola formularzy,
          szybki wynik i komunikaty, które żyją tylko w DOM. Bez tego ekran
          wyglądałby na niewyczyszczony. */

@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 2: Czy znasz kwotę swoich wydatków | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=179">
+<link rel="stylesheet" href="styles.css?v=182">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -77,6 +77,8 @@
               <div class="exp-step-track" id="exp-step-track" role="progressbar" aria-label="Postęp modułu wydatków" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><i id="exp-step-fill"></i></div>
               <span class="exp-step-note" id="exp-step-note">Najpierw trzy największe kategorie</span>
             </div>
+
+            <h2 class="card-title">Twoje miesięczne wydatki</h2>
 
             <div class="exp-step" data-exp-step="1">
             <p class="live-count" id="exp-counter">Uzupełniono 0 z 10 kategorii.</p>
@@ -379,6 +381,12 @@
         </div>
         <h2 id="how-drawer-title">Jak to działa</h2>
         <p class="risk-drawer-lead">Uzupełnij każdą kategorię albo wpisz 0, jeśli w danej kategorii nic nie wydajesz. Szczegóły rozwiń tylko tam, gdzie chcesz policzyć dokładniej.</p>
+        <div class="drawer-extra">
+          <h3>Warto wiedzieć</h3>
+          <p><b>Ile naprawdę potrzebujesz?</b> Przejdziesz po kategoriach i zobaczysz pełną kwotę swoich miesięcznych potrzeb. Zaskakuje nie suma, a to, co się w niej kryje.</p>
+          <p><b>Koszty leczenia.</b> Znasz już swoje miesięczne potrzeby. Leczenie to rachunek, który nie mieści się w tym budżecie. Zobacz, jak go zaplanować.</p>
+          <a class="risk-drawer-link" href="modul-koszty-leczenia.html">Sprawdź koszty leczenia →</a>
+        </div>
       </aside>
 
       <aside class="risk-drawer" id="gain-drawer" aria-labelledby="gain-drawer-title" aria-hidden="true">
@@ -419,6 +427,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=198"></script>
+<script src="app.js?v=199"></script>
 </body>
 </html>
