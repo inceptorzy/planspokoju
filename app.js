@@ -197,6 +197,17 @@
   /* g("zaznaczyłeś", "zaznaczyłaś") zwraca formę zgodną z imieniem z modułu 1. */
   const g = (male, female) => (clientGender() === "f" ? female : male);
 
+  /* Polska odmiana po liczbie: 1 czynnik, 2 czynniki, 5 czynników, 12 czynników,
+     22 czynniki. Liczby 12–14 to wyjątek, dlatego patrzymy na dwie ostatnie cyfry. */
+  function plural(n, one, few, many) {
+    const abs = Math.abs(Number(n) || 0);
+    if (abs === 1) return one;
+    const last = abs % 10;
+    const lastTwo = abs % 100;
+    if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return few;
+    return many;
+  }
+
   /* Dopóki strona jest w budowie, przejście z ekranu startowego dalej wymaga
      hasła (brama w gate.js). Ekran priorytetów pyta o hasło zawsze, dlatego
      wołający może poprosić o bramę także wtedy, gdy przeglądarka już ją zna. */
@@ -733,13 +744,23 @@
       if (stepFill) stepFill.style.width = (boxes.length ? (checked / boxes.length) * 100 : 0) + "%";
     }
 
+    /* Nagłówek jest przyklejony do góry ekranu, więc zwykłe scrollIntoView
+       chowało pasek „Krok 2 z 3” pod nim. Przewijamy kartę tak, żeby jej góra
+       zatrzymała się tuż pod nagłówkiem: w każdym kroku i w obie strony. */
+    function scrollToForm() {
+      const bar = $(".topbar");
+      const offset = (bar ? bar.getBoundingClientRect().bottom : 0) + 14;
+      const top = Math.round(window.scrollY + form.getBoundingClientRect().top - offset);
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+
     function showStep(n) {
       const next = clamp(n, 1, steps.length);
       steps.forEach((step) => { step.hidden = +step.dataset.step !== next; });
       if (stepCount) stepCount.textContent = `Krok ${next} z ${steps.length}`;
       const stepBar = $(".step-track", form);
       if (stepBar) stepBar.setAttribute("aria-valuenow", String(next));
-      form.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToForm();
     }
 
     $$("[data-step-next]", form).forEach((btn) => {
@@ -765,24 +786,19 @@
         "Pokażemy nowotwory, które dotyczą " + who + ".";
     }
 
-    /* Mikro-odpowiedź po pierwszym czynniku: nadzieja i konkret przed wynikiem. */
+    /* Pole nad sekcjami tylko podlicza zaznaczone ryzyka: bez komentarza. */
     function paintRiskMicro() {
       const micro = $("#risk-micro");
       if (!micro) return;
       const boxes = $$('input[name="factors"]', form);
-      const checked = boxes.filter((box) => box.checked);
-      if (!checked.length) {
+      const checked = boxes.filter((box) => box.checked).length;
+      if (!checked) {
         micro.hidden = true;
         micro.textContent = "";
         return;
       }
-      const smoking = checked.some((box) => box.value === "smoking");
       micro.hidden = false;
-      micro.textContent =
-        (checked.length === 1
-          ? "Masz pierwszy czynnik. Jeden to punkt startowy, nie wyrok."
-          : `Masz ${checked.length} czynniki. Każdy kolejny zawęża obraz.`) +
-        (smoking ? " Palenie jest jednocześnie tym, które najszybciej się odwraca." : "");
+      micro.textContent = `Masz ${checked} ${plural(checked, "czynnik", "czynniki", "czynników")}.`;
     }
 
     if (nameEl) nameEl.addEventListener("input", paintHello);
