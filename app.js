@@ -3683,14 +3683,16 @@
 
   /* Po policzeniu modułu 3 pasek przypomina priorytety, których dotyczą
      sytuacje. Koszty leczenia mają osobny moduł, więc ten priorytet pomijamy. */
+  /* „cost” to moduł dodatkowy: priorytet leczenia podświetla się już przy
+     wejściu w niego, bo tam właśnie o to chodzi. */
   const PRIORITY_FOR_SCENARIO = {
     ill: ["Zabezpieczenie na wypadek choroby", "Twoja stabilność finansowa"],
     inv: ["Zabezpieczenie na wypadek wypadku"],
     death: ["Stabilność finansowa rodziny"],
+    cost: ["Dostęp do nowoczesnego leczenia"],
   };
-  const PRIORITY_SKIP = "Dostęp do nowoczesnego leczenia";
 
-  function highlightPriorities(scenarioIds) {
+  function highlightPriorities(scenarioIds, hitTitle) {
     const list = $("#priority-list");
     if (!list) return;
     const wanted = [];
@@ -3702,11 +3704,11 @@
     let hits = 0;
     $$("li", list).forEach((item) => {
       const label = item.textContent.trim();
-      const on = hits < 4 && label !== PRIORITY_SKIP && wanted.includes(label);
+      const on = hits < 4 && wanted.includes(label);
       item.classList.toggle("is-hit", on);
       if (on) {
         hits += 1;
-        item.title = "Ten priorytet dotyczy policzonej sytuacji";
+        item.title = hitTitle || "Ten priorytet dotyczy policzonej sytuacji";
       } else {
         item.removeAttribute("title");
       }
@@ -4526,6 +4528,12 @@
 
     const page = document.body.dataset.page;
     const moduleNumber = PAGE_NUM[page];
+
+    /* Moduł dodatkowy dotyczy leczenia, więc pasek od razu wskazuje ten
+       priorytet, jeśli klient wybrał go na starcie. */
+    if (page === "cost") {
+      highlightPriorities(["cost"], "Ten priorytet dotyczy tego modułu");
+    }
 
     /* Każdy moduł otwiera się od razu. Brak danych z poprzedniego kroku to
        podpowiedź, nie blokada. */
