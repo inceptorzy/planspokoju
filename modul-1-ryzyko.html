@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 1: Czy znasz swoje ryzyko | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=164">
+<link rel="stylesheet" href="styles.css?v=166">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -55,30 +55,10 @@
           ryzyko nowotworu, zawału i udaru? Sprawdzisz to bez procentów: dostajesz
           listę tego, co dotyczy Ciebie, i pierwszy krok do zmiany.
         </p>
-        <p class="prep-note"><b>Przygotuj:</b> wzrost i wagę. Reszta to krótkie pytania o tryb życia i zdrowie.</p>
-
-        <details class="bmi-caveat risk-stats-more">
-          <summary>Liczby, które warto znać</summary>
-          <div class="stat-row risk-intro-stats">
-            <div class="stat">
-              <b>37%</b>
-              <span>zgonów w Polsce to choroby układu krążenia, w tym zawał i udar</span>
-            </div>
-            <div class="stat">
-              <b>27%</b>
-              <span>zgonów to nowotwory</span>
-            </div>
-            <div class="stat">
-              <b>57%</b>
-              <span>orzeczeń o całkowitej niezdolności do pracy to nowotwory i choroby układu krążenia</span>
-            </div>
-          </div>
-          <p class="source-line">
-            Źródło: GUS, struktura zgonów w 2023 r. oraz ZUS, orzeczenia lekarzy orzeczników
-            o niezdolności do pracy w 2024 r.
-            <a href="https://www.zus.pl/documents/10182/39599/Orzeczenia+lekarzy+orzecznik%C3%B3w+ZUS+o+niezdolno%C5%9Bci+do+pracy+wydane+w+2024+roku.pdf" target="_blank" rel="noopener">Raport ZUS →</a>
-          </p>
-        </details>
+        <div class="m1-drawer-row">
+          <button class="risk-drawer-btn" type="button" data-drawer-open="prep-drawer" aria-controls="prep-drawer" aria-expanded="false">Przygotuj</button>
+          <button class="risk-drawer-btn" type="button" data-drawer-open="stats-drawer" aria-controls="stats-drawer" aria-expanded="false">Liczby, które warto znać</button>
+        </div>
         </div>
         <blockquote class="welcome-quote" aria-label="Cytat otwierający moduł">
           <p>„Zdrowie jest pierwszym bogactwem.”</p>
@@ -342,20 +322,71 @@
           <li><a href="https://www.cancer.gov/types/lung/hp/lung-prevention-pdq" target="_blank" rel="noopener">National Cancer Institute: profilaktyka raka płuca</a></li>
         </ul>
       </details>
+      <aside class="risk-drawer m1-drawer" id="prep-drawer" aria-labelledby="prep-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Zanim zaczniesz</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Przygotuj">×</button>
+        </div>
+        <h2 id="prep-drawer-title">Przygotuj</h2>
+        <p class="risk-drawer-lead">Wzrost i wagę. Reszta to krótkie pytania o tryb życia i zdrowie.</p>
+      </aside>
+
+      <aside class="risk-drawer m1-drawer" id="stats-drawer" aria-labelledby="stats-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Warto wiedzieć</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Liczby, które warto znać">×</button>
+        </div>
+        <h2 id="stats-drawer-title">Liczby, które warto znać</h2>
+        <div class="stat-row risk-intro-stats">
+          <div class="stat">
+            <b>37%</b>
+            <span>zgonów w Polsce to choroby układu krążenia, w tym zawał i udar</span>
+          </div>
+          <div class="stat">
+            <b>27%</b>
+            <span>zgonów to nowotwory</span>
+          </div>
+          <div class="stat">
+            <b>57%</b>
+            <span>orzeczeń o całkowitej niezdolności do pracy to nowotwory i choroby układu krążenia</span>
+          </div>
+        </div>
+        <p class="source-line">
+          Źródło: GUS, struktura zgonów w 2023 r. oraz ZUS, orzeczenia lekarzy orzeczników
+          o niezdolności do pracy w 2024 r.
+          <a href="https://www.zus.pl/documents/10182/39599/Orzeczenia+lekarzy+orzecznik%C3%B3w+ZUS+o+niezdolno%C5%9Bci+do+pracy+wydane+w+2024+roku.pdf" target="_blank" rel="noopener">Raport ZUS →</a>
+        </p>
+      </aside>
+
+      <div class="risk-drawer-backdrop" data-drawer-backdrop hidden></div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p><b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji. Dane pozostają w Twojej przeglądarce.</p>
-    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a> · <a href="prywatnosc.html">Prywatność i dane</a></p>
-    <p>Doradca: Krzysztof Gonet · nr wpisu KNF 11746072/P (pracownik agenta) · tel. <a href="tel:+48510464331">510 464 331</a><br>
-      <button type="button" class="reset-link" id="reset-progress">Wyczyść mój postęp</button></p>
+    <p>
+      <b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji.
+      Zakres ochrony określają warunki umowy.
+    </p>
+    <p class="foot-advisor">
+      <span>Doradca: Krzysztof Gonet</span>
+      <span>nr wpisu KNF 11746072/P (pracownik agenta)</span>
+      <span>tel. <a href="tel:+48510464331">510 464 331</a></span>
+      <button type="button" class="reset-link" id="reset-progress">Wyczyść mój postęp</button>
+    </p>
+    <div class="data-tools">
+      <button type="button" class="reset-link" id="export-data">Pobierz kopię danych</button>
+      <button type="button" class="reset-link" id="import-data">Wczytaj kopię</button>
+      <button type="button" class="reset-link" id="import-code">Wczytaj kod postępu</button>
+      <a class="reset-link" href="prywatnosc.html">Prywatność i dane</a>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+    <p class="data-msg" id="data-msg" role="status" hidden></p>
     <p class="foot-rights">© 2026 planspokoju.pl · Wszelkie prawa zastrzeżone.</p>
   </div>
 </footer>
 
-<script src="app.js?v=186"></script>
+<script src="app.js?v=187"></script>
 </body>
 </html>

@@ -4344,6 +4344,58 @@
     });
   }
 
+  /* ---------- Wysuwane panele w nagłówku modułu 1 ---------- */
+
+  /* „Przygotuj” i „Liczby, które warto znać” nie zajmują miejsca w nagłówku:
+     otwierają panel z lewej strony, tak samo jak lista ryzyk w module 3. */
+  function initHeaderDrawers() {
+    const opens = $$("[data-drawer-open]");
+    if (!opens.length) return;
+    const backdrop = $("[data-drawer-backdrop]");
+    let current = null;
+
+    const close = (returnFocus) => {
+      if (!current) return;
+      current.panel.classList.remove("is-open");
+      current.panel.setAttribute("aria-hidden", "true");
+      current.btn.setAttribute("aria-expanded", "false");
+      if (backdrop) backdrop.hidden = true;
+      document.documentElement.classList.remove("drawer-open");
+      const btn = current.btn;
+      current = null;
+      if (returnFocus) btn.focus({ preventScroll: true });
+    };
+
+    const open = (btn) => {
+      const panel = document.getElementById(btn.getAttribute("data-drawer-open"));
+      if (!panel) return;
+      if (current) close(false);
+      panel.classList.add("is-open");
+      panel.setAttribute("aria-hidden", "false");
+      btn.setAttribute("aria-expanded", "true");
+      if (backdrop) backdrop.hidden = false;
+      document.documentElement.classList.add("drawer-open");
+      current = { btn, panel };
+      const closeBtn = panel.querySelector("[data-drawer-close]");
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    };
+
+    opens.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (current && current.btn === btn) close(true);
+        else open(btn);
+      });
+    });
+
+    $$("[data-drawer-close]").forEach((btn) => {
+      btn.addEventListener("click", () => close(true));
+    });
+    if (backdrop) backdrop.addEventListener("click", () => close(true));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && current) close(true);
+    });
+  }
+
   /* ---------- Ryzyka z modułu 1 w module 3 ---------- */
 
   /* Ten sam zestaw nazwanych czynników, który klient widział w module 1,
@@ -4651,6 +4703,7 @@
     }
 
     if (page === "risk") initRisk();
+    initHeaderDrawers();
     if (page === "expenses") initExpenses();
     if (page === "gap") initGap();
     if (page === "gap") initRiskDrawer();

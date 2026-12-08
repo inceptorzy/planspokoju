@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 3: Czy wiesz, na jak długo wystarczy Twoja ochrona | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=164">
+<link rel="stylesheet" href="styles.css?v=166">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -332,14 +332,28 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p><b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji. Dane pozostają w Twojej przeglądarce.</p>
-    <p class="foot-extra"><a href="modul-koszty-leczenia.html">Moduł dodatkowy: koszty leczenia</a> · <a href="prywatnosc.html">Prywatność i dane</a></p>
-    <p>Doradca: Krzysztof Gonet · nr wpisu KNF 11746072/P (pracownik agenta) · tel. <a href="tel:+48510464331">510 464 331</a><br>
-      <button type="button" class="reset-link" id="reset-progress">Wyczyść mój postęp</button></p>
+    <p>
+      <b>Plan spokoju</b> to narzędzie edukacyjne. Nie stanowi oferty ani rekomendacji.
+      Zakres ochrony określają warunki umowy.
+    </p>
+    <p class="foot-advisor">
+      <span>Doradca: Krzysztof Gonet</span>
+      <span>nr wpisu KNF 11746072/P (pracownik agenta)</span>
+      <span>tel. <a href="tel:+48510464331">510 464 331</a></span>
+      <button type="button" class="reset-link" id="reset-progress">Wyczyść mój postęp</button>
+    </p>
+    <div class="data-tools">
+      <button type="button" class="reset-link" id="export-data">Pobierz kopię danych</button>
+      <button type="button" class="reset-link" id="import-data">Wczytaj kopię</button>
+      <button type="button" class="reset-link" id="import-code">Wczytaj kod postępu</button>
+      <a class="reset-link" href="prywatnosc.html">Prywatność i dane</a>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+    <p class="data-msg" id="data-msg" role="status" hidden></p>
     <p class="foot-rights">© 2026 planspokoju.pl · Wszelkie prawa zastrzeżone.</p>
   </div>
 </footer>
 
-<script src="app.js?v=186"></script>
+<script src="app.js?v=187"></script>
 </body>
 </html>

@@ -3942,6 +3942,26 @@ html[data-theme="dark"] .quote-card-src { color: var(--gold); }
 }
 .risk-drawer.is-open { transform: none; visibility: visible; }
 html.drawer-open { overflow: hidden; }
+/* Moduł 1: dwa przyciski w nagłówku otwierają panele z lewej strony. */
+.m1-drawer-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.m1-drawer-row .risk-drawer-btn { margin-top: 0; }
+
+.m1-drawer .risk-intro-stats {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.m1-drawer .stat {
+  padding: 13px 14px;
+  border-left: 3px solid var(--navy);
+  border-radius: 0 4px 4px 0;
+  background: var(--card-2);
+}
+
+.m1-drawer .source-line { margin-top: 14px; }
+.m1-drawer .source-line a { white-space: nowrap; }
+
 .risk-drawer-backdrop {
   position: fixed;
   inset: 0;
