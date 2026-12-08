@@ -819,9 +819,6 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 .toggle-line { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; cursor: pointer; }
 .toggle-line input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--teal); flex: none; }
 
-.scenario .need { background: var(--paper); border-radius: 6px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
-.scenario .need b { display: block; font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif; font-size: 20px; color: var(--ink); margin-top: 2px; }
-
 .cover-bar { height: 7px; border-radius: 99px; background: var(--paper-2); overflow: hidden; }
 .cover-bar i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .3s; }
 

@@ -1882,7 +1882,6 @@
 
     function resetScenario(sc) {
       sc.classList.remove("is-calc");
-      $("[data-need]", sc).textContent = "do obliczenia";
       $("[data-gap]", sc).textContent = "do policzenia";
       $("[data-msg]", sc).textContent = sc.dataset.scenario === "death"
         ? "Wybierz „Dla siebie i bliskich”, aby odblokować."
@@ -1913,7 +1912,6 @@
 
         if (!shown) {
           delete last[id];
-          $("[data-need]", sc).textContent = "do obliczenia";
           $("[data-gap]", sc).textContent = "do policzenia";
           $("[data-msg]", sc).textContent = "Kliknij „Sprawdź moją ochronę”, aby zobaczyć wynik.";
           $("[data-bar]", sc).style.width = "0";
@@ -1927,7 +1925,6 @@
         const rawYears = String($("#y-" + id).value || "").trim();
         if (id === "death" && rawYears !== "" && !years) {
           delete last[id];
-          $("[data-need]", sc).textContent = "nie liczysz";
           $("[data-gap]", sc).textContent = money(0);
           $("[data-msg]", sc).textContent = "Świadomie bez ochrony na życie. Wpisz więcej niż 0 lat, jeśli chcesz policzyć bliskich.";
           $("[data-bar]", sc).style.width = "0";
@@ -1939,7 +1936,6 @@
 
         if (!years || !expenses) {
           delete last[id];
-          $("[data-need]", sc).textContent = "do obliczenia";
           $("[data-gap]", sc).textContent = "do policzenia";
           $("[data-msg]", sc).textContent = "Wpisz wydatki i okres, aby zobaczyć wynik.";
           $("[data-bar]", sc).style.width = "0";
@@ -1955,7 +1951,6 @@
         const gap = need - coverage;
         const coverPct = need > 0 ? Math.min(100, Math.round((coverage / need) * 100)) : 0;
 
-        $("[data-need]", sc).textContent = money(need);
         $("[data-bar]", sc).style.width = coverPct + "%";
         $("[data-cov]", sc).textContent = need > 0 ? `Ochrona pokrywa ${coverPct}% potrzeby` : "";
 
