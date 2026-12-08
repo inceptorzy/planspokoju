@@ -3545,15 +3545,6 @@ body.intro-open .topbar { display: none; }
   color: var(--text-navy);
 }
 
-.quote-card-gr {
-  margin: 12px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--ink-soft);
-}
-
 @media (max-width: 860px) {
   .module-head.has-quote { grid-template-columns: 1fr; }
 }
