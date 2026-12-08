@@ -4012,16 +4012,24 @@ html.drawer-open { overflow: hidden; }
 .drawer-extra p b { color: var(--ink); }
 .drawer-extra .risk-drawer-link { margin-top: 10px; }
 
-/* Odnośnik do ryzyk w karcie scenariusza: link, nie pole formularza. */
+/* Odnośnik do ryzyk w karcie scenariusza: ma rzucać się w oczy, ale zostaje
+   linkiem, a nie polem formularza. Złote tło i krawędź odróżniają go od
+   pól poniżej, a strzałka pokazuje, że otwiera panel z boku. */
 .scenario-risk-link {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin: 10px 0 0; padding: 0;
-  background: none; border: 0; border-bottom: 1px solid currentColor;
-  font: inherit; font-size: 13px; font-weight: 700;
-  color: var(--teal-dark); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 12px 0 0; padding: 7px 13px 7px 11px;
+  background: var(--gold-soft);
+  border: 0; border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  font: inherit; font-size: 13.5px; font-weight: 700; line-height: 1.2;
+  color: var(--text-navy); cursor: pointer;
   align-self: flex-start;
+  transition: background-color .18s ease, color .18s ease;
 }
-.scenario-risk-link:hover { color: var(--text-navy); }
+.scenario-risk-link span { display: inline-block; transition: transform .18s ease; }
+.scenario-risk-link:hover { background: var(--gold); color: var(--navy-2); }
+.scenario-risk-link:hover span { transform: translateX(3px); }
+.scenario-risk-link:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 
 /* Kwota braku to informacja, nie błąd: czerwony zostaje dla komunikatów. */
 .scenario .gap-box.small { background: var(--paper-2); }
