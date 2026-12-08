@@ -4167,32 +4167,23 @@
        wyda na leczenie. Pytamy wprost i liczymy w obu wariantach: domyślnie
        oszczędności są wliczone, a jedno kliknięcie je zostawia nietknięte. */
     let savingsChoice = (!inIntro && saved && saved.savingsChoice) || "spend";
-    const savChips = $$("[data-savings]");
     const savBox = $("#quick-savings");
-    const savState = $("#quick-savings-state");
+    const savToggle = $("#quick-savings-deduct");
 
     function paintSavingsChoice() {
-      savChips.forEach((chip) => {
-        chip.setAttribute("aria-pressed", String(chip.dataset.savings === savingsChoice));
-      });
-      if (savState) {
-        savState.textContent = savingsChoice === "keep"
-          ? "Liczę bez oszczędności. Widać, ile potrzebujesz, jeśli zostają na swoim miejscu."
-          : "Oszczędności są wliczone w pokrycie. Kwota mówi, ile brakuje po ich użyciu.";
-      }
+      if (savToggle) savToggle.checked = savingsChoice !== "keep";
     }
 
-    savChips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        savingsChoice = chip.dataset.savings;
-        paintSavingsChoice();
+    if (savToggle) {
+      savToggle.addEventListener("change", () => {
+        savingsChoice = savToggle.checked ? "spend" : "keep";
         if (out.hidden) return;
         const savings = num(savEl.value);
         const counted = savingsChoice !== "keep";
         const coverage = coverChoice ? 0 : num(covEl.value);
         paintResult(quickNumbers(num(expEl.value), coverage, counted ? savings : 0), true, savings, counted);
       });
-    });
+    }
 
     paintSavingsChoice();
 
