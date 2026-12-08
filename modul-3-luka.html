@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 3: Czy wiesz, na jak długo wystarczy Twoja ochrona | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=145">
+<link rel="stylesheet" href="styles.css?v=146">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body data-page="gap">
@@ -45,33 +45,35 @@
 <main id="module-body">
   <section class="module">
     <div class="wrap">
-      <div class="module-head">
-        <p class="eyebrow">Moduł 3 z 4 · Analiza ochrony</p>
-        <h1>Czy wiesz, na jak długo wystarczy Twoja ochrona?</h1>
-        <p class="lead">
-          Porównamy Twoje miesięczne potrzeby z tym, co już masz. Zobaczysz, ile
-          brakuje w trzech sytuacjach: poważnej choroby, inwalidztwa i śmierci.
-        </p>
-        <blockquote class="welcome-quote">
+      <div class="module-head has-quote">
+        <div class="module-head-main">
+          <p class="eyebrow">Moduł 3 z 4 · Analiza ochrony</p>
+          <h1>Czy wiesz, na jak długo wystarczy Twoja ochrona?</h1>
+          <p class="lead">
+            Porównamy Twoje miesięczne potrzeby z tym, co już masz. Zobaczysz, ile
+            brakuje w trzech sytuacjach: poważnej choroby, inwalidztwa i śmierci.
+          </p>
+          <details class="prep-card">
+            <summary class="prep-kicker">Zanim zaczniesz: co przygotować</summary>
+            <p class="prep-lead">Przygotuj kwoty obecnej ochrony z polis indywidualnych lub grupowych.</p>
+            <ul class="prep-list">
+              <li>Suma na życie, poważne zachorowanie, inwalidztwo. Wystarczy kwota z polisy.</li>
+              <li>Wydatki miesięczne przenosimy z modułu 2, nie musisz ich wpisywać.</li>
+            </ul>
+          </details>
+          <details class="bmi-caveat">
+            <summary>Co z tego zyskasz?</summary>
+            <p>
+              Konkretną kwotę, a nie ogólniki. Dla każdej z trzech sytuacji zobaczysz,
+              ile brakuje do pełnej ochrony i jak długo wystarczą Twoje obecne
+              zabezpieczenia.
+            </p>
+          </details>
+        </div>
+        <blockquote class="welcome-quote" aria-label="Cytat otwierający moduł">
           <p>„Kto nie wie, do którego portu zmierza, dla tego żaden wiatr nie jest pomyślny.”</p>
           <footer>Seneka, „Listy do Lucyliusza”</footer>
         </blockquote>
-        <details class="prep-card">
-          <summary class="prep-kicker">Zanim zaczniesz: co przygotować</summary>
-          <p class="prep-lead">Przygotuj kwoty obecnej ochrony z polis indywidualnych lub grupowych.</p>
-          <ul class="prep-list">
-            <li>Suma na życie, poważne zachorowanie, inwalidztwo. Wystarczy kwota z polisy.</li>
-            <li>Wydatki miesięczne przenosimy z modułu 2, nie musisz ich wpisywać.</li>
-          </ul>
-        </details>
-        <details class="bmi-caveat">
-          <summary>Co z tego zyskasz?</summary>
-          <p>
-            Konkretną kwotę, a nie ogólniki. Dla każdej z trzech sytuacji zobaczysz,
-            ile brakuje do pełnej ochrony i jak długo wystarczą Twoje obecne
-            zabezpieczenia.
-          </p>
-        </details>
       </div>
 
       <div class="card" style="margin-top:30px">
@@ -170,7 +172,6 @@
                 <b data-gap>do policzenia</b>
                 <p data-msg>Zaznacz „Siebie”, aby odblokować.</p>
               </div>
-              <button type="button" class="gap-edit">Popraw dane</button>
             </section>
 
             <section class="scenario" data-scenario="inv" data-years="5" data-name="Inwalidztwo">
@@ -206,7 +207,6 @@
                 <b data-gap>do policzenia</b>
                 <p data-msg>Zaznacz „Siebie”, aby odblokować.</p>
               </div>
-              <button type="button" class="gap-edit">Popraw dane</button>
             </section>
 
             <section class="scenario" data-scenario="death" data-years="10" data-name="Śmierć">
@@ -223,7 +223,7 @@
               <div class="scenario-body">
                 <div class="mini-field">
                   <details class="year-help">
-                    <summary>Na ile lat zabezpieczyć bliskich?</summary>
+                    <summary>Na ile lat zabezpieczyć wydatki?</summary>
                     <p>To nasze założenie, nie przepis. 5 lat, gdy partner pracuje, a dzieci są starsze. 10 lat, gdy dzieci są małe albo Twoje dochody były jedyne. Domyślnie liczymy 10 lat, bo tyle zwykle wystarcza, by dom stanął na nogi.</p>
                     <p>Wpisz 0, jeśli świadomie nie obejmujesz bliskich ochroną na życie. Sytuacja zostanie wtedy pominięta w wyniku.</p>
                   </details>
@@ -243,7 +243,6 @@
                 <b data-gap>do policzenia</b>
                 <p data-msg>Wybierz „Dla siebie i bliskich”, aby odblokować.</p>
               </div>
-              <button type="button" class="gap-edit">Popraw dane</button>
             </section>
           </div>
 
@@ -287,7 +286,7 @@
               </p>
             </div>
             <div class="premium-actions">
-              <button class="btn accent" type="button" id="premium-btn" aria-expanded="false" aria-controls="premium-contact">Policz składkę dla mojej luki →</button>
+              <button class="btn accent" type="button" id="premium-btn">Policz składkę dla mojej luki →</button>
             </div>
             <div class="premium-contact" id="premium-contact" hidden>
               <p class="premium-contact-kicker">Kontakt z doradcą</p>
@@ -336,6 +335,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=165"></script>
+<script src="app.js?v=166"></script>
 </body>
 </html>

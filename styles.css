@@ -2477,19 +2477,7 @@ body.welcome-open .priority-bar { display: none; }
 }
 .premium-contact a { color: var(--text-navy); font-weight: 700; }
 
-/* Po policzeniu karta scenariusza pokazuje tylko wynik z linkiem do poprawy. */
-.scenario .gap-edit {
-  display: none;
-  margin: 0 17px 14px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 600 13.5px/1.4 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
-  color: var(--text-navy);
-  text-decoration: underline;
-  cursor: pointer;
-}
-.scenario.is-calc .gap-edit { display: inline-block; }
+/* Po policzeniu karta scenariusza pokazuje tylko wynik. */
 .scenario.is-calc .scenario-body { display: none; }
 
 .scenario-stats {
@@ -3597,6 +3585,37 @@ body.intro-open .topbar { display: none; }
   text-transform: uppercase;
   color: var(--gold-deep);
 }
+
+/* Podpis cytatu na ciemnym tle potrzebuje jaśniejszego złota. */
+html[data-theme="dark"] .welcome-quote footer,
+html[data-theme="dark"] .closing-quote footer,
+html[data-theme="dark"] .quote-card-src { color: var(--gold); }
+
+/* ---------- Moduł 3: cytat po prawej, wynik bez edycji ---------- */
+
+.module-head-main { min-width: 0; }
+.module-head.has-quote .welcome-quote { margin-top: 0; max-width: none; }
+
+/* Etykieta lat nie łamie się na dwie linie w wąskiej kolumnie. */
+.year-help summary { white-space: nowrap; }
+
+/* Po sprawdzeniu ochrony nie ma czego poprawiać: zostają scenariusze,
+   ich tytuły i kwoty „Tyle brakuje do spokoju”. */
+.gap-card.is-result .variant-scope,
+.gap-card.is-result .variant-hint,
+.gap-card.is-result .variant-add,
+.gap-card.is-result .form-actions { display: none; }
+
+.gap-card.is-result .scenario header p,
+.gap-card.is-result .scenario header .scenario-stats,
+.gap-card.is-result .scenario .gap-box p { display: none; }
+
+.gap-card.is-result .scenario-grid {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.gap-card.is-result .scenario.locked { display: none; }
+.gap-card.is-result .scenario header { padding: 18px 17px 16px; }
+.gap-card.is-result .scenario .gap-box { padding-top: 16px; }
 
 /* =========================================================
    Kafle modułów: pytanie wypełnia kafelek, treść po najechaniu

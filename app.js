@@ -1684,6 +1684,12 @@
       /* Zakres zmienia się razem ze scenariuszem, więc blokady pól
          muszą pójść za nim. */
       setLock();
+      /* Po sprawdzeniu przełączanie scenariuszy pokazuje tylko wyniki:
+         karty zostają bez pól do wpisywania. */
+      if (shown) {
+        scenarios.forEach((sc) => sc.classList.toggle("is-calc", isOn(sc.dataset.scenario)));
+        syncResultView();
+      }
     }
 
     if (variantAdd) {
@@ -1794,6 +1800,7 @@
       const active = scenarios.filter((sc) => isOn(sc.dataset.scenario));
       const allDone = active.length > 0 && active.every((sc) => sc.classList.contains("is-calc"));
       gapCard.classList.toggle("is-result", allDone);
+      alignHeads();
     }
 
     /* Po policzeniu karta chowa pola, zostawia wynik i link do poprawy danych. */
@@ -1801,24 +1808,32 @@
       scenarios.forEach((sc) => {
         sc.classList.toggle("is-calc", isOn(sc.dataset.scenario));
       });
-      /* Wynik jest na ekranie, więc przycisk nie ma czego jeszcze policzyć.
-         Wraca razem z polami przy „Popraw dane”. */
+      /* Wynik jest na ekranie, więc przycisk nie ma czego jeszcze policzyć. */
       button.hidden = true;
+      /* Prognoza i pola to część edycji: po sprawdzeniu zostają tylko
+         scenariusze do przełączania i kwoty. */
+      const forecastCard = $("#gap-forecast") ? $("#gap-forecast").closest(".card") : null;
+      if (forecastCard) forecastCard.style.display = "none";
       syncResultView();
     }
 
-    scenarios.forEach((sc) => {
-      const edit = $(".gap-edit", sc);
-      if (edit) {
-        edit.addEventListener("click", () => {
-          sc.classList.remove("is-calc");
-          button.hidden = false;
-          syncResultView();
-          const first = $(".scenario-body input", sc);
-          if (first) first.focus({ preventScroll: true });
-          sc.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
-      }
+    /* „Na ile lat…” musi stać na jednej wysokości we wszystkich kolumnach,
+       dlatego nagłówki kart wyrównujemy do najwyższego. Po sprawdzeniu
+       nagłówki zostają tylko z tytułem, więc wyrównanie znika. */
+    let alignTimer = 0;
+    function alignHeads() {
+      if (!gapCard) return;
+      const heads = scenarios.map((sc) => $("header", sc)).filter(Boolean);
+      heads.forEach((head) => { head.style.minHeight = ""; });
+      if (gapCard.classList.contains("is-result")) return;
+      const visible = heads.filter((head) => head.offsetParent !== null);
+      const tallest = visible.reduce((max, head) => Math.max(max, head.offsetHeight), 0);
+      if (tallest > 0) visible.forEach((head) => { head.style.minHeight = tallest + "px"; });
+    }
+    $$(".scenario-stats").forEach((details) => details.addEventListener("toggle", alignHeads));
+    window.addEventListener("resize", () => {
+      clearTimeout(alignTimer);
+      alignTimer = setTimeout(alignHeads, 120);
     });
 
     function resetScenario(sc) {
@@ -2108,18 +2123,17 @@
     const premiumContact = $("#premium-contact");
     if (premiumBtn && premiumContact) {
       premiumBtn.addEventListener("click", () => {
-        const open = premiumContact.hidden;
-        premiumContact.hidden = !open;
-        premiumBtn.setAttribute("aria-expanded", String(open));
-        premiumBtn.textContent = open
-          ? "Ukryj kontakt do doradcy"
-          : "Policz składkę dla mojej luki →";
+        /* Kontakt jest już na ekranie, więc przycisk nie ma czego otwierać. */
+        premiumContact.hidden = false;
+        premiumBtn.hidden = true;
       });
     }
 
     applyVariantScope(variants[activeVariant].scope);
     setLock();
     renderVariantTabs();
+    alignHeads();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignHeads);
   }
 
   /* =========================================================
