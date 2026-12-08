@@ -2238,9 +2238,13 @@
     const premiumContact = $("#premium-contact");
     if (premiumBtn && premiumContact) {
       premiumBtn.addEventListener("click", () => {
-        /* Kontakt jest już na ekranie, więc przycisk nie ma czego otwierać. */
+        /* Po kliknięciu zostaje sam komunikat: składka po ukończeniu planu
+           i przejście do modułu 4. Żadnych danych kontaktowych na tym etapie. */
+        const text = $(".premium-text", premiumBtn.closest(".premium-ask"));
+        if (text) text.hidden = true;
         premiumContact.hidden = false;
         premiumBtn.hidden = true;
+        premiumContact.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }
 
@@ -4599,6 +4603,89 @@
     return lines.join("\n");
   }
 
+  /* Po gotowym planie widać przycisk „Oblicz składkę”. Panel zbiera wygodną
+     formę rozmowy: telefon, spotkanie online albo oddzwonienie w wybranym oknie.
+     Kwoty nie liczymy, bo zależy od oceny ryzyka przy wniosku. */
+  function initPlanPremium() {
+    const btn = $("#plan-premium-btn");
+    const panel = $("#plan-premium");
+    if (!btn || !panel) return;
+
+    const form = $("#plan-premium-form");
+    const title = $("#plan-premium-form-title");
+    const dayEl = $("#plan-premium-day");
+    const windowEl = $("#plan-premium-window");
+    const send = $("#plan-premium-send");
+    const msg = $("#plan-premium-msg");
+    const mailCard = $("#plan-premium-mail");
+    let mode = "call";
+
+    /* Wiadomość do doradcy zabiera gotowe podsumowanie planu, więc klient
+       nie musi przepisywać kwot. Adres zmienisz w jednym miejscu. */
+    if (mailCard) {
+      mailCard.addEventListener("click", () => {
+        const subject = encodeURIComponent("Prośba o wyliczenie składki");
+        const body = encodeURIComponent("Dzień dobry, proszę o wyliczenie składki do mojego planu spokoju.\n\n" + planMessage());
+        mailCard.href = `mailto:kontakt@planspokoju.pl?subject=${subject}&body=${body}`;
+        track("plan_premium_mail");
+      });
+    }
+
+    if (dayEl) {
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      dayEl.min = today;
+      dayEl.value = today;
+    }
+
+    btn.addEventListener("click", () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      if (!open) return;
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+      track("plan_premium_open");
+    });
+
+    $$("[data-premium-form]", panel).forEach((card) => {
+      card.addEventListener("click", () => {
+        mode = card.dataset.premiumForm === "online" ? "online" : "call";
+        if (title) title.textContent = mode === "online" ? "Spotkanie online" : "Kontakt telefoniczny";
+        if (form) {
+          form.hidden = false;
+          form.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (msg) {
+          msg.hidden = true;
+          msg.textContent = "";
+        }
+      });
+    });
+
+    if (send) send.addEventListener("click", () => {
+      const day = dayEl ? dayEl.value : "";
+      if (!day) {
+        if (msg) {
+          msg.hidden = false;
+          msg.textContent = "Wybierz dzień, w którym masz chwilę na rozmowę.";
+        }
+        if (dayEl) dayEl.focus();
+        return;
+      }
+      const slot = windowEl ? windowEl.value : "";
+      const pretty = new Date(day + "T12:00:00").toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" });
+      const kind = mode === "online" ? "spotkanie online" : "kontakt telefoniczny";
+      const gapLine = store.data.gap ? ` Moja luka to ${money(store.data.gap.capitalGap)}.` : "";
+      const body = encodeURIComponent(`Dzień dobry, proszę o ${kind} w sprawie mojego planu spokoju. Pasuje mi ${pretty}, między ${slot}.` + gapLine);
+      window.location.href = `sms:+48510464331?body=${body}`;
+      if (msg) {
+        msg.hidden = false;
+        msg.textContent = `Termin: ${pretty}, ${slot}. Otworzyliśmy gotową wiadomość do doradcy: 510 464 331. Wysyłasz ją sam. Jeśli się nie otworzyła, zadzwoń pod ten numer i podaj termin.`;
+      }
+      track("plan_premium_request", { mode, day, slot });
+    });
+  }
+
   function initContactAfter() {
     const host = $("#capacity-result");
     if (!host || $(".contact-after", host)) return;
@@ -4823,6 +4910,7 @@
     initCostBubble();
     initTrustBubble();
     initAdvisorDossier();
+    initPlanPremium();
     initQuick();
     initCodeRestore();
     initContactAfter();

@@ -2454,6 +2454,7 @@ body.welcome-open .priority-bar { display: none; }
   color: var(--teal-dark);
 }
 .premium-contact a { color: var(--text-navy); font-weight: 700; }
+.premium-contact a.btn { color: #ffffff; }
 
 /* Po policzeniu karta scenariusza pokazuje tylko wynik. */
 .scenario.is-calc .scenario-body { display: none; }
@@ -2464,9 +2465,12 @@ body.welcome-open .priority-bar { display: none; }
   background: var(--card);
 }
 /* Statystyki siedzą w nagłówku karty, tuż pod nazwą sytuacji. */
+/* „Zobacz statystyki” stoją w jednej linii we wszystkich kartach: nagłówek
+   zajmuje wolną wysokość karty, a odnośnik trzyma się jego dolnej krawędzi. */
+.scenario header { display: flex; flex-direction: column; flex: 1 1 auto; }
 .scenario header .scenario-stats {
-  margin-top: 6px;
-  padding: 0;
+  margin-top: auto;
+  padding: 6px 0 0;
   border-top: 0;
   background: none;
 }
@@ -3701,6 +3705,39 @@ body.intro-open .topbar { display: none; }
 .plan-number span { font-size: 13.5px; color: #cfdae7; }
 .plan-sentence { max-width: 60ch; margin: 0; font-size: 15.5px; line-height: 1.5; color: #e6eef7; }
 .plan-action { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
+
+/* Panel składki po gotowym planie: kontakt i termin rozmowy zamiast kwoty. */
+.plan-premium {
+  justify-self: stretch; width: 100%;
+  margin-top: 18px; padding: 18px 20px;
+  border: 1px solid #f0c987; border-left: 4px solid var(--gold); border-radius: 6px;
+  background: var(--paper-2); color: var(--ink); text-align: left;
+}
+.plan-premium-kicker {
+  font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text-gold);
+}
+.plan-premium h3 { margin-top: 6px; font-size: 19px; color: var(--ink); }
+.plan-premium > p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); max-width: 72ch; }
+.plan-premium-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
+.plan-premium-opt {
+  display: block; width: 100%; text-align: left; font: inherit;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none;
+}
+.plan-premium-opt b { display: block; font-size: 14.5px; font-weight: 700; color: var(--text-navy); }
+.plan-premium-opt span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.plan-premium-opt:hover { border-color: var(--gold); }
+.plan-premium-form { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.plan-premium-form-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+.plan-premium-form-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.plan-premium-form-row label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.plan-premium-form-row input, .plan-premium-form-row select {
+  font: inherit; font-size: 14px; padding: 9px 11px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink);
+}
+.plan-premium-form .btn { margin-top: 12px; }
+.plan-premium-msg { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
 .plan-action span { font-size: 12.5px; color: #b9c7da; }
 .plan-more { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .16); }
 .plan-more > summary {

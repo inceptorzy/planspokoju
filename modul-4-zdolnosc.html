@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 4: Czy dostaniesz ochronę | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=178">
+<link rel="stylesheet" href="styles.css?v=179">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -326,7 +326,51 @@
           <p class="plan-sentence" id="plan-sentence"></p>
           <div class="plan-action">
             <a class="btn accent" href="tel:+48510464331">Omów wynik z doradcą: 510 464 331</a>
+            <button class="btn ghost" type="button" id="plan-premium-btn" aria-controls="plan-premium" aria-expanded="false">Oblicz składkę →</button>
             <span>Krótka rozmowa, bez zobowiązań.</span>
+          </div>
+
+          <div class="plan-premium" id="plan-premium" hidden>
+            <p class="plan-premium-kicker">Składka i kontakt</p>
+            <h3>Składkę policzy doradca, na podstawie tego planu.</h3>
+            <p>
+              Składka zależy od wieku, stanu zdrowia i zakresu, więc kwota podana tutaj
+              byłaby zgadywaniem. Wybierz wygodną formę rozmowy, a doradca wróci z konkretną kwotą.
+            </p>
+            <div class="plan-premium-grid">
+              <a class="plan-premium-opt" href="tel:+48510464331">
+                <b>Telefon</b>
+                <span>Zadzwoń teraz: 510 464 331. Rozmowa bezpłatna i bez zobowiązań.</span>
+              </a>
+              <button class="plan-premium-opt" type="button" data-premium-form="online">
+                <b>Spotkanie online</b>
+                <span>Wybierz dzień i godzinę rozmowy wideo.</span>
+              </button>
+              <button class="plan-premium-opt" type="button" data-premium-form="call">
+                <b>Kontakt o wybranej godzinie</b>
+                <span>Doradca oddzwoni w wybranym oknie.</span>
+              </button>
+              <a class="plan-premium-opt" id="plan-premium-mail" href="mailto:kontakt@planspokoju.pl">
+                <b>E-mail</b>
+                <span>Napisz do doradcy z prośbą o wyliczenie składki.</span>
+              </a>
+            </div>
+            <div class="plan-premium-form" id="plan-premium-form" hidden>
+              <p class="plan-premium-form-title" id="plan-premium-form-title">Kontakt telefoniczny</p>
+              <div class="plan-premium-form-row">
+                <label>Dzień <input type="date" id="plan-premium-day"></label>
+                <label>Godzina <select id="plan-premium-window">
+                  <option>8:00–10:00</option>
+                  <option>10:00–12:00</option>
+                  <option>12:00–14:00</option>
+                  <option>14:00–16:00</option>
+                  <option>16:00–18:00</option>
+                  <option>18:00–20:00</option>
+                </select></label>
+              </div>
+              <button class="btn accent" type="button" id="plan-premium-send">Wyślij prośbę →</button>
+              <p class="plan-premium-msg" id="plan-premium-msg" role="status" hidden></p>
+            </div>
           </div>
         </div>
 
@@ -508,6 +552,6 @@
 
 <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
 
-<script src="app.js?v=197"></script>
+<script src="app.js?v=198"></script>
 </body>
 </html>
