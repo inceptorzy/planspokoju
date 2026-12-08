@@ -1301,6 +1301,15 @@
       });
     }
 
+    /* Tryb jednej sumy: po pokazaniu kwoty wynik jest pierwszy na ekranie,
+       a nagłówek modułu, formularz i panel z sumą schodzą. Wracają dopiero po
+       „Rozbij kwotę na kategorie”. */
+    function applyResultMode() {
+      document.body.classList.toggle("exp-result", lumpMode && !result.hidden);
+    }
+    new MutationObserver(applyResultMode).observe(result, { attributes: true, attributeFilter: ["hidden"] });
+    applyResultMode();
+
     form.addEventListener("input", (e) => {
       const input = e.target;
       if (!(input instanceof HTMLInputElement)) return;

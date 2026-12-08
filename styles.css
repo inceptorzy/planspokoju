@@ -710,6 +710,12 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 /* ---------- Moduł 2: wydatki ---------- */
 
 .exp-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr); gap: 24px; align-items: start; }
+
+/* Tryb jednej sumy po pokazaniu kwoty: nic nie stoi nad wynikiem, więc ekran
+   zaczyna się od kwoty. Tabele wracają po „Rozbij kwotę na kategorie”. */
+body.exp-result .module-head,
+body.exp-result .exp-layout { display: none; }
+body.exp-result #expenses-result { margin-top: 0; }
 .exp-form { display: grid; gap: 16px; }
 
 .exp-cat { border: 1px solid var(--line); border-radius: 6px; background: var(--card); overflow: hidden; }
