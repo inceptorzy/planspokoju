@@ -3134,6 +3134,39 @@
       </div>`;
   }
 
+  /* Kafelek na komputerze odsłania treść po najechaniu myszą. Na dotyku,
+     gdzie najechania nie ma, pierwsze dotknięcie rozwija treść w miejscu,
+     a dopiero drugie wchodzi do modułu. */
+  function initTiles() {
+    const tiles = $$("[data-tile]");
+    if (!tiles.length) return;
+    const touch = window.matchMedia("(hover: none), (max-width: 720px)");
+    if (!touch.matches) return;
+
+    tiles.forEach((tile) => {
+      const body = $(".tile-body", tile);
+      if (!body) return;
+      if (!body.id) body.id = "tile-body-" + (tile.dataset.tile || "x");
+      tile.setAttribute("aria-controls", body.id);
+      tile.setAttribute("aria-expanded", "false");
+
+      tile.addEventListener("click", (event) => {
+        /* Enter i spacja to klawiatura: tam od razu przechodzimy dalej. */
+        if (event.detail === 0) return;
+        if (tile.classList.contains("is-open")) return;
+        event.preventDefault();
+        tiles.forEach((other) => {
+          if (other === tile) return;
+          other.classList.remove("is-open");
+          other.setAttribute("aria-expanded", "false");
+        });
+        tile.classList.add("is-open");
+        tile.setAttribute("aria-expanded", "true");
+        tile.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+  }
+
   /* =========================================================
      Start
      ========================================================= */
@@ -4390,6 +4423,7 @@
     initTheme();
     paintGender();
     initAccordion();
+    initTiles();
     initWelcome();
     renderPriorities();
     initCallBar();

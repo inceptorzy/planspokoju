@@ -3516,3 +3516,94 @@ body.intro-open .topbar { display: none; }
 .events-panel table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 12.5px; }
 .events-panel th, .events-panel td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); }
 .events-panel th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* =========================================================
+   Kafle modułów: pytanie wypełnia kafelek, treść po najechaniu
+   ========================================================= */
+
+.tile { min-height: clamp(210px, 19vw, 280px); }
+
+/* Pytanie jest jedyną treścią kafelka, dopóki ktoś nie najedzie na niego
+   myszą: duża litera zamiast czterech warstw drobnego tekstu. */
+.tile-q {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2px;
+  text-align: center;
+  font-size: clamp(26px, 2.85vw, 38px);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -.005em;
+  color: var(--text-navy);
+  text-wrap: balance;
+  transition: opacity .18s ease;
+}
+
+/* Obecna treść kafelka leży na wierzchu pytania i pojawia się dopiero
+   po najechaniu myszą albo po wejściu klawiaturą. */
+.tile-body {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column;
+  padding: inherit;
+  background: var(--card);
+  opacity: 0; visibility: hidden;
+  transition: opacity .18s ease;
+}
+
+.tile.is-locked .tile-body { background: var(--paper-2); }
+
+.tile:hover .tile-body,
+.tile:focus .tile-body,
+.tile:focus-within .tile-body { opacity: 1; visibility: visible; }
+
+.tile:hover .tile-q,
+.tile:focus .tile-q,
+.tile:focus-within .tile-q { opacity: 0; }
+
+/* Podpowiedź dla dotyku. Na komputerze nie ma czego dotykać. */
+.tile-hint { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-q, .tile-body { transition: none; }
+}
+
+/* Telefon i tablet: najechania nie ma, więc pierwsze dotknięcie rozwija
+   treść w kafelku, a drugie wchodzi do modułu. */
+@media (hover: none), (max-width: 720px) {
+  .tile { min-height: 0; }
+
+  .tile-q {
+    min-height: clamp(140px, 36vw, 180px);
+    font-size: clamp(21px, 6vw, 29px);
+  }
+
+  .tile-body {
+    position: static;
+    opacity: 1; visibility: visible;
+    padding: 0;
+    background: transparent;
+    display: none;
+  }
+
+  .tile.is-locked .tile-body { background: transparent; }
+
+  .tile.is-open .tile-body { display: flex; }
+
+  .tile.is-open .tile-q {
+    min-height: 0;
+    padding-bottom: 2px;
+    font-size: clamp(19px, 5.2vw, 24px);
+  }
+
+  .tile-hint {
+    display: block;
+    margin-top: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--teal-dark);
+  }
+
+  .tile.is-open .tile-hint { display: none; }
+}
