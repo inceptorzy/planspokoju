@@ -2342,13 +2342,6 @@ body.welcome-open .priority-bar { display: none; }
 }
 .welcome-quote cite { font-style: normal; }
 
-/* Cytat w nagłówku modułu: ta sama kreska co na powitaniu, mniejszy oddech. */
-.module-head .welcome-quote {
-  margin: 16px 0 0;
-  max-width: 62ch;
-}
-.module-head .welcome-quote p { font-size: clamp(15px, 1.4vw, 17.5px); }
-.module-head .welcome-quote footer { margin-top: 6px; }
 
 /* ---------- Zamknięcie modułu 4: umowa wstępna i trzy pytania ---------- */
 /* Krótka agenda rozmowy: czas, role, brak decyzji na miejscu. */
@@ -3563,6 +3556,55 @@ body.intro-open .topbar { display: none; }
 
 @media (max-width: 860px) {
   .module-head.has-quote { grid-template-columns: 1fr; }
+}
+
+/* ---------- Cytaty: jedna ramka na każdej stronie ---------- */
+
+/* Każdy cytat dostaje ten sam prostokąt: złota krawędź u góry, ramka,
+   kursywa i podpis w wersalikach pod kreską. Dzięki temu nie ginie między
+   akapitami, a wszystkie cytaty czyta się tak samo. */
+.welcome-quote,
+.closing-quote,
+.quote-card {
+  padding: 16px 20px 18px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  border-radius: 6px;
+  background: var(--card);
+  text-align: left;
+}
+
+.welcome-quote,
+.closing-quote {
+  margin: 22px 0 0;
+  max-width: 62ch;
+}
+
+.closing-quote { margin-left: auto; margin-right: auto; max-width: 52ch; }
+.quote-card { margin: 0; max-width: none; }
+
+.welcome-quote p,
+.closing-quote p,
+.quote-card-pl {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.45;
+  color: var(--text-navy);
+}
+
+.welcome-quote footer,
+.closing-quote footer,
+.quote-card-src {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
 }
 
 /* =========================================================
