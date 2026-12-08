@@ -3039,6 +3039,10 @@ body.welcome-open .priority-bar { display: none; }
   .priority-list li { font-size: 12px; padding: 3px 9px; }
 }
 
+/* Nagłówek na stronie głównej: pytanie „Od czego zaczniesz?” zaczyna nową linię,
+   niezależnie od szerokości ekranu. */
+.hero h1 .hero-h1-line { display: block; }
+
 /* Na wąskim telefonie chipsy idą w jednym rzędzie z przewijaniem w bok,
    żeby pasek nie zjadał wysokości ekranu. Prawa krawędź jest przygaszona,
    więc widać, że jest jeszcze coś dalej. */
