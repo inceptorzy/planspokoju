@@ -2031,14 +2031,15 @@
         } else {
           const diff = value - pct;
           forecast.hidden = false;
-          /* Prognoza i wynik bez oceniania: pokazujemy obie liczby i tłumaczymy
-             różnicę, zostawiając wniosek klientowi. */
+          /* Prognoza i wynik bez oceniania: pokazujemy obie liczby i tłumaczymy,
+             skąd może brać się różnica, zostawiając wniosek klientowi. Samej
+             różnicy w punktach nie podajemy: liczby stoją obok siebie. */
           const line = `<b>Twoja prognoza: ${value}%. Wynik: ${pct}%.</b>`;
           forecast.innerHTML = Math.abs(diff) < 5
-            ? `${line} Blisko, wyczucie szło w dobrym kierunku.`
+            ? `${line}<br>Blisko, wyczucie szło w dobrym kierunku.`
             : diff > 0
-              ? `${line} Różnica ${Math.abs(diff)} punktów. Część ochrony mogła się w międzyczasie skończyć albo suma jest niższa, niż pamiętamy.`
-              : `${line} Różnica ${Math.abs(diff)} punktów. Część ochrony bywa ukryta w umowach grupowych i dodatkach, o których łatwo zapomnieć.`;
+              ? `${line}<br>Część ochrony mogła się w międzyczasie skończyć albo suma jest niższa, niż pamiętamy.`
+              : `${line}<br>Część ochrony bywa ukryta w umowach grupowych i dodatkach, o których łatwo zapomnieć.`;
         }
       }
 
