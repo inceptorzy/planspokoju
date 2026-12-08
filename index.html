@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
 <meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=174">
+<link rel="stylesheet" href="styles.css?v=175">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -38,6 +38,11 @@
       <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Ocena</a>
     </nav>
     <a class="topbar-plan" href="modul-4-zdolnosc.html#plan" id="topbar-plan" hidden>Zobacz Twój plan →</a>
+    <div class="topbar-progress" aria-label="Twój postęp">
+      <div class="track" id="progress-track" role="progressbar" aria-label="Ukończone moduły" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="progress-fill"></i></div>
+      <span class="pct" id="progress-pct" aria-live="polite">0 z 4 modułów</span>
+      <span class="eta" id="progress-eta">około 15 do 20 minut</span>
+    </div>
     <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false" aria-label="Włącz tryb ciemny" title="Włącz tryb ciemny">
       <span class="tt-icon" aria-hidden="true">☾</span><span class="tt-text">Tryb ciemny</span>
     </button>
@@ -176,26 +181,9 @@
           a pozostałe zostaw na później. Bez konta i bez zobowiązań.
         </p>
         <div class="hero-actions">
+          <button class="risk-drawer-btn" type="button" data-drawer-open="how-drawer" aria-controls="how-drawer" aria-expanded="false">Jak to działa</button>
           <button class="btn ghost" type="button" id="start-over" hidden>Zacznij od początku</button>
         </div>
-        <div class="progress-strip">
-          <b>Twój postęp</b>
-          <div class="track" id="progress-track" role="progressbar" aria-label="Ukończone moduły" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="progress-fill"></i></div>
-          <span class="pct" id="progress-pct" aria-live="polite">0 z 4 modułów</span>
-          <span class="eta" id="progress-eta">około 15 do 20 minut</span>
-        </div>
-
-        <details class="bmi-caveat how-it-works">
-          <summary>Jak to działa?</summary>
-          <p>
-            Każdy krok kończy się konkretnym wynikiem: lista Twoich czynników ryzyka,
-            kwota miesięcznych potrzeb, luka w ochronie w złotówkach i Twoja
-            zdolność ubezpieczeniowa.
-          </p>
-          <p>
-            Możesz przerwać w dowolnym miejscu i wrócić tam, gdzie skończysz.
-          </p>
-        </details>
       </div>
 
       <div class="tile-grid">
@@ -374,6 +362,18 @@
       </div>
     </div>
   </section>
+
+  <aside class="risk-drawer" id="how-drawer" aria-labelledby="how-drawer-title" aria-hidden="true">
+    <div class="risk-drawer-head">
+      <p class="eyebrow">Jak to działa</p>
+      <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Jak to działa">×</button>
+    </div>
+    <h2 id="how-drawer-title">Jak to działa</h2>
+    <p class="risk-drawer-lead">Każdy krok kończy się konkretnym wynikiem: lista Twoich czynników ryzyka, kwota miesięcznych potrzeb, luka w ochronie w złotówkach i Twoja zdolność ubezpieczeniowa.</p>
+    <p class="risk-drawer-lead">Możesz przerwać w dowolnym miejscu i wrócić tam, gdzie skończysz.</p>
+  </aside>
+
+  <div class="risk-drawer-backdrop" data-drawer-backdrop hidden></div>
 </main>
 
 <footer class="foot">
