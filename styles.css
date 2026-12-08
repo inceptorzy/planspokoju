@@ -3962,6 +3962,14 @@ html.drawer-open { overflow: hidden; }
 .m1-drawer .source-line { margin-top: 14px; }
 .m1-drawer .source-line a { white-space: nowrap; }
 
+.m1-drawer .source-list {
+  margin-top: 16px;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.m1-drawer .source-list a { text-decoration: underline; text-underline-offset: 2px; }
+
 .risk-drawer-backdrop {
   position: fixed;
   inset: 0;
