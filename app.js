@@ -482,7 +482,7 @@
   const DEPENDS = {
     3: {
       on: 2,
-      text: "<b>Ten krok liczy z miesięcznych wydatków z modułu 2.</b> Możesz go wypełnić teraz, a wydatki uzupełnić po drodze.",
+      text: "<b>Ten krok liczy z miesięcznych wydatków z modułu 2.</b> Najpierw policz wydatki, a potem wróć tutaj: bez tej kwoty nie policzymy ochrony.",
     },
   };
 
@@ -1742,21 +1742,34 @@
        tylko wtedy, gdy aktywny scenariusz obejmuje bliskich. */
     const isOn = (id) => (id === "death" ? currentScope() === "family" : true);
 
-    if (store.data.expensesTotal) exp.value = inputMoney(store.data.expensesTotal);
+    /* Kwota wydatków pochodzi wyłącznie z modułu 2. Ekran startowy daje tylko
+       szacunek, który nie zastępuje pełnej listy wydatków, więc bez wyniku
+       modułu 2 pole czeka zablokowane, z linkiem do uzupełnienia. */
+    const expensesReady = (store.data.expensesTotal || 0) > 0;
+    const expSource = $("#exp-source");
+    if (expensesReady) {
+      exp.value = inputMoney(store.data.expensesTotal);
+    } else {
+      exp.value = "";
+      exp.disabled = true;
+      if (expSource) {
+        expSource.innerHTML = 'Kwoty jeszcze nie ma. <a href="modul-2-wydatki.html">Uzupełnij moduł 2: wydatki</a>, a wrócimy tu z gotową kwotą.';
+      }
+    }
 
-    /* Trzy liczby z szybkiego wyniku przenosimy do środka, ale nie oznaczamy
-       modułu 2 jako ukończonego: to szacunek, nie pełna lista wydatków. */
+    /* Z szybkiego wyniku przenosimy oszczędności i ochronę: to dane klienta,
+       nie szacunek wydatków. Kwota wydatków zostaje z modułu 2. */
     const quick = store.data.quick;
     if (quick) {
-      if (!store.data.expensesTotal && quick.expenses) exp.value = inputMoney(quick.expenses);
       if (quick.savings && !sav.value) sav.value = inputMoney(quick.savings);
       const illCover = $("#c-ill");
       if (quick.coverage && illCover && !illCover.value) illCover.value = inputMoney(quick.coverage);
     }
 
+    /* Wynik wraca tylko wtedy, gdy jest na czym go oprzeć: bez wydatków
+       z modułu 2 nie ma czego pokazywać. */
     const savedGap = store.data.gap;
-    if (savedGap) {
-      if (savedGap.expenses) exp.value = inputMoney(savedGap.expenses);
+    if (savedGap && expensesReady) {
       if (savedGap.savings != null) sav.value = inputMoney(savedGap.savings);
       if (savedGap.loan != null) loan.value = inputMoney(savedGap.loan);
       /* Starsze zapisy nie mają zakresu w scenariuszu, więc bierzemy go
@@ -2072,6 +2085,11 @@
     [exp, sav, loan].forEach((el) => el.addEventListener("input", calc));
 
     button.addEventListener("click", () => {
+      if (!expensesReady) {
+        msg.hidden = false;
+        msg.textContent = "Najpierw uzupełnij moduł 2: wydatki. Bez tej kwoty nie policzymy ochrony.";
+        return;
+      }
       if (num(exp.value) <= 0) {
         msg.hidden = false;
         msg.textContent = "Wpisz miesięczne wydatki, aby policzyć ochronę.";
@@ -4290,6 +4308,77 @@
     });
   }
 
+  /* ---------- Ryzyka z modułu 1 w module 3 ---------- */
+
+  /* Ten sam zestaw nazwanych czynników, który klient widział w module 1,
+     wraca przy poważnym zachorowaniu. Panel wysuwa się z lewej strony, bo
+     w kolumnie scenariusza nie ma na niego miejsca. */
+  function initRiskDrawer() {
+    const drawer = $("#risk-drawer");
+    const openBtn = $("#risk-drawer-open");
+    const closeBtn = $("#risk-drawer-close");
+    const backdrop = $("#risk-drawer-backdrop");
+    if (!drawer || !openBtn) return;
+
+    const list = $("#risk-drawer-list");
+    const lead = $("#risk-drawer-lead");
+    const risk = store.data.risk;
+    const seen = {};
+    const items = [];
+
+    const add = (factor) => {
+      if (!factor || !factor.key || seen[factor.key]) return;
+      seen[factor.key] = true;
+      items.push(factor);
+    };
+
+    if (risk && Array.isArray(risk.groups)) {
+      risk.groups.forEach((group) => (group.factors || []).forEach(add));
+    } else if (risk && Array.isArray(risk.factors)) {
+      risk.factors.forEach((key) => add(Object.assign({ key }, RISK_FACTORS[key])));
+    }
+
+    if (items.length) {
+      if (lead) {
+        lead.textContent = "Moduł 1 zapisał, co u Ciebie zwiększa ryzyko. Te same czynniki dotyczą poważnego zachorowania, dla którego liczysz lukę.";
+      }
+      if (list) {
+        list.innerHTML = items.map((factor) =>
+          `<li><b>${factor.label}</b>${factor.head ? `<span>${factor.head}</span>` : ""}</li>`).join("");
+      }
+    } else {
+      if (lead) {
+        lead.textContent = "Nie mamy jeszcze Twoich czynników z modułu 1. Wypełnij ankietę ryzyka, a ta lista pokaże, co u Ciebie działa.";
+      }
+      if (list) list.innerHTML = "";
+    }
+
+    const open = () => {
+      drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden", "false");
+      openBtn.setAttribute("aria-expanded", "true");
+      if (backdrop) backdrop.hidden = false;
+      document.documentElement.classList.add("drawer-open");
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    };
+
+    const close = (returnFocus) => {
+      drawer.classList.remove("is-open");
+      drawer.setAttribute("aria-hidden", "true");
+      openBtn.setAttribute("aria-expanded", "false");
+      if (backdrop) backdrop.hidden = true;
+      document.documentElement.classList.remove("drawer-open");
+      if (returnFocus) openBtn.focus({ preventScroll: true });
+    };
+
+    openBtn.addEventListener("click", open);
+    if (closeBtn) closeBtn.addEventListener("click", () => close(true));
+    if (backdrop) backdrop.addEventListener("click", () => close(true));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && drawer.classList.contains("is-open")) close(true);
+    });
+  }
+
   function initCodeRestore() {
     const btn = $("#import-code");
     if (!btn) return;
@@ -4528,6 +4617,7 @@
     if (page === "risk") initRisk();
     if (page === "expenses") initExpenses();
     if (page === "gap") initGap();
+    if (page === "gap") initRiskDrawer();
     if (page === "capacity") initCapacity();
     if (page === "cost") initCost();
     if (page === "cost") initFamilyPlan();

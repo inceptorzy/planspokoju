@@ -3889,6 +3889,79 @@ html[data-theme="dark"] .quote-card-src { color: var(--gold); }
 .gap-card.is-result .scenario header { padding: 18px 17px 16px; }
 .gap-card.is-result .scenario .gap-box { padding-top: 16px; }
 
+/* ---------- Moduł 3: wysuwane ryzyka z modułu 1 ---------- */
+
+/* Przycisk stoi w kolumnie „Poważne zachorowanie”, bo tam wracają nazwane
+   czynniki z ankiety ryzyka. */
+.risk-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--teal-dark);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.risk-drawer-btn::after { content: "→"; }
+.risk-drawer-btn:hover { border-color: var(--navy); color: var(--text-navy); }
+.risk-drawer-btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
+
+/* Panel wysuwa się z lewej krawędzi ekranu nad treścią modułu. */
+.risk-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 130;
+  width: min(400px, 92vw);
+  padding: 26px 24px 32px;
+  background: var(--card);
+  border-right: 3px solid var(--gold);
+  box-shadow: 18px 0 40px rgba(0, 20, 40, .22);
+  transform: translateX(-104%);
+  visibility: hidden;
+  overflow-y: auto;
+  transition: transform .28s ease, visibility .28s;
+}
+.risk-drawer.is-open { transform: none; visibility: visible; }
+html.drawer-open { overflow: hidden; }
+.risk-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(0, 20, 40, .42);
+}
+.risk-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.risk-drawer-close {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.risk-drawer-close:hover { background: var(--line); color: var(--text-navy); }
+.risk-drawer h2 { margin: 14px 0 0; font-size: clamp(22px, 2.4vw, 27px); color: var(--text-navy); }
+.risk-drawer-lead { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.risk-drawer-list { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.risk-drawer-list li { padding: 11px 14px; border-left: 3px solid var(--navy); border-radius: 0 4px 4px 0; background: var(--card-2); }
+.risk-drawer-list b { display: block; font-size: 13.5px; color: var(--text-navy); }
+.risk-drawer-list span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.risk-drawer-note { margin: 18px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.risk-drawer-link { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--teal-dark); text-decoration: none; border-bottom: 1px solid currentColor; }
+
+@media (prefers-reduced-motion: reduce) { .risk-drawer { transition: none; } }
+
 /* =========================================================
    Kafle modułów: pytanie wypełnia kafelek, treść po najechaniu
    ========================================================= */

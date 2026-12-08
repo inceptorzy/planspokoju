@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 3: Czy wiesz, na jak długo wystarczy Twoja ochrona | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=158">
+<link rel="stylesheet" href="styles.css?v=159">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -82,7 +82,7 @@
       <div class="card gap-card" style="margin-top:30px">
         <div class="calc-section calc-situation">
           <h2>Twoja sytuacja</h2>
-          <span class="hint">Wspólne dla wszystkich sytuacji. Kwotę wydatków przenieśliśmy z modułu 2.</span>
+          <span class="hint" id="exp-source">Wspólne dla wszystkich sytuacji. Kwotę wydatków przenieśliśmy z modułu 2.</span>
           <div class="field-grid">
             <div class="field">
               <label for="exp">Miesięczne wydatki do zabezpieczenia</label>
@@ -134,6 +134,7 @@
                 <h3>Poważne zachorowanie</h3>
                 <p class="scenario-ask">Co, gdyby choroba wyłączyła Cię z pracy na kilka lat?</p>
                 <p>Np. nowotwór, zawał lub udar. Czas leczenia i rekonwalescencji.</p>
+                <button class="risk-drawer-btn" type="button" id="risk-drawer-open" aria-controls="risk-drawer" aria-expanded="false">Twoje ryzyka z modułu 1</button>
                 <details class="scenario-stats">
                   <summary>Zobacz statystyki</summary>
                   <p><b>Nowotwór.</b> Co roku w Polsce rozpoznaje się około 170 tys. nowych przypadków, a z powodu nowotworów umiera około 100 tys. osób (GUS, 2023).</p>
@@ -300,6 +301,19 @@
         </section>
       </div>
 
+      <aside class="risk-drawer" id="risk-drawer" aria-labelledby="risk-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Moduł 1 · Analiza ryzyka</p>
+          <button class="risk-drawer-close" type="button" id="risk-drawer-close" aria-label="Zamknij listę ryzyk">×</button>
+        </div>
+        <h2 id="risk-drawer-title">Twoje nazwane ryzyka</h2>
+        <p class="risk-drawer-lead" id="risk-drawer-lead"></p>
+        <ul class="risk-drawer-list" id="risk-drawer-list"></ul>
+        <p class="risk-drawer-note">To czynniki z Twojej ankiety w module 1, a nie obliczone prawdopodobieństwo. Wracamy do nich tutaj, żeby przy poważnym zachorowaniu było widać, co je poprzedza.</p>
+        <a class="risk-drawer-link" href="modul-1-ryzyko.html">Wróć do modułu 1 →</a>
+      </aside>
+      <div class="risk-drawer-backdrop" id="risk-drawer-backdrop" hidden></div>
+
       <div class="next-bar" id="gap-next" hidden>
         <div>
           <b>Wiesz już, ile brakuje.</b>
@@ -326,6 +340,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=183"></script>
+<script src="app.js?v=184"></script>
 </body>
 </html>
