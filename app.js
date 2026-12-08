@@ -16,6 +16,15 @@
   };
   const inputMoney = (n) => (n ? Math.round(n).toLocaleString("pl-PL") : "");
 
+  /* W wynikach każde zdanie zaczynamy od nowej linii. Zawinięcie w środku
+     zdania potrafiło zostawić samą kwotę w wierszu i zmienić odbiór tekstu.
+     Skróty typu „np.” czy „m.in.” nie łamią linii, bo po kropce nie ma tam
+     wielkiej litery. `sentenceBreak` działa na gotowym HTML, `sentenceLines`
+     najpierw zabezpiecza zwykły tekst. */
+  const sentenceBreak = (html) => String(html || "").replace(/([.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„<])/g, "$1<br>");
+  const escapeText = (text) => String(text || "").replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+  const sentenceLines = (text) => sentenceBreak(escapeText(text));
+
   /* Duża liczba na wyjściu z modułu: liczy się w górę, żeby wynik był nagrodą,
      a nie kolejnym wierszem tabeli. Przy ograniczonym ruchu pokazujemy od razu. */
   function countUp(el, to, format, duration = 900) {
@@ -1011,8 +1020,8 @@
       const genitive = { cancer: "nowotworu", heart: "zawału serca", stroke: "udaru mózgu" };
       bridge.hidden = false;
       bridge.innerHTML = data.totalUnique
-        ? `<b>Co dalej</b><p>Najczęściej Twoje czynniki dotyczą <strong>${genitive[top.key] || top.name.toLowerCase()}</strong>. W kroku 3 zobaczysz, ile pieniędzy potrzeba, żeby w takiej sytuacji Twój standard życia pozostał na obecnym poziomie.</p>`
-        : "<b>Co dalej</b><p>Twoja lista jest dziś pusta. W kroku 3 sprawdzisz, czy Twoje finanse są równie spokojne.</p>";
+        ? `<b>Co dalej</b><p>${sentenceBreak(`Najczęściej Twoje czynniki dotyczą <strong>${genitive[top.key] || top.name.toLowerCase()}</strong>. W kroku 3 zobaczysz, ile pieniędzy potrzeba, żeby w takiej sytuacji Twój standard życia pozostał na obecnym poziomie.`)}</p>`
+        : `<b>Co dalej</b><p>${sentenceBreak("Twoja lista jest dziś pusta. W kroku 3 sprawdzisz, czy Twoje finanse są równie spokojne.")}</p>`;
     }
   }
 
@@ -1366,7 +1375,7 @@
       if (surprise && !lumpMode) {
         leadText += ` Największa niespodzianka: ${CATEGORY_NAMES[surprise[0]] || surprise[0]} zajmuje ${Math.round((surprise[1] / total) * 100)}% całości, czyli ${money(surprise[1])} miesięcznie.`;
       }
-      $("#exp-lead").textContent = leadText;
+      $("#exp-lead").innerHTML = sentenceLines(leadText);
 
       const filledCats = cards.filter((card) => isFilled(card)).length;
       const fillNote = $("#exp-fill-note");
@@ -1383,7 +1392,7 @@
       const categoriesUsed = entries.length;
       countUp($("#exp-big"), total, money, 950);
       const expBigSub = $("#exp-big-sub");
-      if (expBigSub) expBigSub.textContent = `W skali roku: ${money(total * 12)}. Tę kwotę przeniesiemy do kroku 3.`;
+      if (expBigSub) expBigSub.innerHTML = sentenceLines(`W skali roku: ${money(total * 12)}. Tę kwotę przeniesiemy do kroku 3.`);
       $("#exp-stats").innerHTML = [
         lumpMode
           ? ["Tygodniowo", money((total * 12) / 52)]
@@ -2068,7 +2077,7 @@
         actions.push("W wybranych sytuacjach Twoja ochrona pokrywa całą potrzebę. Warto co roku sprawdzać, czy nadąża za wydatkami.");
       }
       actions.push(`Średnie pokrycie trzech sytuacji to <strong>${pct}%</strong>. Resztę domkniesz ochroną dopasowaną do budżetu.`);
-      $("#gap-actions").innerHTML = actions.map((a) => `<li>${a}</li>`).join("");
+      $("#gap-actions").innerHTML = actions.map((a) => `<li>${sentenceBreak(a)}</li>`).join("");
 
       /* Pasek priorytetów ożywa razem z wynikiem: tylko przy policzonych
          sytuacjach, inaczej zostaje neutralny. */
@@ -3006,9 +3015,9 @@
     }
     const planSentence = $("#plan-sentence");
     if (planSentence) {
-      planSentence.textContent = gapValue > 0
+      planSentence.innerHTML = sentenceLines(gapValue > 0
         ? "Tyle brakuje Ci do pełnej ochrony. Doradca przeliczy, ile kosztuje domknięcie tej luki w Twoim budżecie."
-        : "Twoja ochrona pokrywa policzone potrzeby. Warto sprawdzić, czy nadąża za wydatkami.";
+        : "Twoja ochrona pokrywa policzone potrzeby. Warto sprawdzić, czy nadąża za wydatkami.");
     }
 
     const grid = $("#final-summary");
@@ -4176,11 +4185,11 @@
            sytuacji zostawiamy modułowi 3, tutaj mówimy ogólnie. */
         /* Gdy zdanie nad kwotą mówi już o dwóch latach wydatków, nie
            powtarzamy tego samego pod spodem. */
-        note.textContent = result.gap > 0
+        note.innerHTML = sentenceLines(result.gap > 0
           ? (coverChoice
             ? "W kroku 3 policzysz to dokładnie, z podziałem na sytuacje."
             : `To ${yearsPhrase(result.yearsOfExpenses)} Twoich wydatków. W kroku 3 policzysz to dokładnie, z podziałem na sytuacje.`)
-          : "Dokładny wynik w kroku 3 pokaże, jak wygląda to w każdej sytuacji osobno.";
+          : "Dokładny wynik w kroku 3 pokaże, jak wygląda to w każdej sytuacji osobno.");
       }
     }
 
