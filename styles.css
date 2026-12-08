@@ -3923,6 +3923,19 @@ html[data-theme="dark"] .quote-card-src { color: var(--gold); }
 .risk-drawer-btn:hover { border-color: var(--navy); color: var(--text-navy); }
 .risk-drawer-btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
 
+/* Po ankiecie ryzyka kafelek jest niebieski: od razu widać, że lista jest gotowa. */
+.risk-drawer-btn.has-data {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.risk-drawer-btn.has-data:hover {
+  background: #003b6c;
+  border-color: #003b6c;
+  color: #fff;
+}
+.risk-drawer-btn.has-data:focus-visible { outline-color: var(--navy); }
+
 /* Panel wysuwa się z lewej krawędzi ekranu nad treścią modułu. */
 .risk-drawer {
   position: fixed;

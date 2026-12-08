@@ -4438,9 +4438,15 @@
 
     if (risk && Array.isArray(risk.groups)) {
       risk.groups.forEach((group) => (group.factors || []).forEach(add));
-    } else if (risk && Array.isArray(risk.factors)) {
+    }
+    /* Moduł 1 zapisuje w groups tylko liczby, a nazwy czynników w factors,
+       więc bez tego warunku panel zostawał pusty mimo wypełnionej ankiety. */
+    if (!items.length && risk && Array.isArray(risk.factors)) {
       risk.factors.forEach((key) => add(Object.assign({ key }, RISK_FACTORS[key])));
     }
+
+    /* Kafelek robi się niebieski dopiero wtedy, gdy jest co pokazać. */
+    openBtn.classList.toggle("has-data", items.length > 0);
 
     if (items.length) {
       if (lead) {
