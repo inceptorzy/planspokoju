@@ -3517,6 +3517,54 @@ body.intro-open .topbar { display: none; }
 .events-panel th, .events-panel td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); }
 .events-panel th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 
+/* ---------- Moduł kosztów leczenia: cytat przypięty w nagłówku ---------- */
+
+/* Nagłówek dostaje drugą kolumnę na cytat: po prawej, w ramce, więc nie
+   ginie między akapitami. */
+.module-head.has-quote {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 330px);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+}
+
+.quote-card {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  border-radius: 6px;
+  background: var(--card);
+  padding: 18px 20px 20px;
+}
+
+.quote-card-src {
+  margin: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--gold-deep);
+}
+
+.quote-card-pl {
+  margin: 10px 0 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.45;
+  color: var(--text-navy);
+}
+
+.quote-card-gr {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 860px) {
+  .module-head.has-quote { grid-template-columns: 1fr; }
+}
+
 /* =========================================================
    Kafle modułów: pytanie wypełnia kafelek, treść po najechaniu
    ========================================================= */
