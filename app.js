@@ -525,12 +525,14 @@
       short: "alkohol",
       head: "Nie ma dawki, która nie podnosi ryzyka.",
       note: "Każda dawka alkoholu zwiększa ryzyko nowotworów, m.in. jamy ustnej, przełyku, wątroby, jelita grubego i piersi. Bezpieczny poziom nie został ustalony. Przy zawale i udarze znaczenie ma ilość i tryb picia.",
+      noteMale: "Każda dawka alkoholu zwiększa ryzyko nowotworów, m.in. jamy ustnej, przełyku, wątroby i jelita grubego. Bezpieczny poziom nie został ustalony. Przy zawale i udarze znaczenie ma ilość i tryb picia.",
     },
     overweight: {
       label: "Nadwaga lub otyłość",
       short: "nadwaga",
       head: "Nadmiar tłuszczu zwiększa ryzyko kilkunastu nowotworów.",
       note: "Nadmiar tkanki tłuszczowej zwiększa ryzyko m.in. raka jelita grubego, piersi po menopauzie i nerki, a także zawału i udaru.",
+      noteMale: "Nadmiar tkanki tłuszczowej zwiększa ryzyko m.in. raka jelita grubego i nerki, a także zawału i udaru.",
     },
     processed: {
       label: "Wysoko przetworzone jedzenie",
@@ -555,6 +557,7 @@
       short: "mało ruchu",
       head: "Ruch działa na wszystkie trzy obszary.",
       note: "Brak regularnej aktywności zwiększa ryzyko raka jelita grubego i piersi oraz zawału i udaru.",
+      noteMale: "Brak regularnej aktywności zwiększa ryzyko raka jelita grubego oraz zawału i udaru.",
     },
     shortSleep: {
       label: "Krótki sen",
@@ -573,6 +576,8 @@
       short: "praca nocna",
       head: "Noc zaburza sen i gospodarkę hormonalną.",
       note: "IARC klasyfikuje pracę nocną jako prawdopodobnie rakotwórczą (grupa 2A). Dowody u ludzi są ograniczone i dotyczą głównie raka piersi i prostaty. Praca nocna wpływa też na sen i ciśnienie.",
+      noteFemale: "IARC klasyfikuje pracę nocną jako prawdopodobnie rakotwórczą (grupa 2A). Dowody u ludzi są ograniczone i dotyczą głównie raka piersi. Praca nocna wpływa też na sen i ciśnienie.",
+      noteMale: "IARC klasyfikuje pracę nocną jako prawdopodobnie rakotwórczą (grupa 2A). Dowody u ludzi są ograniczone i dotyczą głównie raka prostaty. Praca nocna wpływa też na sen i ciśnienie.",
     },
     pesticides: {
       label: "Pestycydy, herbicydy, opryski",
@@ -615,6 +620,8 @@
       short: "potwierdzona mutacja",
       head: "Wynik badania genetycznego zmienia plan badań.",
       note: "Potwierdzona mutacja w genach BRCA1 lub BRCA2 zwiększa ryzyko raka piersi, jajnika i prostaty. Zespół Lyncha zwiększa ryzyko raka jelita grubego i endometrium. Hipercholesterolemia rodzinna podnosi ryzyko zawału. To rozpoznania potwierdzane badaniem genetycznym, a nie samym wywiadem rodzinnym.",
+      noteFemale: "Potwierdzona mutacja w genach BRCA1 lub BRCA2 zwiększa ryzyko raka piersi i jajnika. Zespół Lyncha zwiększa ryzyko raka jelita grubego i endometrium. Hipercholesterolemia rodzinna podnosi ryzyko zawału. To rozpoznania potwierdzane badaniem genetycznym, a nie samym wywiadem rodzinnym.",
+      noteMale: "Potwierdzona mutacja w genach BRCA1 lub BRCA2 zwiększa ryzyko raka prostaty. Zespół Lyncha zwiększa ryzyko raka jelita grubego. Hipercholesterolemia rodzinna podnosi ryzyko zawału. To rozpoznania potwierdzane badaniem genetycznym, a nie samym wywiadem rodzinnym.",
     },
   };
 
@@ -694,6 +701,14 @@
     return weight / Math.pow(height / 100, 2);
   }
 
+  /* Notatka czynnika dopasowana do płci: mężczyźnie nie pokazujemy raka
+     piersi, a kobiecie raka prostaty, nawet gdy czynnik działa na oba. */
+  function riskNote(factor, gender) {
+    if (gender === "m" && factor.noteMale) return factor.noteMale;
+    if (gender === "f" && factor.noteFemale) return factor.noteFemale;
+    return factor.note;
+  }
+
   function bmiLabel(bmi) {
     if (bmi < 18.5) return "niedowaga";
     if (bmi < 25) return "w normie";
@@ -732,6 +747,8 @@
     const stepCount = $("#risk-step-count");
     const stepFill = $("#risk-step-fill");
     const stepNote = $("#risk-step-note");
+    const resultEl = $("#risk-result");
+    const riskEdit = $("#risk-edit");
 
     function paintStepProgress() {
       const boxes = $$('input[name="factors"]', form);
@@ -757,6 +774,22 @@
       const stepBar = $(".step-track", form);
       if (stepBar) stepBar.setAttribute("aria-valuenow", String(next));
       scrollToForm();
+    }
+
+    /* Po wyniku ankieta schodzi z ekranu: pod paskiem priorytetów zostaje
+       „Twoja lista czynników” i wszystko, co pod nią. „Zmień odpowiedzi”
+       przywraca krok 3 z zapisanymi odpowiedziami. */
+    function setRiskResult(on) {
+      document.body.classList.toggle("risk-result", on);
+      form.hidden = on;
+      if (resultEl) resultEl.hidden = !on;
+    }
+
+    if (riskEdit) {
+      riskEdit.addEventListener("click", () => {
+        setRiskResult(false);
+        showStep(3);
+      });
     }
 
     $$("[data-step-next]", form).forEach((btn) => {
@@ -855,6 +888,7 @@
 
       const result = computeRisk({ bmi, factors: selected, muscular, gender: genderCode });
       renderRisk(result);
+      setRiskResult(true);
 
       saveData({
         name: String(data.get("firstName") || "").trim(),
@@ -889,6 +923,7 @@
     const bmiCounts = d.bmi >= 25 && !d.muscular;
     const has = (key) => present.includes(key) || (key === "overweight" && bmiCounts);
 
+    const gender = d.gender || clientGender();
     const groups = RISK_GROUPS.map((group) => {
       const keys = group.factors.filter(has);
       return {
@@ -897,12 +932,11 @@
         max: group.factors.length,
         count: keys.length,
         status: riskStatus(keys.length),
-        factors: keys.map((key) => ({ key, ...RISK_FACTORS[key] })),
+        factors: keys.map((key) => ({ key, ...RISK_FACTORS[key], note: riskNote(RISK_FACTORS[key], gender) })),
       };
     });
 
     // Nowotwory dopasowujemy do płci: prostata tylko u mężczyzn, pierś i jajnik u kobiet.
-    const gender = d.gender || clientGender();
     const cancers = CANCER_LINKS
       .filter((link) => !link.sex || !gender || (link.sex === "female" ? "f" : "m") === gender)
       .map((link) => ({

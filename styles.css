@@ -1376,6 +1376,12 @@ body.exp-result #expenses-result { margin-top: 0; }
 /* Na jasnej karcie modułu 2 biały odnośnik był niewidoczny. */
 .exp-edit { color: var(--text-navy); }
 .exp-edit:hover { color: var(--text-navy-2); }
+/* Po policzeniu ryzyka lista czynników jest pierwsza na ekranie: nagłówek
+   modułu i tabela kroków schodzą, a „Zmień odpowiedzi” je przywraca. */
+body.risk-result .module-head { display: none; }
+body.risk-result #risk-result { margin-top: 0; }
+.risk-edit { color: var(--text-navy); }
+.risk-edit:hover { color: var(--text-navy-2); }
 
 .data-tools { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; }
 /* Prywatność stoi w tym samym rzędzie co kopie danych, więc wygląda jak one. */
