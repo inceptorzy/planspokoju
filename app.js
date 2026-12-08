@@ -3560,9 +3560,28 @@
     items.forEach((item) => {
       item.addEventListener("toggle", () => {
         if (!item.open) return;
+
+        /* Otwieramy jedno naraz, więc zamknięcie sekcji powyżej skraca stronę
+           i kliknięty nagłówek ucieka w górę. Mierzymy jego pozycję przed
+           zamknięciem i po nim, żeby oddać tę różnicę przewinięciem. */
+        const summary = $("summary", item) || item;
+        const before = summary.getBoundingClientRect().top;
+        let closed = false;
+
         items.forEach((other) => {
-          if (other !== item && other.open) other.open = false;
+          if (other !== item && other.open) {
+            other.open = false;
+            closed = true;
+          }
         });
+
+        if (!closed) return;
+        const after = summary.getBoundingClientRect().top;
+        if (Math.abs(after - before) > 1) {
+          /* Bez animacji: strona ma ustawione płynne przewijanie, a tutaj
+             chodzi o to, żeby nagłówek został w miejscu, nie o przejazd. */
+          window.scrollBy({ top: after - before, left: 0, behavior: "instant" });
+        }
       });
     });
   }
