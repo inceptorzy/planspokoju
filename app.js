@@ -2422,6 +2422,41 @@
 
     let lastParsed = null;
 
+    /* Powrót do modułu: wypełniamy formularz zapisanymi odpowiedziami i od razu
+       pokazujemy wynik, żeby klient nie zaczynał od pustej ankiety. */
+    const savedCap = store.data.capacity;
+    if (savedCap && savedCap.answers && savedCap.answers.weight && savedCap.answers.height) {
+      const answers = savedCap.answers;
+      const capWeight = $("#cap-weight");
+      const capHeight = $("#cap-height");
+      if (capWeight) capWeight.value = answers.weight;
+      if (capHeight) capHeight.value = answers.height;
+      CAPACITY_QUESTIONS.forEach((name) => {
+        if (!answers[name]) return;
+        const input = form.querySelector(`input[name="${name}"][value="${answers[name]}"]`);
+        if (input) input.checked = true;
+      });
+      paintCapCounter();
+
+      const restored = { weight: +answers.weight, height: +answers.height };
+      CAPACITY_QUESTIONS.forEach((name) => { restored[name] = answers[name] || "no"; });
+      lastParsed = restored;
+      lastCapacity = computeCapacity(restored);
+      renderCapacity(lastCapacity);
+      renderWhatIf();
+      $("#capacity-next").hidden = false;
+      const savedTeaser = $("#plan-teaser");
+      if (savedTeaser) {
+        savedTeaser.hidden = false;
+        const savedKicker = $("#plan-teaser-kicker");
+        if (savedKicker) {
+          savedKicker.textContent = missingSteps().length
+            ? "Plan po wszystkich czterech krokach"
+            : "Wszystkie cztery kroki gotowe";
+        }
+      }
+    }
+
     function clearMissing() {
       $$(".q-block.is-missing", form).forEach((block) => block.classList.remove("is-missing"));
       $$(".field.is-missing", form).forEach((field) => field.classList.remove("is-missing"));
@@ -2498,6 +2533,9 @@
           label: CAPACITY_META[result.level].label,
           points: result.points,
           bmi: result.bmi,
+          /* Odpowiedzi zapisujemy razem z wynikiem: bez tego powrót do
+             modułu oznaczał wypełnianie czternastu pytań od nowa. */
+          answers: parsed,
         },
       });
 
