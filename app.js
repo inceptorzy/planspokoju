@@ -1460,6 +1460,15 @@
       saveTimer = setTimeout(saveInputs, 250);
     }
 
+    /* Tytuł wyniku ma zatrzymać się tuż pod przyklejonym nagłówkiem, a nie
+       pod jego krawędzią ani pod linią cięcia ekranu. */
+    function scrollToExpResult() {
+      const bar = $(".topbar");
+      const offset = (bar ? bar.getBoundingClientRect().bottom : 0) + 18;
+      const top = Math.round(window.scrollY + result.getBoundingClientRect().top - offset);
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+
     function showResult(scroll) {
       refresh();
       if (total <= 0 && lastFamilyGross <= 0) return false;
@@ -1582,11 +1591,15 @@
       saveInputs();
 
       result.hidden = false;
+      /* Przy jednej sumie formularz schodzi z ekranu. Musi to stać się od razu:
+         inaczej przewijanie liczy pozycję w starej, wysokiej stronie i tytuł
+         wyniku wyjeżdża poza ekran. */
+      applyResultMode();
       complete(2);
       expEdit.hidden = false;
       showExpStep(3, false);
       $("#expenses-next").hidden = false;
-      if (scroll) result.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (scroll) requestAnimationFrame(() => requestAnimationFrame(scrollToExpResult));
       return true;
     }
 
