@@ -4163,7 +4163,40 @@
     paintCoverChoice();
     refreshSubmit();
 
-    function paintResult(result, animate, savings = 0) {
+    /* Oszczędności zwykle na coś czekają, więc nie zakładamy, że klient je
+       wyda na leczenie. Pytamy wprost i liczymy w obu wariantach: domyślnie
+       oszczędności są wliczone, a jedno kliknięcie je zostawia nietknięte. */
+    let savingsChoice = (!inIntro && saved && saved.savingsChoice) || "spend";
+    const savChips = $$("[data-savings]");
+    const savBox = $("#quick-savings");
+    const savState = $("#quick-savings-state");
+
+    function paintSavingsChoice() {
+      savChips.forEach((chip) => {
+        chip.setAttribute("aria-pressed", String(chip.dataset.savings === savingsChoice));
+      });
+      if (savState) {
+        savState.textContent = savingsChoice === "keep"
+          ? "Liczę bez oszczędności. Widać, ile potrzebujesz, jeśli zostają na swoim miejscu."
+          : "Oszczędności są wliczone w pokrycie. Kwota mówi, ile brakuje po ich użyciu.";
+      }
+    }
+
+    savChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        savingsChoice = chip.dataset.savings;
+        paintSavingsChoice();
+        if (out.hidden) return;
+        const savings = num(savEl.value);
+        const counted = savingsChoice !== "keep";
+        const coverage = coverChoice ? 0 : num(covEl.value);
+        paintResult(quickNumbers(num(expEl.value), coverage, counted ? savings : 0), true, savings, counted);
+      });
+    });
+
+    paintSavingsChoice();
+
+    function paintResult(result, animate, savings = 0, counted = true) {
       out.hidden = false;
       if (animate) countUp(big, result.gap, money, 900);
       else big.textContent = money(result.gap);
@@ -4173,12 +4206,18 @@
         const lines = result.gap > 0
           ? (coverChoice === "none"
             ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", savings > 0
-              ? `Jeśli nie masz zabezpieczenia, to przy oszczędnościach ${money(savings)} brakuje jeszcze ${money(result.gap)}.`
+              ? (counted
+                ? `Jeśli nie masz zabezpieczenia, to przy oszczędnościach ${money(savings)} brakuje jeszcze ${money(result.gap)}.`
+                : `Jeśli nie masz zabezpieczenia, a oszczędności zostają na swoim miejscu, brakuje ${money(result.gap)}.`)
               : "Jeśli nie masz zabezpieczenia i oszczędności, kto pokryje Twoje wydatki przez ten okres?"]
             : coverChoice === "unknown"
               ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Sprawdź sumę z polisy na poważne zachorowanie i przelicz, na jak długo wystarczy."]
-              : ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz."])
-          : ["Twoje oszczędności i zabezpieczenie z poważnego zachorowania pokrywają dwa lata wydatków.", "To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje."];
+              : [counted
+                ? "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz."
+                : "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, bez ruszania oszczędności."])
+          : [counted
+            ? "Twoje oszczędności i zabezpieczenie z poważnego zachorowania pokrywają dwa lata wydatków."
+            : "Twoje zabezpieczenie pokrywa dwa lata wydatków, a oszczędności zostają na swoim miejscu.", "To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje."];
         sentence.innerHTML = lines.join("<br>");
       }
       if (note) {
@@ -4210,15 +4249,17 @@
         return;
       }
 
-      const result = quickNumbers(expenses, coverage, savings);
-      paintResult(result, true, savings);
+      const counted = savingsChoice !== "keep";
+      const result = quickNumbers(expenses, coverage, counted ? savings : 0);
+      paintResult(result, true, savings, counted);
+      if (savBox) savBox.hidden = !(savings > 0);
       /* Droga dalej otwiera się po policzeniu luki: wcześniej nie ma czego
          pokazywać, więc przycisk czeka ukryty. */
       const introNext = $("#welcome-intro-next");
       if (introNext && form.closest("#welcome-intro")) introNext.hidden = false;
       /* Bez automatycznego przejścia: po policzeniu luki klient czyta wynik
          i sam decyduje, kiedy przejść dalej („Dalej” albo link w wyniku). */
-      saveData({ quick: { expenses, coverage, savings, coverChoice, gap: Math.round(result.gap) } });
+      saveData({ quick: { expenses, coverage, savings, savingsChoice, coverChoice, gap: Math.round(result.gap) } });
       track("quick_result", { gap: Math.round(result.gap) });
       out.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
@@ -4241,7 +4282,10 @@
        Wyjątkiem jest pierwszy ekran: tam karta startuje pusta. */
     if (!inIntro && saved && saved.expenses && saved.gap != null) {
       const coverage = coverChoice ? 0 : (saved.coverage || 0);
-      paintResult(quickNumbers(saved.expenses, coverage, saved.savings || 0), false, saved.savings || 0);
+      const savings = saved.savings || 0;
+      const counted = savingsChoice !== "keep";
+      paintResult(quickNumbers(saved.expenses, coverage, counted ? savings : 0), false, savings, counted);
+      if (savBox) savBox.hidden = !(savings > 0);
     }
 
   }
