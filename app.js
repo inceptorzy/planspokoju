@@ -1838,6 +1838,10 @@
       });
       /* Wynik jest na ekranie, więc przycisk nie ma czego jeszcze policzyć. */
       button.hidden = true;
+      /* Przejście do modułu 4 pokazujemy razem z wynikiem, także wtedy, gdy
+         wynik wraca z zapisu po odświeżeniu strony. */
+      const nextBar = $("#gap-next");
+      if (nextBar) nextBar.hidden = false;
       /* Prognoza i pola to część edycji: po sprawdzeniu zostają tylko
          scenariusze do przełączania i kwoty. */
       const forecastCard = $("#gap-forecast") ? $("#gap-forecast").closest(".card") : null;
@@ -2133,7 +2137,6 @@
       trackResult(3);
       renderVariantTabs();
       complete(3);
-      $("#gap-next").hidden = false;
       paintPriorityNote(summary, "gap");
       /* Przewijamy do kart scenariuszy, a nie do podsumowania: tuż pod paskami
          pokrycia widać czerwone pola „Tyle brakuje do spokoju”. */
