@@ -4153,7 +4153,7 @@
     paintCoverChoice();
     refreshSubmit();
 
-    function paintResult(result, animate) {
+    function paintResult(result, animate, savings = 0) {
       out.hidden = false;
       if (animate) countUp(big, result.gap, money, 900);
       else big.textContent = money(result.gap);
@@ -4162,7 +4162,9 @@
            linijka tekstu była nieczytelna. */
         const lines = result.gap > 0
           ? (coverChoice === "none"
-            ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Jeśli nie masz zabezpieczenia i oszczędności, kto pokryje Twoje wydatki przez ten okres?"]
+            ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", savings > 0
+              ? `Jeśli nie masz zabezpieczenia, to przy oszczędnościach ${money(savings)} brakuje jeszcze ${money(result.gap)}.`
+              : "Jeśli nie masz zabezpieczenia i oszczędności, kto pokryje Twoje wydatki przez ten okres?"]
             : coverChoice === "unknown"
               ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Sprawdź sumę z polisy na poważne zachorowanie i przelicz, na jak długo wystarczy."]
               : ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz."])
@@ -4199,7 +4201,7 @@
       }
 
       const result = quickNumbers(expenses, coverage, savings);
-      paintResult(result, true);
+      paintResult(result, true, savings);
       /* Droga dalej otwiera się po policzeniu luki: wcześniej nie ma czego
          pokazywać, więc przycisk czeka ukryty. */
       const introNext = $("#welcome-intro-next");
@@ -4229,7 +4231,7 @@
        Wyjątkiem jest pierwszy ekran: tam karta startuje pusta. */
     if (!inIntro && saved && saved.expenses && saved.gap != null) {
       const coverage = coverChoice ? 0 : (saved.coverage || 0);
-      paintResult(quickNumbers(saved.expenses, coverage, saved.savings || 0), false);
+      paintResult(quickNumbers(saved.expenses, coverage, saved.savings || 0), false, saved.savings || 0);
     }
 
   }
