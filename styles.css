@@ -1365,6 +1365,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 .exp-edit:hover { color: var(--text-navy-2); }
 
 .data-tools { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; }
+/* Prywatność stoi w tym samym rzędzie co kopie danych, więc wygląda jak one. */
+.data-tools .reset-link { color: var(--muted); text-decoration: underline; }
 .data-msg { font-size: 12.5px; color: var(--ink-soft); }
 
 @media (max-width: 480px) {
@@ -1704,6 +1706,11 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 .extra-kicker { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
 .extra-link { font-weight: 700; font-size: 14px; white-space: nowrap; }
 .foot-extra a { font-size: 12.5px; }
+
+/* Stopka strony startowej: doradca w trzech liniach, dane i prywatność
+   w jednym rzędzie z narzędziami kopii. */
+.foot-advisor span { display: block; }
+.foot-advisor .reset-link { margin-top: 6px; }
 
 @media (max-width: 640px) {
   .cost-block h2 { font-size: 22px; }
