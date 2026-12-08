@@ -2714,7 +2714,9 @@
         const ok = confirm("Zacząć od początku? Zapisane odpowiedzi i wyniki znikną z tej przeglądarki.");
         if (!ok) return;
         try { localStorage.removeItem("planSpokoju.v2"); } catch (error) {}
-        window.location.href = "index.html";
+        /* Koniec planu i powrót do początku to powrót do pytań o priorytety,
+           a nie do cytatu i szybkiego wyniku. */
+        window.location.href = "index.html#priorytety";
       });
     }
 
@@ -3830,6 +3832,19 @@
          wcześniej: to pierwszy ekran z treścią planu. */
       introNext.onclick = () => gateThen(leaveIntro, { force: true });
       introAdvance = leaveIntro;
+
+      /* Wejście z adresem #priorytety („Zacznij od początku” w module 4)
+         pomija cytat i szybki wynik. Hasło nadal obowiązuje. */
+      if (location.hash === "#priorytety") {
+        gateThen(() => {
+          intro.hidden = true;
+          boardWrap.hidden = false;
+          document.body.classList.remove("intro-open");
+          history.replaceState(null, "", location.pathname);
+          const first = boardWrap.querySelector("[data-pick]");
+          if (first) first.focus({ preventScroll: true });
+        });
+      }
     }
 
     function syncEmpty() {
