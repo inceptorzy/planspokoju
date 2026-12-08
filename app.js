@@ -3897,6 +3897,9 @@
       text: "Te same pytania, które usłyszysz w ankiecie medycznej, tylko bez żargonu. Zobaczysz, czy wystarczą warunki standardowe, czy potrzebne będą badania."
     },
     cost: {
+      /* W module dodatkowym nie ma pytań, więc „Zanim odpowiesz”
+         wprowadzało w błąd. Nadtytuł mówi, czego dotyczy chmurka. */
+      kicker: "Warto wiedzieć",
       title: "Miliony za ułamek ceny",
       text: "Ochrona warta kilka milionów złotych kosztuje miesięcznie niewielki ułamek tej kwoty. Zobacz, co obejmuje i jak działa."
     }
@@ -3916,7 +3919,7 @@
     bubble.setAttribute("aria-label", "Źródła pytań i Twoje dane");
     bubble.innerHTML = [
       '<button type="button" class="fb-close" aria-label="Zamknij informację o źródłach i danych">&times;</button>',
-      '<p class="fb-kicker">Zanim odpowiesz</p>',
+      '<p class="fb-kicker">' + (note.kicker || "Zanim odpowiesz") + '</p>',
       '<b class="fb-title">' + note.title + '</b>',
       '<p class="fb-text">' + note.text + '</p>'
     ].join("");
