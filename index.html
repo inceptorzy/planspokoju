@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
 <meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=172">
+<link rel="stylesheet" href="styles.css?v=173">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -104,11 +104,14 @@
         <div class="quick-head">
           <p class="eyebrow">Szybki wynik</p>
           <h2 id="quick-title">Gdyby choroba wyłączyła Cię z pracy na dwa lata, ile brakuje Ci do spokoju?</h2>
-          <p class="quick-lead">
-            Choroba to często długie miesiące bez dochodu. Sprawdź, jakiej sumy
-            pieniędzy na wydatki potrzebujesz przez okres dwóch lat i ile z tego
-            pokrywa Twoje zabezpieczenie z tytułu poważnego zachorowania.
-          </p>
+          <details class="quick-toggle">
+            <summary>Co to oznacza</summary>
+            <p class="quick-lead">
+              Choroba to często długie miesiące bez dochodu. Sprawdź, jakiej sumy
+              pieniędzy na wydatki potrzebujesz przez okres dwóch lat i ile z tego
+              pokrywa Twoje zabezpieczenie z tytułu poważnego zachorowania.
+            </p>
+          </details>
         </div>
         <form class="quick-form" id="quick" novalidate>
           <div class="quick-fields">
@@ -117,7 +120,7 @@
               <input id="quick-exp" inputmode="decimal" autocomplete="off" placeholder="np. 8 000">
             </div>
             <div class="field">
-              <label for="quick-cover">Zabezpieczenie z poważnego zachorowania</label>
+              <label for="quick-cover">Zabezpieczenie na wypadek poważnego zachorowania</label>
               <input id="quick-cover" inputmode="decimal" autocomplete="off" placeholder="np. 100 000" aria-describedby="quick-fields-note">
             </div>
             <div class="field">
@@ -125,10 +128,13 @@
               <input id="quick-sav" inputmode="decimal" autocomplete="off" placeholder="np. 20 000">
             </div>
           </div>
-          <p class="quick-fields-note" id="quick-fields-note">
-            Zabezpieczenie to suma z polisy wypłacanej przy diagnozie poważnego zachorowania:
-            nowotworu, zawału lub udaru. Jeśli takiej polisy nie masz, zaznacz „Nie mam”.
-          </p>
+          <details class="quick-toggle">
+            <summary>Czym jest zabezpieczenie</summary>
+            <p class="quick-fields-note" id="quick-fields-note">
+              Zabezpieczenie to suma z polisy wypłacanej przy diagnozie poważnego zachorowania:
+              nowotworu, zawału lub udaru. Jeśli takiej polisy nie masz, zaznacz „Nie mam”.
+            </p>
+          </details>
           <div class="quick-choice" role="group" aria-label="Zabezpieczenie, którego nie znasz">
             <span class="quick-choice-label">Nie znasz sumy zabezpieczenia?</span>
             <button class="quick-chip" type="button" data-cover="none" aria-pressed="false">Nie mam</button>

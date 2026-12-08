@@ -3406,6 +3406,30 @@ body.intro-open .topbar { display: none; }
   line-height: 1.45;
   color: #cfdae7;
 }
+
+/* Wyjaśnienia na granatowej karcie szybkiego wyniku są schowane pod
+   przyciskiem, więc pierwszy ekran pokazuje tylko pytanie i pola. */
+.quick-toggle { margin-top: 10px; }
+.quick-toggle > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .09);
+  color: #e6eef7;
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.quick-toggle > summary::-webkit-details-marker { display: none; }
+.quick-toggle > summary::after { content: "▸"; font-size: 9px; }
+.quick-toggle[open] > summary::after { content: "▾"; }
+.quick-toggle > summary:hover { background: rgba(255, 255, 255, .18); }
+.quick-toggle > summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.quick-toggle > p { max-width: 62ch; }
 .quick-fields .field input {
   width: 100%;
   box-sizing: border-box;
