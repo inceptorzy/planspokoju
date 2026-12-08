@@ -223,8 +223,6 @@
   /* Priorytety z ekranu powitalnego muszą wracać w wynikach. Inaczej użytkownik
      wykonuje pracę, której produkt nigdzie nie używa. */
   const PRIORITY_NOTES = {
-    expenses: (label) =>
-      `„${label}” było wysoko na Twojej liście. Ta kwota jest jego ceną: tyle potrzeba, żeby codzienność została bez zmian.`,
     gap: (label) =>
       `${g("Zacząłeś", "Zaczęłaś")} od „${label}”. W wyniku patrz przede wszystkim na sytuację, która je zabezpiecza.`,
     capacity: (label) =>
@@ -1486,7 +1484,6 @@
 
       result.hidden = false;
       complete(2);
-      paintPriorityNote(result, "expenses");
       expEdit.hidden = false;
       showExpStep(3, false);
       $("#expenses-next").hidden = false;
