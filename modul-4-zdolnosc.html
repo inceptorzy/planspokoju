@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 4: Czy dostaniesz ochronę | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=169">
+<link rel="stylesheet" href="styles.css?v=172">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -61,12 +61,6 @@
         <div class="module-head-main">
         <div class="module-topline">
           <p class="eyebrow module-eyebrow"><span>Moduł 4 z 4</span> · Ocena zdrowia</p>
-          <details class="bmi-caveat gain-note">
-            <summary>Co z tego zyskasz?</summary>
-            <p>Spokój, że nie składasz wniosku na oślep, oraz listę dokumentów, które
-            warto przygotować. Dowiesz się też, kiedy lepiej poczekać niż ryzykować
-            odmowę.</p>
-          </details>
         </div>
         <h1>Czy dostaniesz ochronę?</h1>
         <p class="lead">
@@ -75,7 +69,10 @@
           zdolnością ubezpieczeniową, sprawdzisz tutaj bez żargonu: kilka pytań
           z ankiety medycznej pokaże, na czym stoisz.
         </p>
-        <p class="prep-note"><b>Przygotuj:</b> daty rozpoznań i zabiegów oraz listę przyjmowanych leków, jeśli je masz.</p>
+        <div class="head-actions">
+          <button class="risk-drawer-btn" type="button" data-drawer-open="prep-drawer" aria-controls="prep-drawer" aria-expanded="false">Przygotuj</button>
+          <button class="risk-drawer-btn" type="button" data-drawer-open="gain-drawer" aria-controls="gain-drawer" aria-expanded="false">Co z tego zyskasz?</button>
+        </div>
         </div>
         <blockquote class="welcome-quote" aria-label="Cytat otwierający moduł">
           <p>„Najlepszy czas na naprawę dachu jest wtedy,<br>gdy świeci słońce.”</p>
@@ -456,6 +453,26 @@
         <p class="closing-note" id="share-site-msg" role="status"></p>
         <p class="closing-note">Odpowiedzi zostają w tej przeglądarce. Wróć tu w każdej chwili, żeby zobaczyć plan jeszcze raz.</p>
       </section>
+
+      <aside class="risk-drawer" id="prep-drawer" aria-labelledby="prep-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Zanim zaczniesz</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Przygotuj">×</button>
+        </div>
+        <h2 id="prep-drawer-title">Przygotuj</h2>
+        <p class="risk-drawer-lead">Daty rozpoznań i zabiegów oraz listę przyjmowanych leków, jeśli je masz.</p>
+      </aside>
+
+      <aside class="risk-drawer" id="gain-drawer" aria-labelledby="gain-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Warto wiedzieć</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Co z tego zyskasz?">×</button>
+        </div>
+        <h2 id="gain-drawer-title">Co z tego zyskasz?</h2>
+        <p class="risk-drawer-lead">Spokój, że nie składasz wniosku na oślep, oraz listę dokumentów, które warto przygotować. Dowiesz się też, kiedy lepiej poczekać niż ryzykować odmowę.</p>
+      </aside>
+
+      <div class="risk-drawer-backdrop" data-drawer-backdrop hidden></div>
     </div>
   </section>
 </main>

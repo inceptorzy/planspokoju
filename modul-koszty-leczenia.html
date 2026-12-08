@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Koszty leczenia: czy wiesz, ile może kosztować poważne zachorowanie | Plan spokoju</title>
 <meta name="description" content="Choroba to nie tylko pytanie o zdrowie, ale też rachunek. Zobacz, co obejmuje ochrona kosztów leczenia, ile kosztuje miesięcznie i jak wygląda leczenie za granicą.">
-<link rel="stylesheet" href="styles.css?v=169">
+<link rel="stylesheet" href="styles.css?v=172">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -51,13 +51,6 @@
         <div class="module-head-main">
           <div class="module-topline">
             <p class="eyebrow module-eyebrow"><span>Moduł dodatkowy</span> · Koszty leczenia</p>
-            <details class="bmi-caveat gain-note">
-              <summary>Co z tego zyskasz?</summary>
-              <p>Odpowiedzi na pytania, które większość ludzi odkłada na później, oraz
-              konkretną składkę miesięczną dla swojego wieku, gdy zdecydujesz, że chcesz
-              ją poznać. Bez presji i bez zobowiązań. Leczenie za granicą obejmuje przy
-              tym podróż i pobyt osoby towarzyszącej.</p>
-            </details>
           </div>
           <h1>Czy wiesz, ile może kosztować leczenie poważnego zachorowania?</h1>
           <p class="lead">
@@ -65,6 +58,9 @@
             ochrony. Ten moduł dotyczy czegoś innego: samego leczenia. Diagnostyki,
             operacji, leków i tego, gdzie i jak szybko można je dostać.
           </p>
+          <div class="head-actions">
+            <button class="risk-drawer-btn" type="button" data-drawer-open="gain-drawer" aria-controls="gain-drawer" aria-expanded="false">Co z tego zyskasz?</button>
+          </div>
         </div>
         <aside class="quote-card" aria-label="Cytat otwierający moduł">
           <p class="quote-card-pl">„Życie jest krótkie, sztuka leczenia długa, okazja ulotna…”</p>
@@ -579,6 +575,17 @@
           <a class="btn ghost" href="index.html">Wróć do planu</a>
         </div>
       </div>
+
+      <aside class="risk-drawer" id="gain-drawer" aria-labelledby="gain-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Warto wiedzieć</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Co z tego zyskasz?">×</button>
+        </div>
+        <h2 id="gain-drawer-title">Co z tego zyskasz?</h2>
+        <p class="risk-drawer-lead">Odpowiedzi na pytania, które większość ludzi odkłada na później, oraz konkretną składkę miesięczną dla swojego wieku, gdy zdecydujesz, że chcesz ją poznać. Bez presji i bez zobowiązań. Leczenie za granicą obejmuje przy tym podróż i pobyt osoby towarzyszącej.</p>
+      </aside>
+
+      <div class="risk-drawer-backdrop" data-drawer-backdrop hidden></div>
     </div>
   </section>
 </main>

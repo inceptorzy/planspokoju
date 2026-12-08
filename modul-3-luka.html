@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 3: Czy wiesz, na jak długo wystarczy Twoja ochrona | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=169">
+<link rel="stylesheet" href="styles.css?v=172">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -50,28 +50,16 @@
         <div class="module-head-main">
           <div class="module-topline">
             <p class="eyebrow module-eyebrow"><span>Moduł 3 z 4</span> · Analiza ochrony</p>
-            <details class="bmi-caveat gain-note">
-              <summary>Co z tego zyskasz?</summary>
-              <p>
-                Konkretną kwotę, a nie ogólniki. Dla każdej z trzech sytuacji zobaczysz,
-                ile brakuje do pełnej ochrony i jak długo wystarczą Twoje obecne
-                zabezpieczenia.
-              </p>
-            </details>
           </div>
           <h1>Czy wiesz, na jak długo wystarczy Twoja ochrona?</h1>
           <p class="lead">
             Porównamy Twoje miesięczne potrzeby z tym, co już masz. Zobaczysz, ile
             brakuje w trzech sytuacjach: poważnej choroby, inwalidztwa i śmierci.
           </p>
-          <details class="prep-card">
-            <summary class="prep-kicker">Zanim zaczniesz: co przygotować</summary>
-            <p class="prep-lead">Przygotuj kwoty obecnej ochrony z polis indywidualnych lub grupowych.</p>
-            <ul class="prep-list">
-              <li>Suma na życie, poważne zachorowanie, inwalidztwo. Wystarczy kwota z polisy.</li>
-              <li>Wydatki miesięczne przenosimy z modułu 2, nie musisz ich wpisywać.</li>
-            </ul>
-          </details>
+          <div class="head-actions">
+            <button class="risk-drawer-btn" type="button" data-drawer-open="prep-drawer" aria-controls="prep-drawer" aria-expanded="false">Przygotuj</button>
+            <button class="risk-drawer-btn" type="button" data-drawer-open="gain-drawer" aria-controls="gain-drawer" aria-expanded="false">Co z tego zyskasz?</button>
+          </div>
         </div>
         <blockquote class="welcome-quote" aria-label="Cytat otwierający moduł">
           <p>„Kto nie wie, do którego portu zmierza, dla tego żaden wiatr nie jest pomyślny.”</p>
@@ -318,6 +306,26 @@
         </div>
         <a class="btn accent" href="modul-4-zdolnosc.html">Przejdź do modułu 4: czy dostaniesz ochronę →</a>
       </div>
+
+      <aside class="risk-drawer" id="prep-drawer" aria-labelledby="prep-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Zanim zaczniesz</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Przygotuj">×</button>
+        </div>
+        <h2 id="prep-drawer-title">Przygotuj</h2>
+        <p class="risk-drawer-lead">Kwoty obecnej ochrony z polis indywidualnych lub grupowych: suma na życie, poważne zachorowanie, inwalidztwo. Wystarczy kwota z polisy. Wydatki miesięczne przenosimy z modułu 2, nie musisz ich wpisywać.</p>
+      </aside>
+
+      <aside class="risk-drawer" id="gain-drawer" aria-labelledby="gain-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Warto wiedzieć</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Co z tego zyskasz?">×</button>
+        </div>
+        <h2 id="gain-drawer-title">Co z tego zyskasz?</h2>
+        <p class="risk-drawer-lead">Konkretną kwotę, a nie ogólniki. Dla każdej z trzech sytuacji zobaczysz, ile brakuje do pełnej ochrony i jak długo wystarczą Twoje obecne zabezpieczenia.</p>
+      </aside>
+
+      <div class="risk-drawer-backdrop" data-drawer-backdrop hidden></div>
     </div>
   </section>
 </main>

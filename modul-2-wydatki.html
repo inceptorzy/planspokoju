@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 2: Czy znasz kwotę swoich wydatków | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=169">
+<link rel="stylesheet" href="styles.css?v=172">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -50,12 +50,6 @@
         <div class="module-head-main">
         <div class="module-topline">
           <p class="eyebrow module-eyebrow"><span>Moduł 2 z 4</span> · Analiza wydatków</p>
-          <details class="bmi-caveat gain-note">
-            <summary>Co z tego zyskasz?</summary>
-            <p>Pełną, uczciwą kwotę swoich miesięcznych potrzeb i jasny obraz struktury
-            wydatków. Bez zgadywania i bez pomijania drobnych abonamentów, które
-            znikają z konta po cichu.</p>
-          </details>
         </div>
         <h1>Czy znasz kwotę swoich wydatków?</h1>
         <p class="lead">
@@ -64,6 +58,10 @@
           pozycje dokładniej. Zobaczysz pełną kwotę, której potrzebujesz co miesiąc,
           i to, które kategorie są większe, niż myślisz.
         </p>
+        <div class="head-actions">
+          <button class="risk-drawer-btn" type="button" data-drawer-open="how-drawer" aria-controls="how-drawer" aria-expanded="false">Jak to działa</button>
+          <button class="risk-drawer-btn" type="button" data-drawer-open="gain-drawer" aria-controls="gain-drawer" aria-expanded="false">Co z tego zyskasz?</button>
+        </div>
         </div>
         <blockquote class="welcome-quote" aria-label="Cytat otwierający moduł">
           <p>„Dobry plan konsekwentnie wykonany teraz jest lepszy niż idealny plan wykonany dziesięć minut później.”</p>
@@ -81,11 +79,7 @@
             </div>
 
             <div class="exp-step" data-exp-step="1">
-            <div class="quick-note">
-              <b>Uzupełnij każdą kategorię albo wpisz 0, jeśli w danej kategorii nic nie wydajesz.</b>
-              Szczegóły rozwiń tylko tam, gdzie chcesz policzyć dokładniej.
-              <span class="live-count" id="exp-counter">Uzupełniono 0 z 10 kategorii.</span>
-            </div>
+            <p class="live-count" id="exp-counter">Uzupełniono 0 z 10 kategorii.</p>
 
             <div class="lump-toggle">
               <label class="exp-check">
@@ -378,6 +372,26 @@
         </div>
         <a class="btn accent" href="modul-3-luka.html">Przejdź do modułu 3: ochrona →</a>
       </div>
+
+      <aside class="risk-drawer" id="how-drawer" aria-labelledby="how-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Jak to działa</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Jak to działa">×</button>
+        </div>
+        <h2 id="how-drawer-title">Jak to działa</h2>
+        <p class="risk-drawer-lead">Uzupełnij każdą kategorię albo wpisz 0, jeśli w danej kategorii nic nie wydajesz. Szczegóły rozwiń tylko tam, gdzie chcesz policzyć dokładniej.</p>
+      </aside>
+
+      <aside class="risk-drawer" id="gain-drawer" aria-labelledby="gain-drawer-title" aria-hidden="true">
+        <div class="risk-drawer-head">
+          <p class="eyebrow">Warto wiedzieć</p>
+          <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Co z tego zyskasz?">×</button>
+        </div>
+        <h2 id="gain-drawer-title">Co z tego zyskasz?</h2>
+        <p class="risk-drawer-lead">Pełną, uczciwą kwotę swoich miesięcznych potrzeb i jasny obraz struktury wydatków. Bez zgadywania i bez pomijania drobnych abonamentów, które znikają z konta po cichu.</p>
+      </aside>
+
+      <div class="risk-drawer-backdrop" data-drawer-backdrop hidden></div>
     </div>
   </section>
 </main>
