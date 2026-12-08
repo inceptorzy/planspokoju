@@ -198,10 +198,12 @@
   const g = (male, female) => (clientGender() === "f" ? female : male);
 
   /* Dopóki strona jest w budowie, przejście z ekranu startowego dalej wymaga
-     hasła (brama w gate.js). Po wpisaniu hasła akcja idzie bez przeszkód. */
-  function gateThen(action) {
-    if (window.planGate && !window.planGate.isUnlocked()) {
-      window.planGate.require(action);
+     hasła (brama w gate.js). Ekran priorytetów pyta o hasło zawsze, dlatego
+     wołający może poprosić o bramę także wtedy, gdy przeglądarka już ją zna. */
+  function gateThen(action, options) {
+    const force = !!(options && options.force);
+    if (window.planGate && (!window.planGate.isUnlocked() || force)) {
+      window.planGate.require(action, options);
       return;
     }
     action();
@@ -3825,7 +3827,9 @@
         }, 380);
       };
 
-      introNext.onclick = () => gateThen(leaveIntro);
+      /* Priorytety są za hasłem niezależnie od tego, czy bramę otwierano
+         wcześniej: to pierwszy ekran z treścią planu. */
+      introNext.onclick = () => gateThen(leaveIntro, { force: true });
       introAdvance = leaveIntro;
     }
 
@@ -4267,7 +4271,7 @@
         if (!introAdvance) return;
         if (!event.currentTarget.closest("#welcome-intro")) return;
         event.preventDefault();
-        gateThen(introAdvance);
+        gateThen(introAdvance, { force: true });
       });
     }
 

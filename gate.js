@@ -125,8 +125,11 @@
 
   window.planGate = {
     isUnlocked: unlocked,
-    require: function (callback) {
-      if (unlocked()) {
+    /* force pomija zapamiętane wejście: ekran priorytetów pyta o hasło
+       za każdym razem, nawet gdy hasło wpisano już w tej przeglądarce. */
+    require: function (callback, options) {
+      var force = !!(options && options.force);
+      if (unlocked() && !force) {
         callback();
         return;
       }
