@@ -2253,8 +2253,6 @@
       premiumBtn.addEventListener("click", () => {
         /* Po kliknięciu zostaje sam komunikat: składka po ukończeniu planu
            i przejście do modułu 4. Żadnych danych kontaktowych na tym etapie. */
-        const text = $(".premium-text", premiumBtn.closest(".premium-ask"));
-        if (text) text.hidden = true;
         premiumContact.hidden = false;
         premiumBtn.hidden = true;
         premiumContact.scrollIntoView({ behavior: "smooth", block: "center" });
