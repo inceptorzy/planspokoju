@@ -4318,9 +4318,10 @@
       '<p class="contact-after-hint" role="status" hidden></p>',
     ].join("");
 
-    /* Po wartości, nie przed nią: blok stoi zaraz pod wielką liczbą. */
-    const hero = $(".result-hero", host);
-    if (hero && hero.nextSibling) host.insertBefore(box, hero.nextSibling);
+    /* Najpierw wynik ankiety, potem kontakt: blok stoi pod liczbami
+       i zdaniem o ścieżce, a nie między nimi. */
+    const anchor = $("#cap-path-note", host) || $("#cap-stats", host) || $(".result-hero", host);
+    if (anchor && anchor.nextSibling) host.insertBefore(box, anchor.nextSibling);
     else host.appendChild(box);
 
     const hint = $(".contact-after-hint", box);
