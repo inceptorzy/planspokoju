@@ -4162,7 +4162,7 @@
            linijka tekstu była nieczytelna. */
         const lines = result.gap > 0
           ? (coverChoice === "none"
-            ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Jak pokryjesz je, gdy zabezpieczenia z poważnego zachorowania nie ma?"]
+            ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Jeśli nie masz zabezpieczenia i oszczędności, kto pokryje Twoje wydatki przez ten okres?"]
             : coverChoice === "unknown"
               ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Sprawdź sumę z polisy na poważne zachorowanie i przelicz, na jak długo wystarczy."]
               : ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz."])
