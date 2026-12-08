@@ -188,6 +188,16 @@
   /* g("zaznaczyłeś", "zaznaczyłaś") zwraca formę zgodną z imieniem z modułu 1. */
   const g = (male, female) => (clientGender() === "f" ? female : male);
 
+  /* Dopóki strona jest w budowie, przejście z ekranu startowego dalej wymaga
+     hasła (brama w gate.js). Po wpisaniu hasła akcja idzie bez przeszkód. */
+  function gateThen(action) {
+    if (window.planGate && !window.planGate.isUnlocked()) {
+      window.planGate.require(action);
+      return;
+    }
+    action();
+  }
+
   /* Priorytety z ekranu powitalnego muszą wracać w wynikach. Inaczej użytkownik
      wykonuje pracę, której produkt nigdzie nie używa. */
   const PRIORITY_NOTES = {
@@ -3802,7 +3812,7 @@
         }, 380);
       };
 
-      introNext.onclick = leaveIntro;
+      introNext.onclick = () => gateThen(leaveIntro);
       introAdvance = leaveIntro;
     }
 
@@ -4206,7 +4216,7 @@
         if (!introAdvance) return;
         if (!event.currentTarget.closest("#welcome-intro")) return;
         event.preventDefault();
-        introAdvance();
+        gateThen(introAdvance);
       });
     }
 

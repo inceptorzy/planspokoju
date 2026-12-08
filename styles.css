@@ -3051,6 +3051,73 @@ body.welcome-open .priority-bar { display: none; }
   cursor: not-allowed;
 }
 
+/* ---------- Tymczasowa brama dostępu do wersji w budowie ---------- */
+
+/* Dopóki nikt nie wpisze hasła, strona jest schowana za jednym ekranem. */
+html.gate-locked { overflow: hidden; }
+html.gate-locked body > *:not(.gate) { display: none !important; }
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(160deg, #003b6c 0%, #005ca9 62%, #0a6bb8 100%);
+}
+
+.gate-card {
+  width: min(460px, 100%);
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: 8px;
+  border-top: 4px solid var(--gold);
+  background: var(--paper);
+  box-shadow: 0 24px 60px rgba(0, 20, 40, .35);
+}
+
+.gate-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.gate-card h1 {
+  margin-top: 10px;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.2;
+  color: var(--text-navy);
+}
+
+.gate-lead {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.gate-form { margin-top: 20px; display: grid; gap: 8px; }
+.gate-form label { font-size: 13px; font-weight: 600; color: var(--text-navy); }
+
+.gate-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.gate-row input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  font: inherit;
+  color: var(--ink);
+}
+.gate-row input:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
+.gate-row .btn { flex: none; }
+
+.gate-msg { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--danger); }
+
 /* Scenariusz w module 3 mówi pełnym zdaniem, na ile lat chroni dochód
    i bliskich, więc każda linia dostaje własny wiersz. */
 .variant-tab { max-width: 340px; }
