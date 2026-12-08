@@ -1588,27 +1588,12 @@
     const summary = $("#gap-summary");
     const loanField = $("#loan-field");
     const gapCard = $(".gap-card");
-    const guess = $("#gap-guess");
-    const guessOut = $("#gap-guess-out");
     const variantBar = $("#variant-bar");
     const variantTabs = $("#variant-tabs");
     const variantAdd = $("#variant-add");
     const variantHint = $("#variant-hint");
     /* Do trzech wariantów okresu: bazowy i dwa dodatkowe. */
     const MAX_VARIANTS = 3;
-
-    /* Prognoza przed wynikiem: użytkownik najpierw stawia własną liczbę,
-       a potem zderza ją z obliczeniem. To najtańszy moment zaskoczenia. */
-    if (guess && store.data.gap && store.data.gap.guess != null) {
-      guess.value = store.data.gap.guess;
-    }
-    function paintGuess() {
-      if (guess && guessOut) guessOut.textContent = guess.value + "%";
-    }
-    if (guess) {
-      guess.addEventListener("input", paintGuess);
-      paintGuess();
-    }
 
     let shown = false;
     let last = {};
@@ -1844,10 +1829,6 @@
          wynik wraca z zapisu po odświeżeniu strony. */
       const nextBar = $("#gap-next");
       if (nextBar) nextBar.hidden = false;
-      /* Prognoza i pola to część edycji: po sprawdzeniu zostają tylko
-         scenariusze do przełączania i kwoty. */
-      const forecastCard = $("#gap-forecast") ? $("#gap-forecast").closest(".card") : null;
-      if (forecastCard) forecastCard.style.display = "none";
       syncResultView();
     }
 
@@ -2029,26 +2010,6 @@
           ? "To średnia z niezależnych sytuacji, a nie suma. Najważniejsza jest największa luka, którą widzisz poniżej."
           : "Poniżej widzisz, jaką część tej potrzeby pokrywa Twoja ochrona.";
 
-      const forecast = $("#forecast-compare");
-      if (forecast) {
-        const value = guess ? Math.round(+guess.value) : null;
-        if (value == null) {
-          forecast.hidden = true;
-        } else {
-          const diff = value - pct;
-          forecast.hidden = false;
-          /* Prognoza i wynik bez oceniania: pokazujemy obie liczby i tłumaczymy,
-             skąd może brać się różnica, zostawiając wniosek klientowi. Samej
-             różnicy w punktach nie podajemy: liczby stoją obok siebie. */
-          const line = `<b>Twoja prognoza: ${value}%. Wynik: ${pct}%.</b>`;
-          forecast.innerHTML = Math.abs(diff) < 5
-            ? `${line}<br>Blisko, wyczucie szło w dobrym kierunku.`
-            : diff > 0
-              ? `${line}<br>Część ochrony mogła się w międzyczasie skończyć albo suma jest niższa, niż pamiętamy.`
-              : `${line}<br>Część ochrony bywa ukryta w umowach grupowych i dodatkach, o których łatwo zapomnieć.`;
-        }
-      }
-
       const biggest = [...rows].sort((a, b) => b.gap - a.gap)[0];
       const biggestGap = Math.max(0, ...rows.map((r) => r.gap));
 
@@ -2100,7 +2061,6 @@
           expenses: num(exp.value),
           savings: num(sav.value),
           loan: num(loan.value),
-          guess: guess ? Math.round(+guess.value) : null,
         },
       });
     }

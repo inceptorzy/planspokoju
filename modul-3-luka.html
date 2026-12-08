@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 3: Czy wiesz, na jak długo wystarczy Twoja ochrona | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=155">
+<link rel="stylesheet" href="styles.css?v=156">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -75,17 +75,6 @@
           <p>„Kto nie wie, do którego portu zmierza, dla tego żaden wiatr nie jest pomyślny.”</p>
           <footer>Seneka, „Listy do Lucyliusza”</footer>
         </blockquote>
-      </div>
-
-      <div class="card" style="margin-top:30px">
-        <div class="forecast forecast-lead" id="gap-forecast">
-          <div class="forecast-head">
-            <label for="gap-guess">Zanim policzymy: ile Twoim zdaniem pokrywa dziś Twoja ochrona?</label>
-            <output id="gap-guess-out" for="gap-guess">50%</output>
-          </div>
-          <input type="range" id="gap-guess" min="0" max="100" step="5" value="50" aria-describedby="gap-guess-hint">
-          <p class="hint" id="gap-guess-hint">Strzelaj spokojnie. Po wyniku pokażemy, czy Twoje wyobrażenie było blisko.</p>
-        </div>
       </div>
 
       <div class="card gap-card" style="margin-top:30px">
@@ -266,7 +255,6 @@
             <div class="sum-text">
               <h3 id="sumh">Twój poziom zabezpieczenia</h3>
               <p id="sumsub" aria-live="polite"></p>
-              <div class="forecast-compare" id="forecast-compare" hidden></div>
               <div class="result-hero compact" id="gap-hero">
                 <small>Największa luka</small>
                 <b class="result-hero-value" id="gap-big">0 zł</b>
@@ -336,6 +324,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=182"></script>
+<script src="app.js?v=183"></script>
 </body>
 </html>
