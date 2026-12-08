@@ -2287,6 +2287,25 @@
     if (!form) return;
 
     const msg = $("#cap-msg");
+    const capResult = $("#capacity-result");
+    const capEdit = $("#cap-edit");
+
+    /* Po wyniku pytania schodzą z ekranu: zostaje ocena i plan. „Popraw
+       odpowiedzi” przywraca ankietę z poprzednimi odpowiedziami. */
+    function hideQuestions() {
+      form.hidden = true;
+      if (capResult) capResult.hidden = false;
+    }
+
+    if (capEdit) {
+      capEdit.addEventListener("click", () => {
+        form.hidden = false;
+        if (capResult) capResult.hidden = true;
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+        const first = form.querySelector("input");
+        if (first) first.focus({ preventScroll: true });
+      });
+    }
 
     // Wzrost i wagę przenosimy z modułu 1, żeby nie wpisywać ich drugi raz.
     const savedBody = store.data.risk;
@@ -2456,6 +2475,7 @@
       lastCapacity = computeCapacity(restored);
       renderCapacity(lastCapacity);
       renderWhatIf();
+      hideQuestions();
       $("#capacity-next").hidden = false;
       const savedTeaser = $("#plan-teaser");
       if (savedTeaser) {
@@ -2536,6 +2556,7 @@
       lastParsed = Object.assign({}, parsed);
       renderCapacity(result);
       renderWhatIf();
+      hideQuestions();
       showCallBar();
       msg.hidden = true;
 
