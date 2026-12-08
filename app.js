@@ -820,8 +820,56 @@
       });
     }
 
+    /* Krok 1 wymaga imienia, płci i danych do BMI. Zamiast zdania pod
+       przyciskiem brakujące rubryki dostają czerwoną ramkę, jak w module 4,
+       a krok rusza dopiero wtedy, gdy wszystko jest wypełnione. */
+    const stepOne = $('.risk-step[data-step="1"]', form);
+    const genderRadio = $('input[name="gender"]', form);
+    const genderField = genderRadio ? genderRadio.closest(".field") : null;
+
+    function clearStepOneMissing() {
+      $$(".field.is-missing", stepOne).forEach((field) => field.classList.remove("is-missing"));
+    }
+
+    function validateStepOne() {
+      clearStepOneMissing();
+      const missing = [];
+      if (nameEl && !nameEl.value.trim()) missing.push(nameEl.closest(".field"));
+      if (!$('input[name="gender"]:checked', form)) missing.push(genderField);
+      if (heightEl && !heightEl.value.trim()) missing.push(heightEl.closest(".field"));
+      if (weightEl && !weightEl.value.trim()) missing.push(weightEl.closest(".field"));
+      const fields = missing.filter(Boolean);
+      if (!fields.length) return true;
+
+      fields.forEach((field) => field.classList.add("is-missing"));
+      const first = fields[0];
+      const bar = $(".topbar");
+      const offset = (bar ? bar.getBoundingClientRect().bottom : 0) + 14;
+      window.scrollTo({
+        top: Math.max(0, Math.round(window.scrollY + first.getBoundingClientRect().top - offset - 8)),
+        behavior: "smooth",
+      });
+      const input = first.querySelector("input");
+      if (input) input.focus({ preventScroll: true });
+      return false;
+    }
+
+    if (stepOne) {
+      stepOne.addEventListener("input", (event) => {
+        const field = event.target.closest(".field");
+        if (field) field.classList.remove("is-missing");
+      });
+      stepOne.addEventListener("change", (event) => {
+        const field = event.target.closest(".field");
+        if (field) field.classList.remove("is-missing");
+      });
+    }
+
     $$("[data-step-next]", form).forEach((btn) => {
-      btn.addEventListener("click", () => showStep(+btn.dataset.stepNext));
+      btn.addEventListener("click", () => {
+        if (+btn.dataset.stepNext === 2 && !validateStepOne()) return;
+        showStep(+btn.dataset.stepNext);
+      });
     });
     $$("[data-step-back]", form).forEach((btn) => {
       btn.addEventListener("click", () => showStep(+btn.dataset.stepBack));
@@ -829,19 +877,6 @@
     form.addEventListener("change", paintStepProgress);
     form.addEventListener("change", paintRiskMicro);
     paintStepProgress();
-
-    /* Mikro-odpowiedź po imieniu i płci: produkt od razu mówi, co policzy. */
-    function paintHello() {
-      const hello = $("#risk-hello");
-      if (!hello) return;
-      const name = String((nameEl && nameEl.value) || "").trim().split(/\s+/)[0];
-      const who = clientGender() === "f" ? "kobiet" : clientGender() === "m" ? "mężczyzn" : "Twojej płci";
-      hello.hidden = false;
-      hello.textContent =
-        (name ? name + ", sprawdzimy" : "Sprawdzimy") +
-        " trzy obszary: nowotwór, zawał i udar. Najpierw to, co możesz zmienić. " +
-        "Pokażemy nowotwory, które dotyczą " + who + ".";
-    }
 
     /* Pole nad sekcjami tylko podlicza zaznaczone ryzyka: bez komentarza. */
     function paintRiskMicro() {
@@ -858,33 +893,20 @@
       micro.textContent = `Masz ${checked} ${plural(checked, "czynnik", "czynniki", "czynników")}.`;
     }
 
-    if (nameEl) nameEl.addEventListener("input", paintHello);
-    $$('input[name="gender"]', form).forEach((radio) => radio.addEventListener("change", paintHello));
-    paintHello();
-
     function paintBmi() {
       const height = clamp(+heightEl.value || 175, 120, 220);
       const weight = clamp(+weightEl.value || 70, 35, 250);
       const bmi = riskBmi(height, weight);
       const value = bmi.toFixed(1).replace(".", ",");
       const muscular = !!(muscleEl && muscleEl.checked);
-      const counts = bmi >= 25 && !muscular;
-      bmiOut.textContent = `BMI ${value}, ${bmiLabel(bmi)}.` +
-        (counts
-          ? " To czynnik ryzyka w tej analizie."
-          : bmi >= 25
-            ? " Przy sylwetce atletycznej BMI bywa zawyżone, więc nie liczymy go jako czynnika."
-            : "");
-      bmiOut.classList.toggle("is-risk", counts);
-      const bmiMicro = $("#bmi-micro");
-      if (bmiMicro) {
-        bmiMicro.hidden = false;
-        bmiMicro.textContent = bmi < 18.5
-          ? "BMI poniżej 18,5. Warto sprawdzić przyczynę, a nie tylko samą wagę."
-          : counts
-            ? "Nadmiar tkanki tłuszczowej to jeden z niewielu czynników, które możesz zmienić."
-            : "To dobry punkt startowy, ale nie cała historia. Liczy się też to, czego nie widać w BMI.";
-      }
+      /* Kolor mówi to samo co słowo: zielony w normie, żółty nadwaga,
+         pomarańczowy otyłość. Przy sylwetce atletycznej BMI nie liczy się
+         jako czynnik ryzyka, więc dopisujemy to krótko. */
+      bmiOut.textContent = `${value} · ${bmiLabel(bmi)}` +
+        (muscular && bmi >= 25 ? " (nie liczymy)" : "");
+      bmiOut.classList.toggle("is-normal", bmi >= 18.5 && bmi < 25);
+      bmiOut.classList.toggle("is-over", bmi >= 25 && bmi < 30);
+      bmiOut.classList.toggle("is-obese", bmi >= 30);
     }
 
     [heightEl, weightEl].forEach((el) => {

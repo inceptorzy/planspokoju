@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 1: Czy znasz swoje ryzyko | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=177">
+<link rel="stylesheet" href="styles.css?v=178">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -77,12 +77,11 @@
         <div class="risk-step" data-step="1">
         <div class="section-label">
           <h2>Jak masz na imię?</h2>
-          <span>opcjonalnie</span>
         </div>
         <div class="field-grid">
           <div class="field">
             <label for="first-name">Imię</label>
-            <input id="first-name" name="firstName" type="text" maxlength="40" autocomplete="given-name" placeholder="np. Marek">
+            <input id="first-name" name="firstName" type="text" maxlength="40" autocomplete="given-name" placeholder="np. Marek" required>
             <span class="hint">Pojawi się w podsumowaniu i na wydruku PDF.</span>
           </div>
           <div class="field">
@@ -94,8 +93,6 @@
             <span class="hint">Dzięki temu skupimy się na ryzykach, które dotyczą Twojej płci.</span>
           </div>
         </div>
-        <p class="micro-note" id="risk-hello" hidden></p>
-
         <div class="section-label" style="margin-top:26px">
           <h2>Twoje ciało</h2>
           <span>BMI wyliczamy z wzrostu i wagi</span>
@@ -109,9 +106,11 @@
             <label for="weight">Waga (kg)</label>
             <input id="weight" name="weight" type="number" inputmode="decimal" min="35" max="250" value="70" required>
           </div>
+          <div class="field field-bmi">
+            <span class="field-label">BMI</span>
+            <p class="bmi-live" id="bmi-out" aria-live="polite">22,9 · w normie</p>
+          </div>
         </div>
-        <p class="bmi-live" id="bmi-out" aria-live="polite">BMI 22,9, w normie.</p>
-        <p class="micro-note" id="bmi-micro" hidden></p>
         <p class="hint" style="margin-top:6px">
           Nadwaga (BMI od 25 do 29,9) i otyłość (BMI 30 i więcej) to jeden z czynników ryzyka.
           BMI nie ocenia składu ciała ani kondycji, jest tylko prostym wskaźnikiem przesiewowym.
@@ -130,8 +129,7 @@
           </label>
         </details>
         <div class="step-nav">
-          <span class="hint">Imię i płeć są potrzebne, żeby przejść dalej.</span>
-          <button class="btn accent" type="button" data-step-next="2">Dalej: styl życia →</button>
+          <button class="btn accent" type="button" data-step-next="2" style="margin-left:auto">Dalej: styl życia →</button>
         </div>
         </div>
 
@@ -394,6 +392,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=196"></script>
+<script src="app.js?v=197"></script>
 </body>
 </html>
