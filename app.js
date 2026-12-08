@@ -4019,11 +4019,11 @@
            linijka tekstu była nieczytelna. */
         const lines = result.gap > 0
           ? (coverChoice === "none"
-            ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Jak poradzisz sobie bez ochrony?"]
+            ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Jak pokryjesz je, gdy zabezpieczenia z poważnego zachorowania nie ma?"]
             : coverChoice === "unknown"
-              ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Sprawdź swoją obecną ochronę i przelicz, na jak długo wystarczy."]
+              ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Sprawdź sumę z polisy na poważne zachorowanie i przelicz, na jak długo wystarczy."]
               : ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz."])
-          : ["Twoje oszczędności i obecna ochrona pokrywają dwa lata wydatków.", "To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje."];
+          : ["Twoje oszczędności i zabezpieczenie z poważnego zachorowania pokrywają dwa lata wydatków.", "To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje."];
         sentence.innerHTML = lines.join("<br>");
       }
       if (note) {

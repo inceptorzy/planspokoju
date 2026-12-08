@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
 <meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=140">
+<link rel="stylesheet" href="styles.css?v=141">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -102,10 +102,11 @@
       <div class="quick-card">
         <div class="quick-head">
           <p class="eyebrow">Szybki wynik</p>
-          <h2 id="quick-title">Gdyby zabrakło Twojej pracy, ile brakuje Ci do spokoju?</h2>
+          <h2 id="quick-title">Gdyby choroba wyłączyła Cię z pracy na dwa lata, ile brakuje Ci do spokoju?</h2>
           <p class="quick-lead">
-            Trzy liczby o niezdolności do pracy i jedno kliknięcie. Dokładniej policzysz
-            to w kroku 3.
+            Choroba to często długie miesiące bez dochodu. Sprawdź, ile potrzebujesz na
+            życie przez dwa lata i ile z tego pokrywa Twoje zabezpieczenie z tytułu
+            poważnego zachorowania.
           </p>
         </div>
         <form class="quick-form" id="quick" novalidate>
@@ -115,16 +116,20 @@
               <input id="quick-exp" inputmode="decimal" autocomplete="off" placeholder="np. 8 000">
             </div>
             <div class="field">
-              <label for="quick-cover">Ochrona, którą już masz</label>
-              <input id="quick-cover" inputmode="decimal" autocomplete="off" placeholder="np. 100 000">
+              <label for="quick-cover">Zabezpieczenie z poważnego zachorowania</label>
+              <input id="quick-cover" inputmode="decimal" autocomplete="off" placeholder="np. 100 000" aria-describedby="quick-fields-note">
             </div>
             <div class="field">
               <label for="quick-sav">Oszczędności</label>
               <input id="quick-sav" inputmode="decimal" autocomplete="off" placeholder="np. 20 000">
             </div>
           </div>
-          <div class="quick-choice" role="group" aria-label="Ochrona, której nie znasz">
-            <span class="quick-choice-label">Nie znasz sumy ochrony?</span>
+          <p class="quick-fields-note" id="quick-fields-note">
+            Zabezpieczenie to suma z polisy wypłacanej przy diagnozie poważnego zachorowania:
+            nowotworu, zawału lub udaru. Jeśli takiej polisy nie masz, zaznacz „Nie mam”.
+          </p>
+          <div class="quick-choice" role="group" aria-label="Zabezpieczenie, którego nie znasz">
+            <span class="quick-choice-label">Nie znasz sumy zabezpieczenia?</span>
             <button class="quick-chip" type="button" data-cover="none" aria-pressed="false">Nie mam</button>
             <button class="quick-chip" type="button" data-cover="unknown" aria-pressed="false">Nie pamiętam</button>
           </div>
@@ -135,7 +140,7 @@
           <p class="form-msg" id="quick-msg" hidden role="status"></p>
         </form>
         <div class="quick-out" id="quick-out" hidden aria-live="polite">
-          <small>Twoja luka, gdy nie możesz pracować</small>
+          <small>Twoja luka na wypadek długiej choroby</small>
           <b class="quick-big" id="quick-big">0 zł</b>
           <p class="quick-sentence" id="quick-sentence"></p>
           <p class="quick-time" id="quick-note"></p>
@@ -364,6 +369,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=161"></script>
+<script src="app.js?v=162"></script>
 </body>
 </html>

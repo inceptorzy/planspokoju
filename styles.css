@@ -3284,7 +3284,17 @@ body.intro-open .topbar { display: none; }
 }
 .quick-form { display: grid; gap: 12px; }
 .quick-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.quick-fields .field { display: flex; flex-direction: column; }
 .quick-fields .field label { color: #e6eef7; font-size: 12.5px; }
+/* Pola stoją w jednej linii, więc dłuższa etykieta nie może przesuwać
+   swojego pola w dół: wszystkie inputy wyrównują się do dołu. */
+.quick-fields .field input { margin-top: auto; }
+.quick-fields-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #cfdae7;
+}
 .quick-fields .field input {
   width: 100%;
   box-sizing: border-box;
