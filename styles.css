@@ -3609,16 +3609,6 @@ body.intro-open .topbar { display: none; }
 }
 .soft-gate-link:hover { color: var(--text-navy); }
 
-.resume-note {
-  margin: 26px 0 0;
-  padding: 12px 16px;
-  border: 1px dashed var(--line);
-  border-radius: 4px;
-  background: var(--card-2);
-}
-.resume-note p { margin: 0; max-width: 74ch; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
-.resume-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
-.resume-msg { margin-top: 8px; font-size: 12.5px; color: var(--teal-dark); }
 
 /* Kontakt po wartości: dopiero pod wynikiem, nigdy przed nim. */
 .contact-after {

@@ -4330,60 +4330,6 @@
     });
   }
 
-  function initResume() {
-    const page = document.body.dataset.page;
-    if (page !== "expenses" && page !== "gap") return;
-    const wrap = $(".module .wrap");
-    if (!wrap) return;
-    const note = document.createElement("aside");
-    note.className = "resume-note";
-    note.innerHTML = [
-      "<p><b>Możesz przerwać w każdej chwili.</b> Wróć tu później, a odpowiedzi zostaną w tej przeglądarce. Jeśli czyścisz przeglądarkę albo zmieniasz urządzenie, skopiuj kod postępu.</p>",
-      '<div class="resume-actions">',
-      '<button class="link-btn" type="button" data-resume-link>Kopiuj link do powrotu</button>',
-      '<button class="link-btn" type="button" data-resume-code>Kopiuj kod postępu</button>',
-      "</div>",
-      '<p class="resume-msg" role="status" hidden></p>',
-    ].join("");
-
-    /* Notka stoi na początku treści modułu. Pierwsza karta bywa schowana
-       w kolumnie bocznej (moduł 2), więc nie wstawiamy jej względem karty. */
-    const head = $(".module-head", wrap);
-    const anchor = head && head.parentNode === wrap ? head.nextSibling : wrap.firstChild;
-    wrap.insertBefore(note, anchor);
-
-    const msg = $(".resume-msg", note);
-    const say = (text) => {
-      if (!msg) return;
-      msg.hidden = false;
-      msg.textContent = text;
-    };
-
-    const linkBtn = $("[data-resume-link]", note);
-    if (linkBtn) {
-      linkBtn.addEventListener("click", () => {
-        copyText(location.origin + location.pathname).then((ok) => {
-          say(ok
-            ? "Link skopiowany. Otworzy ten krok na tym samym urządzeniu."
-            : "Skopiuj adres z paska przeglądarki.");
-        });
-        track("resume_copy", { kind: "link" });
-      });
-    }
-
-    const codeBtn = $("[data-resume-code]", note);
-    if (codeBtn) {
-      codeBtn.addEventListener("click", () => {
-        copyText(progressCode()).then((ok) => {
-          say(ok
-            ? "Kod skopiowany. Wklej go na stronie głównej w „Wczytaj kod postępu”."
-            : "Nie udało się skopiować. Zaznacz kod ręcznie.");
-        });
-        track("resume_copy", { kind: "code" });
-      });
-    }
-  }
-
   function initCodeRestore() {
     const btn = $("#import-code");
     if (!btn) return;
@@ -4630,7 +4576,6 @@
     initTrustBubble();
     initAdvisorDossier();
     initQuick();
-    initResume();
     initCodeRestore();
     initContactAfter();
     initEventsPanel();
