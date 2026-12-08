@@ -3051,6 +3051,17 @@ body.welcome-open .priority-bar { display: none; }
   cursor: not-allowed;
 }
 
+/* Scenariusz w module 3 mówi pełnym zdaniem, na ile lat chroni dochód
+   i bliskich, więc każda linia dostaje własny wiersz. */
+.variant-tab { max-width: 340px; }
+.variant-tab span { line-height: 1.4; }
+.gap-card.is-result .variant-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: stretch;
+}
+.gap-card.is-result .variant-tab { max-width: none; }
+
 /* Na wąskim telefonie chipsy idą w jednym rzędzie z przewijaniem w bok,
    żeby pasek nie zjadał wysokości ekranu. Prawa krawędź jest przygaszona,
    więc widać, że jest jeszcze coś dalej. */

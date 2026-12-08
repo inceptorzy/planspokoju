@@ -1647,15 +1647,24 @@
         btn.setAttribute("role", "tab");
         btn.setAttribute("aria-selected", String(index === activeVariant));
         const family = variant.scope === "family";
-        const filled = [y.ill, y.inv].filter((v) => v !== "" && v != null);
-        if (family && y.death !== "" && y.death != null && y.death !== "0") filled.push(y.death);
-        /* Śmierć pokazujemy jako „brak”, gdy scenariusz jej nie obejmuje
-           albo gdy wpisano 0 lat: to świadoma rezygnacja z ochrony na życie. */
-        const deathLabel = family && y.death && y.death !== "0" ? y.death : "brak";
-        const label = filled.length
-          ? `${family ? "z bliskimi" : "tylko dla siebie"} · ${y.ill || "?"} / ${y.inv || "?"} / ${deathLabel}`
-          : `uzupełnij lata · ${family ? "z bliskimi" : "tylko dla siebie"}`;
-        btn.innerHTML = `<b>Scenariusz ${index + 1}</b><span>${label}</span>`;
+        /* Zamiast trzech cyfr „2 / 5 / brak” każdy scenariusz mówi wprost,
+           czego dotyczy i na ile lat. Wiersze idą jeden pod drugim. */
+        const yearsPhrase = (value) => `na ${value} ${latLabel(+value)}`;
+        const illLine = y.ill && y.ill !== "0"
+          ? `Ochrona dochodu na wypadek zachorowania ${yearsPhrase(y.ill)}`
+          : "Ochrona dochodu na wypadek zachorowania: uzupełnij lata";
+        const invLine = y.inv && y.inv !== "0"
+          ? `Ochrona dochodu na wypadek inwalidztwa ${yearsPhrase(y.inv)}`
+          : "Ochrona dochodu na wypadek inwalidztwa: uzupełnij lata";
+        /* Śmierć: „brak ochrony”, gdy scenariusz jej nie obejmuje albo gdy
+           wpisano 0 lat. Puste lata to jeszcze nie decyzja, więc prosimy o wpis. */
+        const deathLine = !family || y.death === "0"
+          ? "Ochrona bliskich na wypadek śmierci: brak ochrony"
+          : y.death && y.death !== ""
+            ? `Ochrona bliskich na wypadek śmierci ${yearsPhrase(y.death)}`
+            : "Ochrona bliskich na wypadek śmierci: uzupełnij lata";
+        btn.innerHTML = `<b>Scenariusz ${index + 1}</b>` +
+          [illLine, invLine, deathLine].map((line) => `<span>${line}</span>`).join("");
         btn.addEventListener("click", () => switchVariant(index));
         variantTabs.appendChild(btn);
       });
