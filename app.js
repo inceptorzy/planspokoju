@@ -701,6 +701,34 @@
     return weight / Math.pow(height / 100, 2);
   }
 
+  /* Propozycje „jednej zmiany”: jeden konkret do każdego czynnika z listy.
+     Kolejność mówi, od czego warto zacząć, a wynik pokazuje trzy pierwsze. */
+  const RISK_NEXT_STEP_ORDER = [
+    "smoking", "inactivity", "alcohol", "overweight", "processed", "nightShift",
+    "shortSleep", "stress", "sweets", "frying", "airRadon", "workDust",
+    "pesticides", "familyCancer", "familyHeart", "familyDiabetes", "geneMutation",
+  ];
+
+  const RISK_NEXT_STEPS = {
+    smoking: ["Rok bez papierosa", "wyraźnie obniża ryzyko zawału i udaru. Po dziesięciu latach ryzyko raka płuca jest około o połowę niższe niż u osoby, która nadal pali."],
+    inactivity: ["30 minut ruchu dziennie", "w postaci spaceru, roweru albo basenu obniża ciśnienie i ryzyko raka jelita grubego. Nie musi to być trening, wystarczy ruch, który polubisz."],
+    alcohol: ["Kilka dni bez alkoholu w tygodniu", "zmniejsza narażenie na nowotwory i odciąża wątrobę. Warto zacząć od dni, w których alkoholu po prostu nie ma."],
+    overweight: ["Powrót do BMI w normie", "zmniejsza ryzyko nowotworów związanych z nadmiarem tkanki tłuszczowej i odciąża serce. Już 5 do 10 procent mniej masy ciała zmienia wyniki badań."],
+    processed: ["Mniej wędlin i kiełbas", "a więcej ryb, roślin strączkowych i drobiu kilka razy w tygodniu zmniejsza narażenie na azotyny."],
+    nightShift: ["Stały rytm po nocnej zmianie", "czyli ciemna sypialnia i stałe godziny snu, pomaga organizmowi wrócić do równowagi po pracy w nocy."],
+    shortSleep: ["Sen 7 do 8 godzin", "o stałych porach i bez ekranu przed snem poprawia ciśnienie i pracę serca."],
+    stress: ["Codzienna chwila na oddech", "krótki spacer, rozciąganie albo kilka minut spokojnego oddychania obniżają ciśnienie i poprawiają sen."],
+    sweets: ["Słodycze rzadziej, nie codziennie", "pomagają utrzymać wagę, bo cukier działa głównie przez nadwagę. Wystarczy zamienić je na wodę i owoce w dni powszednie."],
+    frying: ["Świeży olej i niższa temperatura", "zmniejszają ilość tłuszczów trans i akrylamidu, które powstają przy wielokrotnym podgrzewaniu tłuszczu."],
+    airRadon: ["Pomiar radonu w domu", "pokazuje, czy potrzebna jest lepsza wentylacja. Radon i palenie działają razem, więc warto zacząć od sprawdzenia domu."],
+    workDust: ["Ochrona dróg oddechowych w pracy", "czyli maska i odciągi przy azbeście, pyle krzemionkowym i spalinach, zmniejsza ilość pyłu, który zostaje w płucach."],
+    pesticides: ["Ochrona przy opryskach", "rękawice, maska i praca z wiatrem od pleców ograniczają kontakt pestycydów ze skórą i drogami oddechowymi."],
+    familyCancer: ["Wcześniejsze badania kontrolne", "przy nowotworze w rodzinie przed 50. rokiem życia warto omówić z lekarzem. Rodzinna historia to wskazówka, a nie wyrok."],
+    familyHeart: ["Ciśnienie i cholesterol pod kontrolą", "przy wczesnym zawale w rodzinie warto znać swoje wyniki. Regularny pomiar to pierwszy krok."],
+    familyDiabetes: ["Cukier we krwi raz na jakiś czas", "przy cukrzycy w rodzinie pozwala wychwycić zmiany wcześnie, zanim pojawią się objawy."],
+    geneMutation: ["Konsultacja genetyczna", "porządkuje plan badań kontrolnych przy potwierdzonej mutacji. To rozmowa, nie zobowiązanie."],
+  };
+
   /* Notatka czynnika dopasowana do płci: mężczyźnie nie pokazujemy raka
      piersi, a kobiecie raka prostaty, nawet gdy czynnik działa na oba. */
   function riskNote(factor, gender) {
@@ -999,19 +1027,23 @@
       }
     }
 
-    /* Jedna zmiana, którą można wprowadzić od zaraz. Konkret zamiast ogólnej rady. */
+    /* Jedna zmiana, którą można wprowadzić od zaraz. Maksymalnie trzy
+       propozycje, dopasowane do czynników zaznaczonych w ankiecie. */
     const whatIf = $("#risk-what-if");
     if (whatIf) {
-      const parts = [];
-      if (data.present.includes("smoking")) {
-        parts.push("<p><b>Rok bez papierosa</b> wyraźnie obniża ryzyko zawału i udaru. Po dziesięciu latach ryzyko raka płuca jest około o połowę niższe niż u osoby, która nadal pali.</p>");
-      }
-      if (data.bmiCounts) {
-        parts.push("<p><b>Powrót do BMI w normie</b> zmniejsza ryzyko nowotworów związanych z nadmiarem tkanki tłuszczowej i odciąża serce. Już 5 do 10 procent mniej masy ciała zmienia wyniki badań.</p>");
-      }
-      whatIf.hidden = parts.length === 0;
-      whatIf.innerHTML = parts.length
-        ? `<h3>Co jeśli jedna rzecz się zmieni?</h3>${parts.join("")}`
+      const steps = [];
+      RISK_NEXT_STEP_ORDER.forEach((key) => {
+        const active = key === "overweight" ? data.bmiCounts : data.present.includes(key);
+        if (active && RISK_NEXT_STEPS[key]) steps.push(key);
+      });
+      const chosen = steps.slice(0, 3);
+      whatIf.hidden = chosen.length === 0;
+      whatIf.innerHTML = chosen.length
+        ? `<p class="what-if-flag">Ważne</p><h3>Co jeśli jedna rzecz się zmieni?</h3>` +
+          chosen.map((key) => {
+            const [head, text] = RISK_NEXT_STEPS[key];
+            return `<p><b>${head}</b> ${text}</p>`;
+          }).join("")
         : "";
     }
 
@@ -1019,9 +1051,11 @@
       const status = RISK_STATUS[group.status];
 
       // Na wierzchu krótkie hasła, pełne opisy dopiero po rozwinięciu.
+      /* Na wierzchu same hasła: wyjaśnienia siedzą w „Pokaż szczegóły”,
+         żeby wynik nie zalewał ekranu treścią. */
       const hits = group.factors.length
         ? `<ul class="risk-hits">${group.factors.map((factor) =>
-            `<li><b>${factor.label}</b><span>${factor.head}</span></li>`).join("")}</ul>`
+            `<li><b>${factor.label}</b></li>`).join("")}</ul>`
         : `<p class="risk-none">Nic z listy Cię tu nie dotyczy. Ryzyko statystyczne nadal istnieje.</p>`;
 
       const details = group.factors.length
@@ -1029,7 +1063,7 @@
              <summary>Pokaż szczegóły (${group.factors.length})</summary>
              <ul class="factor-list">${group.factors.map((factor) => {
                const ev = RISK_EVIDENCE[RISK_STRENGTH[factor.key]];
-               return `<li><b>${factor.label}</b>${ev ? `<em class="ev ${ev.cls}">${ev.label}</em>` : ""}<span>${factor.note}</span></li>`;
+               return `<li><b>${factor.label}</b>${ev ? `<em class="ev ${ev.cls}">${ev.label}</em>` : ""}<span>${factor.head}</span><span>${factor.note}</span></li>`;
              }).join("")}</ul>
            </details>`
         : "";

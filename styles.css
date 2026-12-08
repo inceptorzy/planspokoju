@@ -590,7 +590,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 .risk-list { display: grid; gap: 16px; margin-top: 26px; }
 
 .risk-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.risk-name { font-weight: 600; font-size: 14.5px; }
+.risk-name { font-weight: 700; font-size: clamp(20px, 2.1vw, 26px); line-height: 1.15; color: var(--text-navy); }
 .risk-level { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 4px; background: var(--paper-2); white-space: nowrap; }
 .risk-level.lvl-low { background: var(--ok-soft); color: var(--ok); }
 .risk-level.lvl-mid { background: var(--gold-soft); color: var(--text-gold); }
@@ -1484,7 +1484,7 @@ body.risk-result #risk-result { margin-top: 0; }
 .risk-hits { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .risk-hits li { padding-left: 16px; position: relative; }
 .risk-hits li::before { content: "•"; position: absolute; left: 0; top: 0; color: var(--teal); font-weight: 700; }
-.risk-hits b { display: block; font-size: 12.5px; color: var(--ink); }
+.risk-hits b { display: block; font-size: 14px; color: var(--ink); }
 .risk-hits span { display: block; font-size: 13px; color: var(--muted); line-height: 1.45; }
 
 .risk-details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
@@ -2766,6 +2766,35 @@ h1 em { font-style: italic; }
 }
 .what-if h3 { font-size: 22px; margin-bottom: 6px; }
 .what-if p { font-size: 14.5px; color: var(--ink-soft); margin-top: 6px; max-width: 70ch; }
+
+/* „Co jeśli jedna rzecz się zmieni?” to najważniejszy wniosek wyniku ryzyka:
+   złota ramka i plakietka WAŻNE mają zatrzymać na nim wzrok. Propozycje
+   zmieniają się zależnie od zaznaczonych czynników. */
+#risk-what-if {
+  padding: 20px 22px;
+  border: 1px solid #f0c987;
+  border-left: 6px solid var(--gold);
+  background: var(--gold-wash);
+  box-shadow: 0 12px 28px -20px rgba(0, 59, 108, .45);
+}
+#risk-what-if h3 { font-size: clamp(22px, 2.4vw, 28px); margin: 8px 0 0; color: var(--text-navy); }
+#risk-what-if p { max-width: none; font-size: 15px; margin-top: 8px; }
+#risk-what-if p b { color: var(--text-gold-strong); }
+#risk-what-if .what-if-flag {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: var(--gold);
+  color: #1b1b1b;
+  font: 700 11.5px/1.2 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* Zdanie w wyniku ryzyka ma wykorzystać całą szerokość karty, a nie łamać
+   się po kilku słowach przy boku z licznikiem. */
+#risk-lead { max-width: none; }
 
 /* ---------- Kroki: moduł 2 i 4 ---------- */
 
