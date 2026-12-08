@@ -4093,6 +4093,16 @@
     let coverChoice = (!inIntro && saved && saved.coverChoice) || "";
     const chips = $$("[data-cover]");
 
+    /* Przycisk liczy dopiero, gdy wiadomo, co jest w polisie: wpisana suma
+       (także 0) albo świadoma odpowiedź „Nie mam” / „Nie pamiętam”. */
+    const submitBtn = $('button[type="submit"]', form);
+    function refreshSubmit() {
+      if (!submitBtn) return;
+      const typed = String(covEl.value || "").replace(/[\s\u00a0]/g, "").replace(",", ".");
+      const value = typed === "" ? NaN : Number(typed);
+      submitBtn.disabled = !(coverChoice || (isFinite(value) && value >= 0));
+    }
+
     function paintCoverChoice() {
       chips.forEach((chip) => {
         const on = chip.dataset.cover === coverChoice;
@@ -4100,6 +4110,7 @@
       });
       covEl.disabled = !!coverChoice;
       if (coverChoice) covEl.value = "";
+      refreshSubmit();
     }
 
     chips.forEach((chip) => {
@@ -4110,12 +4121,16 @@
     });
 
     covEl.addEventListener("input", () => {
-      if (!coverChoice) return;
+      if (!coverChoice) {
+        refreshSubmit();
+        return;
+      }
       coverChoice = "";
       paintCoverChoice();
     });
 
     paintCoverChoice();
+    refreshSubmit();
 
     function paintResult(result, animate) {
       out.hidden = false;

@@ -3043,6 +3043,14 @@ body.welcome-open .priority-bar { display: none; }
    niezależnie od szerokości ekranu. */
 .hero h1 .hero-h1-line { display: block; }
 
+/* Szybki wynik: dopóki nie wiadomo, co jest w polisie, przycisk jest nieaktywny
+   i wygląda na nieaktywny także na granatowej karcie. */
+.quick-actions .btn:disabled {
+  background: #8b98a6;
+  color: #f4f7fa;
+  cursor: not-allowed;
+}
+
 /* Na wąskim telefonie chipsy idą w jednym rzędzie z przewijaniem w bok,
    żeby pasek nie zjadał wysokości ekranu. Prawa krawędź jest przygaszona,
    więc widać, że jest jeszcze coś dalej. */
