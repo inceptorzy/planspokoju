@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 3: Czy wiesz, na jak długo wystarczy Twoja ochrona | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=139">
+<link rel="stylesheet" href="styles.css?v=140">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body data-page="gap">
@@ -86,21 +86,6 @@
       </div>
 
       <div class="card gap-card" style="margin-top:30px">
-        <div class="calc-section calc-who">
-          <h2>Kogo chcesz objąć ochroną?</h2>
-          <span class="hint">Jedna opcja albo obie. Sekcje poniżej odblokują się same.</span>
-          <div class="who-grid">
-            <label class="who-card">
-              <input type="checkbox" id="chkSelf">
-              <span><b>Siebie</b><span>Poważne zachorowanie i inwalidztwo w wyniku wypadku.</span></span>
-            </label>
-            <label class="who-card">
-              <input type="checkbox" id="chkOthers">
-              <span><b>Bliskich</b><span>Ochrona na życie: wsparcie dla osób, które utrzymujesz.</span></span>
-            </label>
-          </div>
-        </div>
-
         <div class="calc-section calc-situation">
           <h2>Twoja sytuacja</h2>
           <span class="hint">Wspólne dla wszystkich sytuacji. Kwotę wydatków przenieśliśmy z modułu 2.</span>
@@ -126,6 +111,28 @@
         <div class="calc-section calc-have">
           <h2>Co już masz</h2>
           <span class="hint">Wpisz, na ile lat chcesz się zabezpieczyć, i ile ochrony już masz. Kwoty ochrony z polis indywidualnych lub grupowych.</span>
+
+          <div class="variant-bar" id="variant-bar" hidden>
+            <div class="variant-head">
+              <span class="variant-label">Scenariusz</span>
+              <button class="link-btn variant-add" type="button" id="variant-add" hidden>+ Dodaj scenariusz</button>
+            </div>
+            <div class="variant-tabs" id="variant-tabs" role="tablist" aria-label="Scenariusze ochrony"></div>
+            <div class="variant-scope">
+              <p class="variant-scope-label">Zakres tego scenariusza</p>
+              <div class="who-grid">
+                <label class="who-card">
+                  <input type="radio" name="gap-scope" id="scope-self" value="self">
+                  <span><b>Tylko dla siebie</b><span>Poważne zachorowanie i inwalidztwo w wyniku wypadku.</span></span>
+                </label>
+                <label class="who-card">
+                  <input type="radio" name="gap-scope" id="scope-family" value="family">
+                  <span><b>Dla siebie i bliskich</b><span>Dodatkowo ochrona na życie: wsparcie dla osób, które utrzymujesz.</span></span>
+                </label>
+              </div>
+            </div>
+            <p class="variant-hint" id="variant-hint"></p>
+          </div>
 
           <div class="scenario-grid">
             <section class="scenario" data-scenario="ill" data-years="2" data-name="Poważne zachorowanie">
@@ -218,6 +225,7 @@
                   <details class="year-help">
                     <summary>Na ile lat zabezpieczyć bliskich?</summary>
                     <p>To nasze założenie, nie przepis. 5 lat, gdy partner pracuje, a dzieci są starsze. 10 lat, gdy dzieci są małe albo Twoje dochody były jedyne. Domyślnie liczymy 10 lat, bo tyle zwykle wystarcza, by dom stanął na nogi.</p>
+                    <p>Wpisz 0, jeśli świadomie nie obejmujesz bliskich ochroną na życie. Sytuacja zostanie wtedy pominięta w wyniku.</p>
                   </details>
                   <input id="y-death" inputmode="decimal" autocomplete="off" value="10" disabled aria-label="Liczba lat zabezpieczenia bliskich po śmierci">
                 </div>
@@ -233,7 +241,7 @@
               <div class="gap-box">
                 <label>Tyle brakuje do spokoju</label>
                 <b data-gap>do policzenia</b>
-                <p data-msg>Zaznacz „Bliskich”, aby odblokować.</p>
+                <p data-msg>Wybierz „Dla siebie i bliskich”, aby odblokować.</p>
               </div>
               <button type="button" class="gap-edit">Popraw dane</button>
             </section>
@@ -245,15 +253,6 @@
             <p><b>Karencja i wyłączenia.</b> Pierwsze miesiące mogą mieć karencję, a część schorzeń bywa wyłączona. Warto czytać definicje zdarzeń, nie tylko sumę.</p>
             <p><b>ZUS poza kalkulacją.</b> Świadczenia z ZUS zwykle pokrywają tylko część potrzeby, dlatego ich tu nie doliczamy.</p>
           </details>
-
-          <div class="variant-bar" id="variant-bar" hidden>
-            <div class="variant-head">
-              <span class="variant-label">Warianty okresu</span>
-              <button class="link-btn variant-add" type="button" id="variant-add" hidden>+ Dodaj scenariusz</button>
-            </div>
-            <div class="variant-tabs" id="variant-tabs" role="tablist" aria-label="Warianty okresu ochrony"></div>
-            <p class="variant-hint" id="variant-hint"></p>
-          </div>
 
           <div class="form-actions">
             <button class="btn accent" type="button" id="calc-gap">Sprawdź moją ochronę →</button>
@@ -337,6 +336,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=160"></script>
+<script src="app.js?v=161"></script>
 </body>
 </html>

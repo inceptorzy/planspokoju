@@ -1560,8 +1560,7 @@
 
     const sav = $("#sav");
     const loan = $("#loan");
-    const self = $("#chkSelf");
-    const others = $("#chkOthers");
+    const scopeInputs = $$("[name=\"gap-scope\"]");
     const scenarios = $$(".scenario");
     const button = $("#calc-gap");
     const msg = $("#gap-msg");
@@ -1602,8 +1601,28 @@
       inv: String($("#y-inv").value || "").trim(),
       death: String($("#y-death").value || "").trim(),
     });
-    let variants = [{ years: variantYears() }];
+    let variants = [{ years: variantYears(), scope: "self" }];
     let activeVariant = 0;
+
+    /* Zakres jest cechą scenariusza, nie całej strony: pierwszy scenariusz
+       może być tylko dla siebie, a drugi obejmować też bliskich. Śmierć
+       liczy się wyłącznie w scenariuszu, który obejmuje bliskich. */
+    const currentScope = () => (variants[activeVariant] && variants[activeVariant].scope === "family" ? "family" : "self");
+
+    function applyVariantScope(scope) {
+      const value = scope === "family" ? "family" : "self";
+      scopeInputs.forEach((input) => { input.checked = input.value === value; });
+    }
+
+    scopeInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        if (!variants[activeVariant]) return;
+        saveActiveYears();
+        variants[activeVariant].scope = input.value === "family" ? "family" : "self";
+        setLock();
+        renderVariantTabs();
+      });
+    });
 
     function applyVariantYears(years) {
       ["ill", "inv", "death"].forEach((id) => {
@@ -1627,10 +1646,15 @@
         btn.className = "variant-tab" + (index === activeVariant ? " is-active" : "");
         btn.setAttribute("role", "tab");
         btn.setAttribute("aria-selected", String(index === activeVariant));
-        const filled = [y.ill, y.inv, y.death].filter((v) => v !== "" && v != null);
+        const family = variant.scope === "family";
+        const filled = [y.ill, y.inv].filter((v) => v !== "" && v != null);
+        if (family && y.death !== "" && y.death != null && y.death !== "0") filled.push(y.death);
+        /* Śmierć pokazujemy jako „brak”, gdy scenariusz jej nie obejmuje
+           albo gdy wpisano 0 lat: to świadoma rezygnacja z ochrony na życie. */
+        const deathLabel = family && y.death && y.death !== "0" ? y.death : "brak";
         const label = filled.length
-          ? `${y.ill || "?"} / ${y.inv || "?"} / ${y.death || "?"} lat`
-          : "uzupełnij lata";
+          ? `${family ? "z bliskimi" : "tylko dla siebie"} · ${y.ill || "?"} / ${y.inv || "?"} / ${deathLabel}`
+          : `uzupełnij lata · ${family ? "z bliskimi" : "tylko dla siebie"}`;
         btn.innerHTML = `<b>Scenariusz ${index + 1}</b><span>${label}</span>`;
         btn.addEventListener("click", () => switchVariant(index));
         variantTabs.appendChild(btn);
@@ -1639,13 +1663,14 @@
          klient porównuje krótszą ochronę z dłuższą, nie tracąc wyniku. */
       if (variantAdd) variantAdd.hidden = variants.length >= MAX_VARIANTS;
       if (variantHint) {
-        const anyEmpty = variants.some((variant) => [variant.years.ill, variant.years.inv, variant.years.death]
+        const anyEmpty = variants.some((variant) => [variant.years.ill, variant.years.inv]
+          .concat(variant.scope === "family" ? [variant.years.death] : [])
           .some((v) => v === "" || v == null));
         variantHint.textContent = anyEmpty
-          ? "Nowy scenariusz startuje z pustymi latami. Wpisz je sam, a zapiszą się w zakładce. Kolejność: zachorowanie, inwalidztwo, śmierć."
+          ? "Nowy scenariusz startuje z pustymi latami. Wpisz je sam, a zapiszą się w zakładce. Kolejność lat: zachorowanie, inwalidztwo, śmierć."
           : variants.length > 1
-            ? "Przełączaj scenariusze, żeby zobaczyć, jak zmienia się luka. Kolejność lat: zachorowanie, inwalidztwo, śmierć."
-            : "Możesz dodać drugi zestaw okresów i porównać krótszą ochronę z dłuższą.";
+            ? "Każdy scenariusz ma własny zakres i własne lata. Przełączaj je, żeby porównać plan tylko dla siebie z planem obejmującym bliskich."
+            : "Dodaj drugi scenariusz, żeby porównać plan tylko dla siebie z planem, który obejmuje też bliskich.";
       }
     }
 
@@ -1654,8 +1679,11 @@
       saveActiveYears();
       activeVariant = index;
       applyVariantYears(variants[index].years);
+      applyVariantScope(variants[index].scope);
       renderVariantTabs();
-      if (shown) calc();
+      /* Zakres zmienia się razem ze scenariuszem, więc blokady pól
+         muszą pójść za nim. */
+      setLock();
     }
 
     if (variantAdd) {
@@ -1664,9 +1692,10 @@
         saveActiveYears();
         /* Nowy scenariusz jest pusty: lata wpisuje klient, nic nie jest
            zgadywane za niego. */
-        variants.push({ years: { ill: "", inv: "", death: "" } });
+        variants.push({ years: { ill: "", inv: "", death: "" }, scope: currentScope() });
         activeVariant = variants.length - 1;
         applyVariantYears(variants[activeVariant].years);
+        applyVariantScope(variants[activeVariant].scope);
         renderVariantTabs();
         /* Pola lat muszą być widoczne, skoro trzeba je wypełnić. */
         scenarios.forEach((sc) => { if (isOn(sc.dataset.scenario)) sc.classList.remove("is-calc"); });
@@ -1688,7 +1717,9 @@
       }
     });
 
-    const isOn = (id) => (id === "death" ? others.checked : self.checked);
+    /* Choroba i inwalidztwo dotyczą zawsze Ciebie. Śmierć wchodzi do planu
+       tylko wtedy, gdy aktywny scenariusz obejmuje bliskich. */
+    const isOn = (id) => (id === "death" ? currentScope() === "family" : true);
 
     if (store.data.expensesTotal) exp.value = inputMoney(store.data.expensesTotal);
 
@@ -1707,8 +1738,9 @@
       if (savedGap.expenses) exp.value = inputMoney(savedGap.expenses);
       if (savedGap.savings != null) sav.value = inputMoney(savedGap.savings);
       if (savedGap.loan != null) loan.value = inputMoney(savedGap.loan);
-      self.checked = savedGap.self ?? (Array.isArray(savedGap.scenarios) && savedGap.scenarios.some((s) => s.name !== "Śmierć"));
-      others.checked = savedGap.others ?? (Array.isArray(savedGap.scenarios) && savedGap.scenarios.some((s) => s.name === "Śmierć"));
+      /* Starsze zapisy nie mają zakresu w scenariuszu, więc bierzemy go
+         z dawnego pola „Bliskich” albo z obecności sytuacji „Śmierć”. */
+      const legacyFamily = savedGap.others ?? (Array.isArray(savedGap.scenarios) && savedGap.scenarios.some((s) => s.name === "Śmierć"));
 
       if (Array.isArray(savedGap.scenarios)) {
         savedGap.scenarios.forEach((s) => {
@@ -1725,10 +1757,16 @@
       }
 
       if (Array.isArray(savedGap.variants) && savedGap.variants.length) {
-        variants = savedGap.variants.slice(0, MAX_VARIANTS).map((variant) => ({ years: Object.assign({}, variant.years) }));
+        variants = savedGap.variants.slice(0, MAX_VARIANTS).map((variant) => ({
+          years: Object.assign({}, variant.years),
+          scope: variant.scope === "family" ? "family" : variant.scope === "self" ? "self" : (legacyFamily ? "family" : "self"),
+        }));
         activeVariant = Math.min(savedGap.active || 0, variants.length - 1);
         applyVariantYears(variants[activeVariant].years);
+      } else {
+        variants[0].scope = legacyFamily ? "family" : "self";
       }
+      applyVariantScope(variants[activeVariant].scope);
 
       setLock();
       shown = true;
@@ -1742,8 +1780,8 @@
         sc.classList.toggle("locked", !on);
         $$("input", sc).forEach((input) => { input.disabled = !on; });
       });
-      loan.disabled = !others.checked;
-      if (loanField) loanField.style.opacity = others.checked ? "1" : ".55";
+      loan.disabled = currentScope() !== "family";
+      if (loanField) loanField.style.opacity = currentScope() === "family" ? "1" : ".55";
       calc();
       syncResultView();
     }
@@ -1787,7 +1825,9 @@
       sc.classList.remove("is-calc");
       $("[data-need]", sc).textContent = "do obliczenia";
       $("[data-gap]", sc).textContent = "do policzenia";
-      $("[data-msg]", sc).textContent = "Aktywna po zaznaczeniu powyżej.";
+      $("[data-msg]", sc).textContent = sc.dataset.scenario === "death"
+        ? "Wybierz „Dla siebie i bliskich”, aby odblokować."
+        : "Aktywna po wybraniu zakresu powyżej.";
       $("[data-bar]", sc).style.width = "0";
       $("[data-cov]", sc).textContent = "";
       $(".gap-box", sc).classList.remove("small", "ok");
@@ -1820,6 +1860,21 @@
           $("[data-bar]", sc).style.width = "0";
           $("[data-cov]", sc).textContent = "";
           $(".gap-box", sc).classList.remove("small", "ok");
+          return;
+        }
+
+        /* 0 lat przy śmierci to świadoma rezygnacja z ochrony na życie:
+           sytuacja zostaje w planie, ale nie wchodzi do wyniku. */
+        const rawYears = String($("#y-" + id).value || "").trim();
+        if (id === "death" && rawYears !== "" && !years) {
+          delete last[id];
+          $("[data-need]", sc).textContent = "nie liczysz";
+          $("[data-gap]", sc).textContent = money(0);
+          $("[data-msg]", sc).textContent = "Świadomie bez ochrony na życie. Wpisz więcej niż 0 lat, jeśli chcesz policzyć bliskich.";
+          $("[data-bar]", sc).style.width = "0";
+          $("[data-cov]", sc).textContent = "";
+          $(".gap-box", sc).classList.remove("small");
+          $(".gap-box", sc).classList.add("ok");
           return;
         }
 
@@ -1875,13 +1930,14 @@
 
     /* Liczby dla dowolnego wariantu, bez ruszania ekranu: potrzebne do
        zapisu i do wydruku z dodatkowymi scenariuszami. */
-    function rowsForVariant(years) {
+    function rowsForVariant(variant) {
+      const years = variant.years || {};
       const expenses = num(exp.value);
       const savings = num(sav.value);
       return ["ill", "inv", "death"].map((id) => {
-        if (!isOn(id)) return null;
+        if (id === "death" && variant.scope !== "family") return null;
         const y = years[id];
-        if (!y || !expenses) return null;
+        if (!y || !expenses || num(y) <= 0) return null;
         const sc = scenarios.find((item) => item.dataset.scenario === id);
         if (!sc) return null;
         const coverage = num($("#c-" + id).value);
@@ -1989,13 +2045,11 @@
           coveragePct: pct,
           capitalGap: Math.round(Math.max(...rows.map((r) => r.gap), 0)),
           scenarios: rows.map((r) => ({ name: r.name, need: Math.round(r.need), gap: Math.round(r.gap), years: r.years, coverage: Math.round(r.coverage), useSavings: !!r.useSavings })),
-          variants: variants.map((variant) => ({ years: variant.years, rows: rowsForVariant(variant.years) })),
+          variants: variants.map((variant) => ({ years: variant.years, scope: variant.scope, rows: rowsForVariant(variant) })),
           active: activeVariant,
           expenses: num(exp.value),
           savings: num(sav.value),
           loan: num(loan.value),
-          self: self.checked,
-          others: others.checked,
           guess: guess ? Math.round(+guess.value) : null,
         },
       });
@@ -2006,15 +2060,8 @@
       $$("input", sc).forEach((input) => input.addEventListener("change", calc));
     });
     [exp, sav, loan].forEach((el) => el.addEventListener("input", calc));
-    self.addEventListener("change", setLock);
-    others.addEventListener("change", setLock);
 
     button.addEventListener("click", () => {
-      if (!self.checked && !others.checked) {
-        msg.hidden = false;
-        msg.textContent = "Zaznacz, kogo chcesz objąć ochroną: siebie, bliskich albo obie opcje.";
-        return;
-      }
       if (num(exp.value) <= 0) {
         msg.hidden = false;
         msg.textContent = "Wpisz miesięczne wydatki, aby policzyć ochronę.";
@@ -2070,6 +2117,7 @@
       });
     }
 
+    applyVariantScope(variants[activeVariant].scope);
     setLock();
     renderVariantTabs();
   }
@@ -2854,6 +2902,7 @@
     if (d.gap) {
       rows.push(["Luka w ochronie", money(d.gap.capitalGap)]);
       rows.push(["Poziom zabezpieczenia", d.gap.coveragePct + "%"]);
+      rows.push(["Zakres planu", (d.gap.scenarios || []).some((s) => s.name === "Śmierć") ? "Ty i bliscy" : "tylko Ty"]);
       const biggestGap = (d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null);
       if (biggestGap && biggestGap.gap > 0) {
         rows.push(["Największa luka w ochronie", `${money(biggestGap.gap)} (${biggestGap.name})`]);
@@ -2975,7 +3024,7 @@
         label: "Luka w ochronie",
         value: d.gap ? money(d.gap.capitalGap) : "brak danych",
         lines: d.gap
-          ? [`Poziom zabezpieczenia: ${d.gap.coveragePct}%`, `Miesięczne potrzeby: ${money(d.gap.expenses || d.expensesTotal || 0)}`,
+          ? [`Poziom zabezpieczenia: ${d.gap.coveragePct}%`, `Zakres planu: ${(d.gap.scenarios || []).some((s) => s.name === "Śmierć") ? "Ty i bliscy" : "tylko Ty"}`, `Miesięczne potrzeby: ${money(d.gap.expenses || d.expensesTotal || 0)}`,
              ...((d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null)?.gap > 0
                ? [`Największa luka w ochronie: ${money((d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null).gap)} w sytuacji „${(d.gap.scenarios || []).reduce((a, b) => (b.gap > (a?.gap || 0) ? b : a), null).name}”.`]
                : [])]
@@ -3019,11 +3068,13 @@
       const rowsHtml = gapVariants.map((variant, index) => {
         const years = variant.years || {};
         const biggest = (variant.rows || []).reduce((a, b) => (b.gap > (a ? a.gap : 0) ? b : a), null);
+        const family = variant.scope === "family";
+        const deathYears = family ? Number(years.death) || 0 : 0;
         return `<tr>
-          <td>Scenariusz ${index + 1}</td>
+          <td>Scenariusz ${index + 1} · ${family ? "z bliskimi" : "tylko dla siebie"}</td>
           <td>${years.ill || 0} ${lata(years.ill)}</td>
           <td>${years.inv || 0} ${lata(years.inv)}</td>
-          <td>${years.death || 0} ${lata(years.death)}</td>
+          <td>${deathYears > 0 ? `${deathYears} ${lata(deathYears)}` : "brak"}</td>
           <td class="num">${biggest ? money(biggest.gap) : "nie dotyczy"}</td>
         </tr>`;
       }).join("");

@@ -784,7 +784,6 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 .calc-section > h2 { font-size: 21px; }
 .calc-section > .hint { display: block; margin: 4px 0 16px; }
 /* Po policzeniu karta pokazuje od razu wyniki: pola i ich nagłówki znikają. */
-.gap-card.is-result > .calc-section.calc-who,
 .gap-card.is-result > .calc-section.calc-situation,
 .gap-card.is-result > .calc-section.calc-have > h2,
 .gap-card.is-result > .calc-section.calc-have > .hint { display: none; }
@@ -2452,6 +2451,15 @@ body.welcome-open .priority-bar { display: none; }
   box-shadow: inset 0 0 0 1px var(--navy);
 }
 .variant-hint { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.variant-scope { margin-top: 12px; }
+.variant-scope-label {
+  margin: 0 0 7px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--text-navy);
+}
+.variant-bar .who-card { padding: 11px 13px; background: var(--card); }
+.variant-bar .who-card b { font-size: 14px; }
+.variant-bar .who-card span span { font-size: 12px; }
 
 /* Składki nie liczymy: zamiast kwoty klient dostaje kontakt do doradcy. */
 .premium-ask {
