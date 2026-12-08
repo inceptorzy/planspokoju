@@ -3118,6 +3118,9 @@ html.gate-locked body > *:not(.gate) { display: none !important; }
 
 .gate-msg { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--danger); }
 
+/* Droga dalej pojawia się dopiero po policzeniu szybkiego wyniku. */
+#welcome-intro-next[hidden] { display: none !important; }
+
 /* Scenariusz w module 3 mówi pełnym zdaniem, na ile lat chroni dochód
    i bliskich, więc każda linia dostaje własny wiersz. */
 .variant-tab { max-width: 340px; }

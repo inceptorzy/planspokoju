@@ -1,7 +1,7 @@
-/* Tymczasowa brama dostępu do wersji w budowie.
+/* Brama z hasłem dostępu.
 
-   Ekran startowy (index.html) jest widoczny, bo to część skończona. Wszystko,
-   co jest za przyciskiem „Dalej” i w modułach, czeka na hasło.
+   Ekran startowy (index.html) jest widoczny. Wszystko, co jest za szybkim
+   wynikiem i w modułach, czeka na hasło.
 
    Hasła nie ma w tym pliku: porównujemy tylko skrót SHA-256. To zaporа przed
    przypadkowym wejściem, a nie zabezpieczenie treści: strona jest statyczna,
@@ -60,8 +60,7 @@
     gate.innerHTML = [
       '<div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title">',
       '<p class="gate-kicker">Plan spokoju</p>',
-      '<h1 id="gate-title">Ta część jest jeszcze w przygotowaniu.</h1>',
-      '<p class="gate-lead">Wejdź z hasłem dostępu. Bez hasła nie pokażemy wersji, nad którą pracujemy.</p>',
+      '<h1 id="gate-title">Wprowadź hasło dostępu</h1>',
       '<form class="gate-form" novalidate>',
       '<label for="gate-pass">Hasło dostępu</label>',
       '<div class="gate-row">',

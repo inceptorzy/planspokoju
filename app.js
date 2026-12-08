@@ -4200,6 +4200,10 @@
 
       const result = quickNumbers(expenses, coverage, savings);
       paintResult(result, true);
+      /* Droga dalej otwiera się po policzeniu luki: wcześniej nie ma czego
+         pokazywać, więc przycisk czeka ukryty. */
+      const introNext = $("#welcome-intro-next");
+      if (introNext && form.closest("#welcome-intro")) introNext.hidden = false;
       /* Bez automatycznego przejścia: po policzeniu luki klient czyta wynik
          i sam decyduje, kiedy przejść dalej („Dalej” albo link w wyniku). */
       saveData({ quick: { expenses, coverage, savings, coverChoice, gap: Math.round(result.gap) } });
