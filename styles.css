@@ -2935,8 +2935,125 @@ body.welcome-open .priority-bar { display: none; }
   from { background: rgba(245, 166, 35, .85); }
   to { background: rgba(245, 166, 35, .28); }
 }
+
+/* ---------- Pasek priorytetów: mocniejszy akcent i ruch ---------- */
+
+/* Pasek ma przyciągać wzrok, więc dostaje złotą krawędź, jaśniejsze etykiety
+   i powolny przebłysk światła, który co kilka sekund przechodzi w poprzek. */
+.priority-bar {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--navy) 0%, #0a6bb8 100%);
+  border-bottom: 2px solid rgba(245, 166, 35, .85);
+}
+.priority-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 34%, rgba(245, 166, 35, .22) 50%, transparent 66%);
+  transform: translateX(-100%);
+  animation: priority-sweep 8s ease-in-out 1.5s infinite;
+}
+@keyframes priority-sweep {
+  0% { transform: translateX(-100%); }
+  38%, 100% { transform: translateX(100%); }
+}
+
+.priority-bar-in {
+  position: relative;
+  z-index: 1;
+  padding: 8px 22px 9px;
+}
+
+.priority-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+.priority-label::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: priority-dot 2.4s ease-out infinite;
+}
+@keyframes priority-dot {
+  0% { box-shadow: 0 0 0 0 rgba(245, 166, 35, .65); }
+  70% { box-shadow: 0 0 0 8px rgba(245, 166, 35, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0); }
+}
+
+.priority-list li {
+  border: 1px solid rgba(245, 166, 35, .55);
+  background: rgba(245, 166, 35, .18);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 4px;
+  animation: priority-in .5s cubic-bezier(.2, .7, .3, 1) both;
+}
+.priority-list li:nth-child(1) { animation-delay: .05s; }
+.priority-list li:nth-child(2) { animation-delay: .15s; }
+.priority-list li:nth-child(3) { animation-delay: .25s; }
+.priority-list li:nth-child(4) { animation-delay: .35s; }
+.priority-list li:nth-child(5) { animation-delay: .45s; }
+@keyframes priority-in {
+  from { opacity: 0; transform: translateY(-7px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Priorytet, którego dotyczy policzona sytuacja, świeci na złoto. */
+.priority-list li.is-hit {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #10243a;
+  font-weight: 700;
+  animation: priority-in .5s cubic-bezier(.2, .7, .3, 1) both, priority-glow 1.8s ease-out 3;
+}
+.priority-list li.is-hit::before {
+  content: "✓";
+  margin-right: 5px;
+  color: #10243a;
+}
+@keyframes priority-glow {
+  0% { box-shadow: 0 0 0 0 rgba(245, 166, 35, .75); }
+  60% { box-shadow: 0 0 0 10px rgba(245, 166, 35, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .priority-bar::before,
+  .priority-label::before,
+  .priority-list li,
   .priority-list li.is-hit { animation: none; }
+}
+
+/* Na telefonie pasek zostaje niski: mniejsze chipsy mieszczą się w dwóch
+   rzędach, żeby nie zabierały pół ekranu pod przyklejonym nagłówkiem. */
+@media (max-width: 640px) {
+  .priority-bar-in { padding: 6px 14px 7px; gap: 4px 10px; }
+  .priority-list { gap: 5px; }
+  .priority-list li { font-size: 12px; padding: 3px 9px; }
+}
+
+/* Na wąskim telefonie chipsy idą w jednym rzędzie z przewijaniem w bok,
+   żeby pasek nie zjadał wysokości ekranu. Prawa krawędź jest przygaszona,
+   więc widać, że jest jeszcze coś dalej. */
+@media (max-width: 520px) {
+  .priority-bar-in { flex-wrap: nowrap; gap: 8px; padding: 6px 12px 7px; }
+  .priority-label { flex: none; }
+  .priority-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  }
+  .priority-list::-webkit-scrollbar { display: none; }
+  .priority-list li { flex: none; }
 }
 
 .hero h1 { font-size: clamp(29px, 3.4vw, 45px); max-width: 19ch; }
