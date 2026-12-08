@@ -3798,6 +3798,76 @@ html[data-theme="dark"] .quote-card-src { color: var(--gold); }
 .module-head-main { min-width: 0; }
 .module-head.has-quote .welcome-quote { margin-top: 0; max-width: none; }
 
+/* Nazwa modułu wyróżniona jak aktywny krok na górnym pasku: granatowa
+   plakietka, numer w złocie, nazwa w bieli. */
+.module-eyebrow {
+  padding: 7px 12px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 11.5px;
+  letter-spacing: .12em;
+  gap: 6px;
+}
+.module-eyebrow::before { display: none; }
+.module-eyebrow span { color: var(--gold); }
+
+/* „Co z tego zyskasz?” stoi w jednym rzędzie z nazwą modułu, nie pod leadem. */
+.module-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 14px;
+}
+.module-topline .gain-note {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  flex: 1 1 26ch;
+  max-width: 68ch;
+}
+.module-topline .gain-note summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--teal-dark);
+  list-style: none;
+  white-space: nowrap;
+}
+.module-topline .gain-note summary::-webkit-details-marker { display: none; }
+.module-topline .gain-note summary::after {
+  content: "▸";
+  font-size: 10px;
+  color: var(--muted);
+}
+.module-topline .gain-note[open] summary {
+  border-style: solid;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.module-topline .gain-note[open] summary::after { content: "▾"; }
+.module-topline .gain-note p {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-left: 3px solid var(--navy);
+  border-radius: 0 0 4px 4px;
+  background: var(--card-2);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 78ch;
+}
+
+
 /* Etykieta lat nie łamie się na dwie linie w wąskiej kolumnie. */
 .year-help summary { white-space: nowrap; }
 
