@@ -223,8 +223,6 @@
   /* Priorytety z ekranu powitalnego muszą wracać w wynikach. Inaczej użytkownik
      wykonuje pracę, której produkt nigdzie nie używa. */
   const PRIORITY_NOTES = {
-    risk: (label) =>
-      `Na Twojej liście priorytetów pierwsze miejsce zajmuje „${label}”. Ten krok pokazuje, co je wspiera, a co osłabia.`,
     expenses: (label) =>
       `„${label}” było wysoko na Twojej liście. Ta kwota jest jego ceną: tyle potrzeba, żeby codzienność została bez zmian.`,
     gap: (label) =>
@@ -984,8 +982,6 @@
         ? `<h3>Co jeśli jedna rzecz się zmieni?</h3>${parts.join("")}`
         : "";
     }
-
-    paintPriorityNote(result, "risk");
 
     $("#risk-domains").innerHTML = data.groups.map((group) => {
       const status = RISK_STATUS[group.status];
