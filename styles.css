@@ -4001,13 +4001,14 @@ html.drawer-open { overflow: hidden; }
 
 .tile.is-locked .tile-body { background: var(--paper-2); }
 
+/* Podgląd pokazuje najechanie myszą i wejście klawiaturą. Sam fokus
+   ustawiony programowo (np. po ekranie priorytetów) nie może otwierać
+   treści kafelka, bo wtedy zamiast pytania widać od razu podgląd. */
 .tile:hover .tile-body,
-.tile:focus .tile-body,
-.tile:focus-within .tile-body { opacity: 1; visibility: visible; }
+.tile:focus-visible .tile-body { opacity: 1; visibility: visible; }
 
 .tile:hover .tile-q,
-.tile:focus .tile-q,
-.tile:focus-within .tile-q { opacity: 0; }
+.tile:focus-visible .tile-q { opacity: 0; }
 
 /* Podpowiedź dla dotyku. Na komputerze nie ma czego dotykać. */
 .tile-hint { display: none; }
