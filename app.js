@@ -232,8 +232,6 @@
   /* Priorytety z ekranu powitalnego muszą wracać w wynikach. Inaczej użytkownik
      wykonuje pracę, której produkt nigdzie nie używa. */
   const PRIORITY_NOTES = {
-    gap: (label) =>
-      `${g("Zacząłeś", "Zaczęłaś")} od „${label}”. W wyniku patrz przede wszystkim na sytuację, która je zabezpiecza.`,
     plan: (label) =>
       `${g("Zacząłeś", "Zaczęłaś")} od „${label}”, dlatego plan poniżej ustawiamy wokół tej potrzeby.`,
   };
@@ -2505,7 +2503,6 @@
       trackResult(3);
       renderVariantTabs();
       complete(3);
-      paintPriorityNote(summary, "gap");
       /* Przewijamy do kart scenariuszy, a nie do podsumowania: tuż pod paskami
          pokrycia widać czerwone pola „Tyle brakuje do spokoju”. */
       const anchor = $(".scenario-grid") || summary;
