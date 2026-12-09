@@ -162,6 +162,9 @@
      ========================================================= */
 
   const KEY = "planSpokoju.v2";
+  /* Link do kalendarza (Calendly lub podobna aplikacja). Gdy jest pusty,
+     strona pokazuje dawny wybór dnia i przedziału godzin. */
+  const BOOKING_URL = "";
   const PAGES = {
     1: "modul-1-ryzyko.html",
     2: "modul-2-wydatki.html",
@@ -5021,18 +5024,26 @@
     /* Telefon „w 15 minut” bywał obietnicą bez pokrycia, gdy doradca jest
        zajęty. Klient wybiera dzień i przedział godzin, w którym jest dostępny. */
     const windows = ["8:00–10:00", "10:00–12:00", "12:00–14:00", "14:00–16:00", "16:00–18:00", "18:00–20:00"];
-    const call = [
-      '<div class="contact-callback" data-callback>',
-      '<p class="contact-callback-title">Poproś o kontakt w wybranym terminie</p>',
-      '<div class="contact-callback-row">',
-      '<label>Dzień <input type="date" data-callback-day></label>',
-      '<label>Przedział godzin <select data-callback-window>',
-      windows.map((w) => `<option value="${w}">${w}</option>`).join(""),
-      "</select></label>",
-      "</div>",
-      '<button class="btn ghost" type="button" data-contact-call>Poproś o kontakt →</button>',
-      "</div>",
-    ].join("");
+    const call = BOOKING_URL
+      ? [
+          '<div class="contact-callback" data-callback>',
+          '<p class="contact-callback-title">Wybierz termin rozmowy</p>',
+          '<p class="contact-callback-note">W kalendarzu zobaczysz wolne godziny doradcy. Termin potwierdzasz od razu.</p>',
+          `<a class="btn accent" data-contact-booking href="${BOOKING_URL}" target="_blank" rel="noopener">Wybierz termin →</a>`,
+          "</div>",
+        ].join("")
+      : [
+          '<div class="contact-callback" data-callback>',
+          '<p class="contact-callback-title">Poproś o kontakt w wybranym terminie</p>',
+          '<div class="contact-callback-row">',
+          '<label>Dzień <input type="date" data-callback-day></label>',
+          '<label>Przedział godzin <select data-callback-window>',
+          windows.map((w) => `<option value="${w}">${w}</option>`).join(""),
+          "</select></label>",
+          "</div>",
+          '<button class="btn ghost" type="button" data-contact-call>Poproś o kontakt →</button>',
+          "</div>",
+        ].join("");
 
     const box = document.createElement("div");
     box.className = "contact-after";
@@ -5093,6 +5104,11 @@
             : "Nie udało się skopiować. Zaznacz podsumowanie i skopiuj ręcznie.");
         });
       });
+    }
+
+    const bookingBtn = $("[data-contact-booking]", box);
+    if (bookingBtn) {
+      bookingBtn.addEventListener("click", () => track("cta_booking"));
     }
 
     const callBtn = $("[data-contact-call]", box);
