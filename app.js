@@ -225,8 +225,6 @@
   const PRIORITY_NOTES = {
     gap: (label) =>
       `${g("Zacząłeś", "Zaczęłaś")} od „${label}”. W wyniku patrz przede wszystkim na sytuację, która je zabezpiecza.`,
-    capacity: (label) =>
-      `„${label}” wymaga wniosku, który zostanie zaakceptowany. Ten krok sprawdza, czy są ku temu warunki.`,
     plan: (label) =>
       `${g("Zacząłeś", "Zaczęłaś")} od „${label}”, dlatego plan poniżej ustawiamy wokół tej potrzeby.`,
   };
@@ -3104,7 +3102,6 @@
         <details class="factor-more"><summary>Pokaż szczegóły</summary><p>${f.detail}</p></details>
       </li>`).join("");
     $("#cap-actions").innerHTML = meta.actions.map((a) => `<li>${a}</li>`).join("");
-    paintPriorityNote($("#capacity-result"), "capacity");
   }
 
   function handoffRows() {
