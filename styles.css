@@ -3192,7 +3192,6 @@ body.intro-open .topbar { display: none; }
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
-      "name quick"
       "quote quick"
       "actions quick";
     align-content: center;
@@ -3200,7 +3199,6 @@ body.intro-open .topbar { display: none; }
     column-gap: clamp(28px, 4.5vw, 72px);
     row-gap: clamp(18px, 2.4vw, 28px);
   }
-  .welcome-intro.has-quick .intro-name-block { grid-area: name; align-self: end; justify-self: end; }
   .welcome-intro.has-quick .intro-quote { grid-area: quote; align-self: end; justify-self: end; max-width: min(44ch, 100%); }
   .welcome-intro.has-quick .intro-quick { grid-area: quick; justify-self: start; width: 100%; max-width: 560px; }
   .welcome-intro.has-quick .intro-actions { grid-area: actions; align-self: start; justify-content: flex-start; }
@@ -3209,27 +3207,114 @@ body.intro-open .topbar { display: none; }
 .intro-quick:empty { display: none; }
 .intro-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
 
-/* Imię zbieramy na pierwszym ekranie: dalej plan zwraca się do klienta
-   po imieniu, bez pytania o nie w module 1. */
-.intro-name-block { width: 320px; max-width: 100%; display: flex; flex-direction: column; gap: 6px; }
-.intro-name { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-.intro-name label { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #cfe0f0; }
+/* Imię zbieramy w chmurce nad pierwszym ekranem: reszta sceny jest rozmyta,
+   więc pytanie nie wisi obok cytatu, a plan dalej mówi po imieniu. */
+.intro-name-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(3, 21, 39, .42);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .35s ease, visibility 0s linear .35s;
+}
+.intro-name-scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .35s ease;
+}
+.intro-name-block {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 81;
+  width: min(360px, calc(100vw - 36px));
+  box-sizing: border-box;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 30px 70px -20px rgba(0, 22, 45, .6);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.94);
+  transition: opacity .28s ease, transform .34s cubic-bezier(.22, .61, .36, 1), visibility 0s linear .34s;
+}
+.intro-name-block.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+  transition: opacity .28s ease, transform .34s cubic-bezier(.22, .61, .36, 1);
+}
+/* Ogonek chmurki: mały romb pod kartą, w kolorze tła karty. */
+.intro-name-block::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 3px;
+  transform: translateX(-50%) rotate(45deg);
+}
+.name-bubble-kicker {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold-deep, #8a5a00);
+}
+.name-bubble-lead { margin: 0; font-size: 14px; line-height: 1.4; color: #4a5f74; }
+.intro-name { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 4px; }
+.intro-name label { font-size: 19px; font-weight: 700; color: #003b6c; }
 .intro-name input {
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   width: 100%;
   box-sizing: border-box;
-  padding: 11px 14px;
-  color: #fff;
-  background: rgba(255, 255, 255, .1);
-  border: 1px solid rgba(255, 255, 255, .42);
-  border-radius: 4px;
+  padding: 11px 13px;
+  color: #06294a;
+  background: #f2f7fc;
+  border: 1px solid #c3d6e6;
+  border-radius: 8px;
 }
-.intro-name input::placeholder { color: rgba(255, 255, 255, .62); }
-.intro-name input:focus { outline: 3px solid rgba(255, 255, 255, .55); outline-offset: 2px; background: rgba(255, 255, 255, .16); }
+.intro-name input::placeholder { color: #8296a8; }
+.intro-name input:focus { outline: 3px solid rgba(245, 166, 35, .55); outline-offset: 1px; border-color: var(--gold); background: #fff; }
 .intro-name.is-missing input { border-color: var(--gold); }
-.intro-name-hint { margin: 0; font-size: 12.5px; color: #ffd79a; }
+.intro-name-hint { margin: 0; font-size: 12.5px; color: var(--gold-deep, #8a5a00); }
 .intro-name-hint[hidden] { display: none; }
+.name-bubble-save {
+  margin-top: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--gold);
+  color: #241a05;
+}
+.name-bubble-save:hover { background: #e79a15; }
+.name-bubble-save:focus-visible { outline: 3px solid #003b6c; outline-offset: 2px; }
+.name-bubble-save span { margin-left: 6px; }
+/* Reszta sceny pod chmurką jest rozmyta wprost, bez filtra tła: działa tak
+   samo w każdej przeglądarce i przy AdBlocku. */
+.intro-quote,
+.intro-quick,
+.intro-actions { transition: filter .4s ease, opacity .4s ease; }
+body.name-open .intro-quote,
+body.name-open .intro-quick,
+body.name-open .intro-actions { filter: blur(7px); opacity: .45; }
 @media (min-width: 1021px) {
   .welcome-intro.has-quick .intro-actions { flex-direction: column; align-items: flex-start; gap: 10px; }
 }

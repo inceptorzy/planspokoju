@@ -4123,11 +4123,44 @@
       const nameField = $("#intro-name");
       const nameHint = $("#intro-name-hint");
       const nameWrap = nameField ? nameField.closest(".intro-name") : null;
+      const nameBlock = $("#intro-name-block");
+      const nameScrim = $("#intro-name-scrim");
+      const nameSaveBtn = $("#intro-name-save");
       if (nameField && store.data.name && !nameField.value) nameField.value = store.data.name;
       const saveName = () => {
         const value = nameField ? nameField.value.trim() : "";
         if (value) saveData({ name: value });
         return value;
+      };
+      /* Chmurka stoi nad rozmytym ekranem, więc pytanie o imię ma własne
+         miejsce, a nie wisi obok cytatu. */
+      const openNameBubble = () => {
+        if (!nameBlock) return;
+        nameBlock.classList.add("is-open");
+        nameBlock.removeAttribute("aria-hidden");
+        if (nameScrim) nameScrim.classList.add("is-open");
+        document.body.classList.add("name-open");
+        window.setTimeout(() => {
+          if (nameField) nameField.focus({ preventScroll: true });
+        }, 140);
+      };
+      const closeNameBubble = () => {
+        if (nameBlock) {
+          nameBlock.classList.remove("is-open");
+          nameBlock.setAttribute("aria-hidden", "true");
+        }
+        if (nameScrim) nameScrim.classList.remove("is-open");
+        document.body.classList.remove("name-open");
+      };
+      const trySaveName = () => {
+        if (saveName()) {
+          closeNameBubble();
+          return true;
+        }
+        if (nameWrap) nameWrap.classList.add("is-missing");
+        if (nameHint) nameHint.hidden = false;
+        if (nameField) nameField.focus();
+        return false;
       };
       if (nameField) {
         nameField.oninput = () => {
@@ -4139,10 +4172,17 @@
         nameField.onkeydown = (event) => {
           if (event.key !== "Enter") return;
           event.preventDefault();
-          saveName();
-          if (!introNext.hidden) introNext.click();
+          trySaveName();
         };
       }
+      if (nameSaveBtn) nameSaveBtn.onclick = () => trySaveName();
+      if (nameScrim) nameScrim.onclick = () => trySaveName();
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !nameBlock || !nameBlock.classList.contains("is-open")) return;
+        trySaveName();
+      });
+      /* Bez zapisanego imienia chmurka wita jako pierwsza. */
+      if (nameField && !nameField.value.trim()) openNameBubble();
 
       /* Priorytety są za hasłem niezależnie od tego, czy bramę otwierano
          wcześniej: to pierwszy ekran z treścią planu. */
@@ -4150,7 +4190,7 @@
         if (nameField && !saveName()) {
           if (nameWrap) nameWrap.classList.add("is-missing");
           if (nameHint) nameHint.hidden = false;
-          nameField.focus();
+          openNameBubble();
           return;
         }
         gateThen(leaveIntro, { force: true });
