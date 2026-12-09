@@ -1518,9 +1518,12 @@
           <div class="stat-value">${value}</div>
         </div>`).join("");
 
+      /* Imię z modułu 1 trafia do tytułu karty, żeby wynik brzmiał jak rozmowa. */
       const resultTitle = $("#exp-result-title");
       if (resultTitle) {
-        resultTitle.textContent = lumpMode ? "Twoja kwota miesięczna" : "Twoja struktura wydatków";
+        const firstName = String((store.data.name || "")).trim().split(/\s+/)[0];
+        const lead = lumpMode ? "to Twoja kwota miesięczna" : "to Twoja struktura wydatków";
+        resultTitle.textContent = firstName ? `${firstName}, ${lead}` : `${lead.charAt(0).toUpperCase()}${lead.slice(1)}`;
       }
       const lumpNext = $("#exp-lump-next");
       if (lumpNext) lumpNext.hidden = !lumpMode;
