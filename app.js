@@ -3797,7 +3797,7 @@
   const WELCOME_QUESTIONS = [
     { q: "Jak ważna jest Twoja stabilność finansowa?", short: "Twoja stabilność finansowa" },
     { q: "Jak ważne jest zabezpieczenie na wypadek poważnej choroby?", short: "Zabezpieczenie na wypadek choroby" },
-    { q: "Jak ważne jest zabezpieczenie na wypadek konsekwencji nieszczęśliwego wypadku?", short: "Zabezpieczenie na wypadek wypadku" },
+    { q: "Jak ważna jest ochrona, gdy dojdzie do wypadku?", short: "Ochrona po wypadku" },
     { q: "Jak ważna jest stabilność finansowa Twojej rodziny?", short: "Stabilność finansowa rodziny" },
     { q: "Jak ważny jest dostęp do nowoczesnego i skutecznego leczenia?", short: "Dostęp do nowoczesnego leczenia" },
   ];
@@ -3840,7 +3840,7 @@
      wejściu w niego, bo tam właśnie o to chodzi. */
   const PRIORITY_FOR_SCENARIO = {
     ill: ["Zabezpieczenie na wypadek choroby", "Twoja stabilność finansowa"],
-    inv: ["Zabezpieczenie na wypadek wypadku"],
+    inv: ["Ochrona po wypadku", "Zabezpieczenie na wypadek wypadku"],
     death: ["Stabilność finansowa rodziny"],
     cost: ["Dostęp do nowoczesnego leczenia"],
   };
