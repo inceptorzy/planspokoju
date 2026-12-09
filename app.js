@@ -2398,11 +2398,11 @@
     },
     individual: {
       label: "Indywidualna ocena ryzyka",
-      title: "Decyzja po dokumentacji",
+      title: "Indywidualna ocena ryzyka",
       badge: "badge badge-warn",
-      lead: "Kilka odpowiedzi „tak” sprawia, że wniosek trafi do indywidualnej oceny. To zwykła ścieżka i nie musi być powodem do zmartwienia: decyzja zależy od dokumentacji, a nie od samego zaznaczenia.",
+      lead: "Kilka odpowiedzi „tak” sprawia, że wniosek trafi do indywidualnej oceny. To zwykła ścieżka i nie musi być powodem do zmartwienia: wynik zależy od pełnej ankiety, a nie od jednego zaznaczenia.",
       actions: [
-        "Zbierz dokumentację medyczną: rozpoznania, wyniki, historię leczenia.",
+        "Uzupełnij ankietę dokładnie: wiek, palenie i wymiary ciała mają znaczenie.",
         "Licz się z dodatkowymi badaniami albo podwyższoną składką.",
       ],
     },
@@ -3067,7 +3067,7 @@
     const capBigSub = $("#cap-big-sub");
     if (capBigSub) {
       capBigSub.textContent = d.individual
-        ? "wniosek wymaga dokumentacji i indywidualnej decyzji"
+        ? "wniosek przejdzie indywidualną ocenę ryzyka"
         : "bez dodatkowych badań, na warunkach standardowych";
     }
 
