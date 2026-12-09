@@ -4244,6 +4244,10 @@
       const result = quickNumbers(expenses, coverage, counted ? savings : 0);
       paintResult(result, true, savings, counted);
       if (savBox) savBox.hidden = !(savings > 0);
+      /* Pierwszy ekran po policzeniu zostawia tylko wynik: pola z kwotami,
+         podpowiedź o zabezpieczeniu i chipy znikają, żeby nikt nie czytał
+         dwa razy tego samego. Karta w main zachowuje pełną formę. */
+      if (form.closest("#welcome-intro")) form.classList.add("is-solved");
       /* Droga dalej otwiera się po policzeniu luki: wcześniej nie ma czego
          pokazywać, więc przycisk czeka ukryty. */
       const introNext = $("#welcome-intro-next");
@@ -4255,9 +4259,9 @@
       out.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
-    /* „Policz dokładnie, w czterech krokach” na pierwszym ekranie nie
-       przeskakuje od razu do modułu 3. Najpierw pokazuje planszę priorytetów,
-       tak samo jak „Dalej”. W karcie w main link działa normalnie. */
+    /* „Opracuj Twój PLAN SPOKOJU” na pierwszym ekranie nie przeskakuje od
+       razu do modułu 3. Najpierw pokazuje planszę priorytetów, tak samo jak
+       „Dalej”. W karcie w main link działa normalnie. */
     const deepLink = $("#quick-out a");
     if (deepLink) {
       deepLink.addEventListener("click", (event) => {

@@ -3399,6 +3399,12 @@ body.intro-open .topbar { display: none; }
 .quick-chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #241a05; }
 .quick-chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .quick-fields .field input:disabled { opacity: .45; }
+/* Po policzeniu luki na pierwszym ekranie zostaje sam wynik. Pola z kwotami,
+   podpowiedź i chipy nie mają już czego tłumaczyć, dlatego znikają. */
+.quick-form.is-solved .quick-fields,
+.quick-form.is-solved .quick-toggle,
+.quick-form.is-solved .quick-choice,
+.quick-form.is-solved .quick-actions { display: none; }
 .quick-out {
   display: grid;
   gap: 8px;
