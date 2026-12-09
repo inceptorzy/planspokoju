@@ -985,9 +985,11 @@ body.exp-result #expenses-result { margin-top: 0; }
 }
 .closing-lead {
   margin: 14px auto 0;
-  max-width: 58ch;
+  max-width: 100%;
   font-size: 15px; line-height: 1.6; color: var(--ink-soft);
 }
+/* Każde zdanie zajmuje własny wiersz, żeby nie zaczynało się w środku linii. */
+.closing-line { display: block; }
 .closing-quote {
   margin: 26px auto 0;
   max-width: 46ch;

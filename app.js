@@ -3088,10 +3088,25 @@
         buildHandoff();
         handoff.hidden = false;
         /* Zamknięcie całego narzędzia idzie na sam koniec, po planie. */
-        const closing = $("#closing");
-        if (closing) closing.hidden = false;
+        revealClosing();
         handoff.scrollIntoView({ behavior: "smooth", block: "start" });
       });
+    }
+
+    /* Podziękowanie mówi do klienta po imieniu. Imię staje na początku, więc
+       zdanie zaczyna się małą literą, żeby czytało się naturalnie. */
+    function revealClosing() {
+      const closing = $("#closing");
+      if (!closing) return;
+      const nameEl = $("#closing-name");
+      const thanks = $("#closing-thanks");
+      const name = String((store.data && store.data.name) || "").trim();
+      if (nameEl && name) {
+        nameEl.textContent = name + ", ";
+        nameEl.hidden = false;
+        if (thanks) thanks.textContent = "dziękujemy";
+      }
+      closing.hidden = false;
     }
 
     /* Ten sam plan, tylko wejście z górnego paska, z dowolnej strony.
@@ -3105,8 +3120,7 @@
       if (nextBar) nextBar.hidden = true;
       buildHandoff();
       handoff.hidden = false;
-      const closing = $("#closing");
-      if (closing) closing.hidden = false;
+      revealClosing();
       handoff.scrollIntoView({ behavior: "smooth", block: "start" });
       track("plan_open", { from: "topbar" });
     }
