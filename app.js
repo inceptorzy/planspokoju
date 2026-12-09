@@ -478,8 +478,14 @@
         ? "Zaczynamy od pierwszego kroku"
         : `${done} z 4 kroków za Tobą`;
     }
+    /* Po czwartym kroku zamiast czasu do końca pokazujemy mocny przycisk
+       z gotowym planem. Sam tekst „plan gotowy” ginął w pasku. */
+    const planBtn = $("#progress-plan");
+    if (planBtn) planBtn.hidden = done < 4;
+
     const eta = $("#progress-eta");
     if (eta) {
+      eta.hidden = done === 4;
       eta.textContent = [
         "około 15 minut do planu",
         "zostało około 10 minut",
@@ -3078,21 +3084,58 @@
           return;
         }
         if (msg) msg.hidden = true;
-        const teaser = $("#plan-teaser");
-        const handoff = $("#handoff");
-        if (teaser) teaser.hidden = true;
-        /* Plan ma już własne wezwanie do rozmowy: dolny pasek z tym samym
-           przyciskiem tylko powtarzałby treść. */
-        const nextBar = $("#capacity-next");
-        if (nextBar) nextBar.hidden = true;
-        if (!handoff) return;
-        /* Plan składamy z zapisu także wtedy, gdy strona była przeładowana
-           i wynik przyszedł z przeglądarki, a nie z bieżącego wysłania. */
-        buildHandoff();
-        handoff.hidden = false;
+        openPlanModal();
         /* Zamknięcie całego narzędzia idzie na sam koniec, po planie. */
         revealClosing();
-        handoff.scrollIntoView({ behavior: "smooth", block: "start" });
+        track("plan_open", { from: "teaser" });
+      });
+    }
+
+    /* Plan otwiera się w dużym oknie na środku ekranu, tak jak dossier doradcy.
+       Treść zostaje ta sama, tylko przenosimy ją do okna. */
+    let planHome = null;
+    function openPlanModal() {
+      const modal = $("#plan-modal");
+      const body = $("#plan-modal-body");
+      const handoff = $("#handoff");
+      if (!modal || !body || !handoff) return;
+      const teaser = $("#plan-teaser");
+      if (teaser) teaser.hidden = true;
+      /* Plan ma już własne wezwanie do rozmowy: dolny pasek z tym samym
+         przyciskiem tylko powtarzałby treść. */
+      const nextBar = $("#capacity-next");
+      if (nextBar) nextBar.hidden = true;
+      /* Plan składamy z zapisu także wtedy, gdy strona była przeładowana
+         i wynik przyszedł z przeglądarki, a nie z bieżącego wysłania. */
+      buildHandoff();
+      if (!planHome) planHome = { parent: handoff.parentNode, next: handoff.nextSibling };
+      handoff.hidden = false;
+      body.appendChild(handoff);
+      modal.hidden = false;
+      document.body.classList.add("plan-open");
+      const close = $("#plan-modal-close");
+      if (close) close.focus();
+    }
+
+    function closePlanModal() {
+      const modal = $("#plan-modal");
+      const handoff = $("#handoff");
+      if (!modal) return;
+      if (handoff) {
+        handoff.hidden = true;
+        if (planHome && planHome.parent) planHome.parent.insertBefore(handoff, planHome.next);
+      }
+      modal.hidden = true;
+      document.body.classList.remove("plan-open");
+    }
+
+    const planModal = $("#plan-modal");
+    if (planModal) {
+      planModal.addEventListener("click", (event) => {
+        if (event.target === planModal || event.target.closest("#plan-modal-close")) closePlanModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !planModal.hidden) closePlanModal();
       });
     }
 
@@ -3114,18 +3157,11 @@
 
     /* Ten sam plan, tylko wejście z górnego paska, z dowolnej strony.
        Link prowadzi do modułu 4 z #plan; tam plan otwiera się od razu. */
-    function revealPlan() {
-      const handoff = $("#handoff");
-      if (!handoff) return;
-      const teaser = $("#plan-teaser");
-      if (teaser) teaser.hidden = true;
-      const nextBar = $("#capacity-next");
-      if (nextBar) nextBar.hidden = true;
-      buildHandoff();
-      handoff.hidden = false;
+    function revealPlan(source) {
+      if (!$("#handoff")) return;
+      openPlanModal();
       revealClosing();
-      handoff.scrollIntoView({ behavior: "smooth", block: "start" });
-      track("plan_open", { from: "topbar" });
+      track("plan_open", { from: source || "topbar" });
     }
 
     const topbarPlan = $("#topbar-plan");
@@ -3135,11 +3171,26 @@
         /* Na module 4 samo przejście do #plan nie odświeży strony,
            więc plan otwieramy od razu. */
         event.preventDefault();
-        revealPlan();
+        revealPlan("topbar");
         try { history.replaceState(null, "", "#plan"); } catch (error) {}
       });
     }
-    if (location.hash === "#plan" && !missingSteps().length) revealPlan();
+
+    /* Mocny przycisk „Plan gotowy” w pasku postępu. Na module 4 otwiera okno,
+       z innych stron przechodzi do modułu 4 i tam otwiera to samo okno. */
+    const planBtn = $("#progress-plan");
+    if (planBtn) {
+      planBtn.addEventListener("click", () => {
+        if (missingSteps().length) return;
+        if ($("#handoff")) {
+          revealPlan("progress");
+          try { history.replaceState(null, "", "#plan"); } catch (error) {}
+        } else {
+          window.location.href = "modul-4-zdolnosc.html#plan";
+        }
+      });
+    }
+    if (location.hash === "#plan" && !missingSteps().length) revealPlan("link");
 
     const startAgain = $("#start-again");
     if (startAgain) {
