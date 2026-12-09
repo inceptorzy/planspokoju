@@ -1106,16 +1106,6 @@
         : "";
     }
 
-    // Pomost do modułu 3: czynniki zdrowotne zamieniamy na pieniądze.
-    const bridge = $("#risk-bridge");
-    if (bridge) {
-      const top = [...data.groups].sort((a, b) => b.count - a.count)[0];
-      const genitive = { cancer: "nowotworu", heart: "zawału serca", stroke: "udaru mózgu" };
-      bridge.hidden = false;
-      bridge.innerHTML = data.totalUnique
-        ? `<b>Co dalej</b><p>${sentenceBreak(`Najczęściej Twoje czynniki dotyczą <strong>${genitive[top.key] || top.name.toLowerCase()}</strong>. W kroku 3 zobaczysz, ile pieniędzy potrzeba, żeby w takiej sytuacji Twój standard życia pozostał na obecnym poziomie.`)}</p>`
-        : `<b>Co dalej</b><p>${sentenceBreak("Twoja lista jest dziś pusta. W kroku 3 sprawdzisz, czy Twoje finanse są równie spokojne.")}</p>`;
-    }
   }
 
   /* =========================================================
