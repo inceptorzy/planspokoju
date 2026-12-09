@@ -541,8 +541,8 @@
     processed: {
       label: "Wysoko przetworzone jedzenie",
       short: "przetworzone jedzenie",
-      head: "Wędlina i kiełbasa to nie to samo co mięso.",
-      note: "Mięso przetworzone (wędliny, kiełbasy) ma udowodniony związek z rakiem jelita grubego. W tych produktach zwraca się uwagę na dodatki, przede wszystkim azotyn sodu (E250): mogą z niego powstawać związki, które IARC uznaje za prawdopodobnie rakotwórcze. Im rzadziej sięgasz po wędliny i kiełbasy, tym mniej tego narażenia.",
+      head: "Liczba dodatków mówi więcej niż sam produkt.",
+      note: "Wysoko przetworzone jedzenie, czyli gotowe dania, chipsy i wędliny z azotynami, ma związek z rakiem jelita grubego. Znaczenie mają dodatki, przede wszystkim azotyn sodu (E250): mogą z niego powstawać związki, które IARC uznaje za prawdopodobnie rakotwórcze. Wędlina bez azotynów albo garść solonych pestek dyni nie należą do tej grupy. Im rzadziej sięgasz po gotowe dania i chipsy, tym mniej tego narażenia.",
     },
     sweets: {
       label: "Słodycze i słodzone napoje",
@@ -718,7 +718,7 @@
     inactivity: ["30 minut ruchu dziennie", "w postaci spaceru, roweru albo basenu obniża ciśnienie i ryzyko raka jelita grubego. Nie musi to być trening, wystarczy ruch, który polubisz."],
     alcohol: ["Kilka dni bez alkoholu w tygodniu", "zmniejsza narażenie na nowotwory i odciąża wątrobę. Warto zacząć od dni, w których alkoholu po prostu nie ma."],
     overweight: ["Powrót do BMI w normie", "zmniejsza ryzyko nowotworów związanych z nadmiarem tkanki tłuszczowej i odciąża serce. Już 5 do 10 procent mniej masy ciała zmienia wyniki badań."],
-    processed: ["Mniej wędlin i kiełbas", "a więcej ryb, roślin strączkowych i drobiu kilka razy w tygodniu zmniejsza narażenie na azotyny."],
+    processed: ["Mniej gotowych dań i chipsów", "a więcej ryb, roślin strączkowych i drobiu kilka razy w tygodniu zmniejsza narażenie na azotyny."],
     nightShift: ["Stały rytm po nocnej zmianie", "czyli ciemna sypialnia i stałe godziny snu, pomaga organizmowi wrócić do równowagi po pracy w nocy."],
     shortSleep: ["Sen 7 do 8 godzin", "o stałych porach i bez ekranu przed snem poprawia ciśnienie i pracę serca."],
     stress: ["Codzienna chwila na oddech", "krótki spacer, rozciąganie albo kilka minut spokojnego oddychania obniżają ciśnienie i poprawiają sen."],
