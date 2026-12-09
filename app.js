@@ -476,6 +476,12 @@
       }
     });
 
+    /* Pasek „Wdrożenie planu” mówi, co czeka po czwartym kroku. Na stronie
+       z kafelkami pokazujemy go dopiero, gdy plan jest gotowy: wcześniej
+       zdradzał wynik, zanim klient go policzył. */
+    const planBand = $("#plan-band");
+    if (planBand) planBand.hidden = done < 4;
+
     const over = $("#start-over");
     if (over) over.hidden = done === 0;
   }
