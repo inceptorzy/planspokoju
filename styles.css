@@ -1926,9 +1926,23 @@ body.welcome-open .foot { display: none; }
 .welcome-head .eyebrow { justify-content: center; }
 .welcome-head h1 { font-size: clamp(26px, 3.4vw, 42px); margin: 12px 0 0; }
 .welcome-head h1 em { font-style: normal; color: var(--text-navy); }
-.welcome-lead {
+/* Plansza priorytetów ma tytuł, a instrukcję schowaną w przycisku:
+   kto chce, ten ją otworzy, a reszta od razu widzi pierwsze pytanie. */
+.welcome-how { margin-top: 14px; }
+.welcome-how > summary {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--teal-dark);
+  font-size: 12.5px; font-weight: 600; list-style: none; cursor: pointer;
+}
+.welcome-how > summary::-webkit-details-marker { display: none; }
+.welcome-how > summary::after { content: "▸"; font-size: 9px; }
+.welcome-how[open] > summary::after { content: "▾"; }
+.welcome-how > summary:hover { border-color: var(--navy); color: var(--text-navy); }
+.welcome-how > summary:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.welcome-how > p {
   margin: 10px auto 0; max-width: 54ch;
-  font-size: clamp(14.5px, 1.3vw, 16.5px); color: var(--ink-soft);
+  font-size: 13.5px; color: var(--ink-soft);
 }
 
 .welcome-board {
@@ -2044,8 +2058,10 @@ body.welcome-open .foot { display: none; }
   font-size: 12.5px; line-height: 1.35;
 }
 
-/* Podczas sortowania priorytety widać w kolumnach, pasek czeka. */
-body.welcome-open .priority-bar { display: none; }
+/* Podczas sortowania priorytetów licznik modułów i czas są zbędne:
+   klient ma przed sobą jedno pytanie, nie cały plan. */
+body.welcome-open .priority-bar,
+body.welcome-open .topbar-progress { display: none; }
 
 @media (max-width: 560px) {
   .priority-bar-in { padding: 6px 16px 7px; }
