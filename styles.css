@@ -3192,6 +3192,7 @@ body.intro-open .topbar { display: none; }
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
+      "name quick"
       "quote quick"
       "actions quick";
     align-content: center;
@@ -3199,6 +3200,7 @@ body.intro-open .topbar { display: none; }
     column-gap: clamp(28px, 4.5vw, 72px);
     row-gap: clamp(18px, 2.4vw, 28px);
   }
+  .welcome-intro.has-quick .intro-name-block { grid-area: name; align-self: end; justify-self: end; }
   .welcome-intro.has-quick .intro-quote { grid-area: quote; align-self: end; justify-self: end; max-width: min(44ch, 100%); }
   .welcome-intro.has-quick .intro-quick { grid-area: quick; justify-self: start; width: 100%; max-width: 560px; }
   .welcome-intro.has-quick .intro-actions { grid-area: actions; align-self: start; justify-content: flex-start; }
@@ -3206,6 +3208,31 @@ body.intro-open .topbar { display: none; }
 }
 .intro-quick:empty { display: none; }
 .intro-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+
+/* Imię zbieramy na pierwszym ekranie: dalej plan zwraca się do klienta
+   po imieniu, bez pytania o nie w module 1. */
+.intro-name-block { width: 320px; max-width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.intro-name { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.intro-name label { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #cfe0f0; }
+.intro-name input {
+  font: inherit;
+  font-size: 15px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  color: #fff;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .42);
+  border-radius: 4px;
+}
+.intro-name input::placeholder { color: rgba(255, 255, 255, .62); }
+.intro-name input:focus { outline: 3px solid rgba(255, 255, 255, .55); outline-offset: 2px; background: rgba(255, 255, 255, .16); }
+.intro-name.is-missing input { border-color: var(--gold); }
+.intro-name-hint { margin: 0; font-size: 12.5px; color: #ffd79a; }
+.intro-name-hint[hidden] { display: none; }
+@media (min-width: 1021px) {
+  .welcome-intro.has-quick .intro-actions { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
 .welcome-intro .quick-card {
   gap: 14px;
   padding: clamp(18px, 2.4vw, 26px);

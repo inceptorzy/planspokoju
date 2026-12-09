@@ -4118,9 +4118,43 @@
         }, 380);
       };
 
+      /* Imię zbieramy na pierwszym ekranie. Moduł 1 tylko je potwierdza,
+         a kolejne ekrany mogą mówić do klienta po imieniu. */
+      const nameField = $("#intro-name");
+      const nameHint = $("#intro-name-hint");
+      const nameWrap = nameField ? nameField.closest(".intro-name") : null;
+      if (nameField && store.data.name && !nameField.value) nameField.value = store.data.name;
+      const saveName = () => {
+        const value = nameField ? nameField.value.trim() : "";
+        if (value) saveData({ name: value });
+        return value;
+      };
+      if (nameField) {
+        nameField.oninput = () => {
+          const filled = nameField.value.trim() !== "";
+          if (nameWrap) nameWrap.classList.toggle("is-missing", !filled);
+          if (nameHint) nameHint.hidden = filled;
+        };
+        nameField.onchange = () => saveName();
+        nameField.onkeydown = (event) => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          saveName();
+          if (!introNext.hidden) introNext.click();
+        };
+      }
+
       /* Priorytety są za hasłem niezależnie od tego, czy bramę otwierano
          wcześniej: to pierwszy ekran z treścią planu. */
-      introNext.onclick = () => gateThen(leaveIntro, { force: true });
+      introNext.onclick = () => {
+        if (nameField && !saveName()) {
+          if (nameWrap) nameWrap.classList.add("is-missing");
+          if (nameHint) nameHint.hidden = false;
+          nameField.focus();
+          return;
+        }
+        gateThen(leaveIntro, { force: true });
+      };
       introAdvance = leaveIntro;
 
       /* Wejście z adresem #priorytety („Zacznij od początku” w module 4)

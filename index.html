@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
 <meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=196">
+<link rel="stylesheet" href="styles.css?v=199">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -51,6 +51,13 @@
 
 <section class="welcome" id="welcome" aria-labelledby="welcome-title" hidden>
   <div class="welcome-intro" id="welcome-intro" hidden>
+    <div class="intro-name-block">
+      <div class="intro-name">
+        <label for="intro-name">Jak masz na imię?</label>
+        <input id="intro-name" name="introName" type="text" maxlength="40" autocomplete="given-name" placeholder="np. Anna">
+      </div>
+      <p class="intro-name-hint" id="intro-name-hint" hidden>Wpisz imię, żeby plan mówił do Ciebie po imieniu.</p>
+    </div>
     <figure class="intro-quote">
       <span class="intro-rule" aria-hidden="true"></span>
       <blockquote>
@@ -402,6 +409,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=222"></script>
+<script src="app.js?v=223"></script>
 </body>
 </html>
