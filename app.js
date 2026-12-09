@@ -1479,7 +1479,7 @@
           ? `Twoje miesięczne potrzeby to ${money(total)}. Największą część zajmuje ` +
             `${CATEGORY_NAMES[biggest[0]] || biggest[0]}: ${biggestPct}% całości. ` +
             "Tę kwotę przeniesiemy do analizy ochrony."
-          : `Twoje miesięczne potrzeby to ${money(total)}. Kwotę wpisałeś łącznie, ` +
+          : `Twoje miesięczne potrzeby to ${money(total)}. ${g("Kwotę wpisałeś", "Kwotę wpisałaś")} łącznie, ` +
             "bez dzielenia na kategorie. Tę kwotę przeniesiemy do analizy ochrony."
         : `Świadczenie 800+ pokrywa całe wydatki na dzieci (${money(lastFamilyGross)}), więc do zabezpieczenia nie zostaje nic z tej kategorii. ${money(lastExcess)} zostaje w budżecie.`;
 
