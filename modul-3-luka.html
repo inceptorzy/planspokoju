@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 3: Czy wiesz, na jak długo wystarczy Twoja ochrona | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=188">
+<link rel="stylesheet" href="styles.css?v=190">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -37,6 +37,11 @@
       <a href="modul-4-zdolnosc.html" data-step="4"><span>4</span>Ocena</a>
     </nav>
     <a class="topbar-plan" href="modul-4-zdolnosc.html#plan" id="topbar-plan" hidden>Zobacz Twój plan →</a>
+    <div class="topbar-progress" aria-label="Twój postęp">
+      <div class="track" id="progress-track" role="progressbar" aria-label="Ukończone moduły" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="progress-fill"></i></div>
+      <span class="pct" id="progress-pct" aria-live="polite">0 z 4 modułów</span>
+      <span class="eta" id="progress-eta">około 15 do 20 minut</span>
+    </div>
     <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false" aria-label="Włącz tryb ciemny" title="Włącz tryb ciemny">
       <span class="tt-icon" aria-hidden="true">☾</span><span class="tt-text">Tryb ciemny</span>
     </button>
