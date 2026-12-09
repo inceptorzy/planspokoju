@@ -2409,21 +2409,17 @@
           : "w wybranych sytuacjach. Ochrona pokrywa całą potrzebę";
       }
 
-      /* Jeden wykres ochrony: dla każdej sytuacji widać całą potrzebę i tę
-         część, którą już pokrywa ochrona. Bez powtarzania tych samych liczb. */
+      /* Jeden pasek na sytuację: pokazuje, jaką część potrzeby pokrywa ochrona. */
       const chart = $("#cover-chart");
       if (chart) {
         chart.innerHTML = rows.map((r) => {
           const cover = Math.min(100, Math.round((r.coverage / r.need) * 100));
           return `<div class="cover-chart-row">
             <span class="cover-chart-label">${r.name}</span>
-            <span class="cover-chart-bars">
-              <span class="cover-chart-bar need"><i></i></span>
-              <span class="cover-chart-bar have"><i style="width:${cover}%"></i></span>
-            </span>
+            <span class="cover-chart-bar"><i style="width:${cover}%"></i></span>
             <b>${cover}%</b>
           </div>`;
-        }).join("") + `<p class="cover-chart-legend"><span class="need">potrzeba</span><span class="have">to, co masz</span></p>`;
+        }).join("");
       }
 
       const actions = [];
