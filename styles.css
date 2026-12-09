@@ -3272,8 +3272,8 @@ body.intro-open .topbar { display: none; }
   text-transform: uppercase;
   color: var(--gold-deep, #8a5a00);
 }
-.name-bubble-lead { margin: 0; font-size: 14px; line-height: 1.4; color: #4a5f74; }
 .intro-name { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 4px; }
+.intro-name-block .name-bubble-kicker + .intro-name { margin-top: 10px; }
 .intro-name label { font-size: 19px; font-weight: 700; color: #003b6c; }
 .intro-name input {
   font: inherit;
