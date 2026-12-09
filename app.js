@@ -1474,7 +1474,7 @@
       same: () =>
         "Brawo, panujesz nad swoimi wydatkami. Osoba, która zna swoje liczby, trafniej dobiera sumę ochrony. Sprawdź teraz, czy Twoja ochrona jest równie dobrze policzona.",
       higher: () =>
-        `Ciekawe. Skoro kwota jest niższa, niż ${g("czułeś", "czułaś")}, może wyobraźnia podpowiadała Ci wyższe potrzeby. To dobra wiadomość dla budżetu. Suma w polisie powinna odpowiadać liczbom, nie wyobrażeniom, dlatego zajrzyj do modułu 3.`,
+        `Ciekawe. Kwota wyszła niższa, niż ${g("czułeś", "czułaś")}. Wyobraźnia często pokazuje większe potrzeby niż liczby. Dla budżetu to dobra wiadomość. Suma w polisie ma pasować do liczb, nie do wyobrażeń. Zajrzyj do modułu 3 i sprawdź swoją sumę.`,
     };
     let surpriseChoice = store.data.expensesSurprise || "";
 
@@ -2254,7 +2254,7 @@
             <button class="ask-btn${chosen === "yes" ? " is-on" : ""}" type="button" data-calm-answer="yes" aria-pressed="${chosen === "yes"}">Tak</button>
             <button class="ask-btn${chosen === "no" ? " is-on" : ""}" type="button" data-calm-answer="no" aria-pressed="${chosen === "no"}">Nie</button>
           </div>
-          <p class="ask-answer"${chosen ? "" : " hidden"}>${chosen ? calmAnswer(r, period, chosen) : ""}</p>
+          <p class="ask-answer"${chosen ? "" : " hidden"}>${chosen ? sentenceLines(calmAnswer(r, period, chosen)) : ""}</p>
         </div>`;
       }).join("");
     }
