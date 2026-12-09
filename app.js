@@ -1588,7 +1588,7 @@
     };
     const SURPRISE_ANSWERS = {
       lower: () =>
-        "Większość osób zaniża swoje wydatki, więc nie jesteś w tym sam. Skoro rzeczywista suma jest wyższa, sprawdź, czy suma w Twojej polisie nie jest też za niska. W module 3 zobaczysz, ile z tej kwoty jest już zabezpieczone.",
+        `Większość osób zaniża swoje wydatki, więc nie jesteś w tym ${g("sam", "sama")}. Skoro rzeczywista suma jest wyższa, sprawdź, czy suma w Twojej polisie nie jest też za niska. W module 3 zobaczysz, ile z tej kwoty jest już zabezpieczone.`,
       same: () =>
         "Brawo, panujesz nad swoimi wydatkami. Osoba, która zna swoje liczby, trafniej dobiera sumę ochrony. Sprawdź teraz, czy Twoja ochrona jest równie dobrze policzona.",
       higher: () =>
