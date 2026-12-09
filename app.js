@@ -820,9 +820,9 @@
       });
     }
 
-    /* Krok 1 wymaga imienia, płci i danych do BMI. Zamiast zdania pod
-       przyciskiem brakujące rubryki dostają czerwoną ramkę, jak w module 4,
-       a krok rusza dopiero wtedy, gdy wszystko jest wypełnione. */
+    /* Krok 1 wymaga imienia i płci. Wzrost i waga nie są wymagane: bez nich
+       BMI liczy się z wartości domyślnych, a puste pola mają tylko cień liczby.
+       Zamiast zdania pod przyciskiem brakujące rubryki dostają czerwoną ramkę. */
     const stepOne = $('.risk-step[data-step="1"]', form);
     const genderRadio = $('input[name="gender"]', form);
     const genderField = genderRadio ? genderRadio.closest(".field") : null;
@@ -836,8 +836,6 @@
       const missing = [];
       if (nameEl && !nameEl.value.trim()) missing.push(nameEl.closest(".field"));
       if (!$('input[name="gender"]:checked', form)) missing.push(genderField);
-      if (heightEl && !heightEl.value.trim()) missing.push(heightEl.closest(".field"));
-      if (weightEl && !weightEl.value.trim()) missing.push(weightEl.closest(".field"));
       const fields = missing.filter(Boolean);
       if (!fields.length) return true;
 
@@ -909,17 +907,10 @@
       bmiOut.classList.toggle("is-obese", bmi >= 30);
     }
 
+    /* Pola są puste: cień liczby w środku to tylko podpowiedź, a BMI liczy się
+       z wartości domyślnych, dopóki klient nie wpisze swoich. */
     [heightEl, weightEl].forEach((el) => {
       el.addEventListener("input", paintBmi);
-      // Wpisana domyślna liczba znika po kliknięciu w pole, żeby nie usuwać jej Backspacem.
-      el.dataset.fallback = el.value;
-      el.addEventListener("focus", () => {
-        if (el.value === el.dataset.fallback) el.value = "";
-      });
-      el.addEventListener("blur", () => {
-        if (el.value.trim() === "") el.value = el.dataset.fallback;
-        paintBmi();
-      });
     });
     if (muscleEl) muscleEl.addEventListener("change", paintBmi);
     paintBmi();

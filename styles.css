@@ -653,6 +653,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
   color: var(--ink-soft); font-size: 14.5px; font-weight: 700; white-space: nowrap;
 }
 
+/* Puste pola wzrostu i wagi pokazują tylko cień przykładowej liczby.
+   Cień znika, gdy klient kliknie w pole albo wpisze swoją wartość. */
+#height::placeholder, #weight::placeholder {
+  color: var(--muted); opacity: .38; transition: opacity .15s ease;
+}
+#height:focus::placeholder, #weight:focus::placeholder { opacity: 0; }
+
 .bmi-live.is-normal { color: #157a3f; background: #e8f6ed; border-color: #b7ddc6; }
 .bmi-live.is-over { color: var(--text-gold); background: var(--gold-soft); border-color: #f2c076; }
 .bmi-live.is-obese { color: #b2511e; background: #fdeadd; border-color: #f0b48c; }
