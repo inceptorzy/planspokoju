@@ -957,7 +957,13 @@
 
       complete(1);
       $("#risk-next").hidden = false;
-      $("#risk-result").scrollIntoView({ behavior: "smooth", block: "start" });
+      /* Lista czynników ma zatrzymać się tuż pod przyklejonym paskiem,
+         a nie pod jego krawędzią. */
+      const bar = $(".topbar");
+      const offset = (bar ? bar.getBoundingClientRect().bottom : 0) + 18;
+      const target = $("#risk-result");
+      const top = Math.round(window.scrollY + target.getBoundingClientRect().top - offset);
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     });
   }
 
