@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 4: Czy dostaniesz ochronę | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=191">
+<link rel="stylesheet" href="styles.css?v=192">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -270,26 +270,25 @@
         <div class="cap-result-head">
           <div>
             <span class="badge" id="cap-badge">wynik</span>
-            <h2 class="result-title" id="cap-title" style="margin-top:10px">Twoja ścieżka</h2>
+            <h2 class="result-title" id="cap-title" tabindex="-1" style="margin-top:10px">Twoja ścieżka</h2>
             <p class="result-lead" id="cap-lead" aria-live="polite"></p>
           </div>
           <button class="link-btn cap-edit" type="button" id="cap-edit">Popraw odpowiedzi</button>
         </div>
 
-        <div class="cap-factors">
-          <h3>Co wpływa na ocenę</h3>
-          <p class="cap-factors-lead" id="cap-factors-lead"></p>
-          <ul class="action-list" id="cap-factors"></ul>
+        <div class="cap-step" data-cap-step="1">
+          <div class="cap-factors">
+            <h3>Co wpływa na ocenę</h3>
+            <p class="cap-factors-lead" id="cap-factors-lead"></p>
+            <ul class="action-list" id="cap-factors"></ul>
+          </div>
+          <p class="hint" id="cap-path-note" hidden></p>
+          <div class="step-nav">
+            <button class="btn accent" type="button" id="cap-more">Co to znaczy dla wniosku →</button>
+          </div>
         </div>
 
-        <div class="result-hero compact">
-          <small>Przewidywana ścieżka</small>
-          <b class="result-hero-value small" id="cap-big">Standard</b>
-          <span id="cap-big-sub"></span>
-        </div>
-        <div class="stat-grid" id="cap-stats"></div>
-        <p class="hint" id="cap-path-note" hidden></p>
-
+        <div class="cap-step" data-cap-step="2" hidden>
         <div class="what-if" id="cap-what-if" hidden>
           <h3>Co zmieni jedna decyzja?</h3>
           <p class="hint">Kliknij wariant i zobacz, jak zmieni się ścieżka. To symulacja, nie obietnica decyzji towarzystwa.</p>
@@ -308,14 +307,14 @@
             To narzędzie nie zastępuje pełnej ankiety ani indywidualnej oceny wniosku.
           </p></details>
         </div>
+        </div>
       </section>
 
       <section class="plan-teaser" id="plan-teaser" hidden>
         <p class="plan-teaser-kicker" id="plan-teaser-kicker">Wszystkie cztery kroki gotowe</p>
         <h2>Zobacz Twój plan</h2>
         <p>
-          Cztery liczby z Twoich odpowiedzi, wniosek z każdego kroku i lista tego,
-          co warto zrobić dalej. Bez nowych pytań.
+          Cztery liczby z Twoich odpowiedzi i jedno podsumowanie. Bez nowych pytań.
         </p>
         <button class="btn accent plan-teaser-btn" type="button" id="show-plan" aria-describedby="plan-teaser-msg">Zobacz Twój plan →</button>
         <p class="plan-teaser-msg" id="plan-teaser-msg" role="status" hidden></p>
@@ -381,39 +380,22 @@
         </div>
 
         <details class="plan-more">
-        <summary>Pełne podsumowanie, dokumenty i co dalej</summary>
+        <summary>Szczegóły planu, dokumenty i następny krok</summary>
         <p>
-          Składkę oblicza doradca na podstawie Twoich wyników i indywidualnej
-          oceny wniosku. Ty nie musisz nic więcej liczyć. Poniżej masz
-          podsumowanie, które wystarczy pokazać lub przekazać dalej.
+          Poniżej masz podsumowanie, które możesz pokazać doradcy. Składkę policzy on,
+          na podstawie tych liczb.
         </p>
-        <p class="handoff-contract">
-          <b>Umówmy się na krótką rozmowę.</b> Najpierw Ty mówisz, co chcesz mieć
-          z głowy, potem patrzymy na Twoje liczby i sprawdzamy, co da się zrobić.
-          Dzień i przedział godzin wybierasz samodzielnie, a doradca oddzwania w tym oknie.
-          Nic nie musisz decydować na miejscu.
-        </p>
+        <p class="summary-sentence">Cztery liczby, które streszczają Twoją sytuację.</p>
         <div class="summary-grid" id="final-summary"></div>
-        <p class="summary-sentence">Cztery liczby, które streszczają Twoją sytuację. Pokaż je doradcy, resztę policzy razem z Tobą.</p>
-
-        <div class="handoff-cta">
-          <p class="handoff-cta-kicker">Ostatni krok</p>
-          <p class="handoff-cta-title">Pokaż te cztery liczby doradcy.</p>
-          <p>
-            Kilka minut rozmowy, bez zobowiązań. Doradca policzy składkę i powie,
-            co da się domknąć w Twoim budżecie. Termin wybierasz samodzielnie.
-          </p>
-          <a class="btn accent" href="tel:+48510464331">Omów wyniki z doradcą: 510 464 331</a>
-        </div>
 
         <ul class="handoff-list" id="handoff-list"></ul>
 
         <div class="handoff-questions">
-          <p class="hq-title">Trzy pytania, które warto mieć w głowie</p>
+          <p class="hq-title">Trzy pytania na spokojnie</p>
           <ul>
+            <li><b>Czy ten plan pozwala Ci czuć, że Twoje priorytety są na pierwszym miejscu?</b> Jeśli nie, wróć do kroku 1 i zmień odpowiedzi.</li>
             <li><b>Co dziś najbardziej chcesz mieć z głowy?</b> Nazwij to jednym zdaniem, nawet jeśli brzmi banalnie.</li>
             <li><b>Ile miesięcznie możesz przeznaczyć na spokój?</b> Tyle, żeby nie rezygnować z innych planów.</li>
-            <li><b>Kiedy chcesz podjąć decyzję?</b> I kto jeszcze powinien zobaczyć te liczby?</li>
           </ul>
         </div>
 
@@ -564,6 +546,6 @@
 
 <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
 
-<script src="app.js?v=208"></script>
+<script src="app.js?v=213"></script>
 </body>
 </html>

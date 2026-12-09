@@ -3599,6 +3599,12 @@ body.intro-open .topbar { display: none; }
 .contact-callback .btn { justify-self: start; }
 @media (min-width: 820px) { .contact-after-grid { grid-template-columns: 1fr 1fr; } }
 
+/* Wynik oceny idzie w dwóch krokach: najpierw powód, potem skutek dla
+   wniosku. Jedna część naraz, żeby ekran nie zamieniał się w ścianę tekstu. */
+.cap-step { animation: step-in .22s ease both; }
+@media (prefers-reduced-motion: reduce) { .cap-step { animation: none; } }
+.cap-step .step-nav { justify-content: flex-start; }
+
 /* Czynniki oceny stoją wysoko, zaraz pod wynikiem ścieżki. */
 .cap-factors {
   margin: 16px 0 4px;
