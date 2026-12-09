@@ -2887,7 +2887,6 @@
       lastParsed = restored;
       lastCapacity = computeCapacity(restored);
       renderCapacity(lastCapacity);
-      renderWhatIf();
       hideQuestions();
       $("#capacity-next").hidden = false;
       const savedTeaser = $("#plan-teaser");
@@ -2970,7 +2969,6 @@
       lastCapacity = result;
       lastParsed = Object.assign({}, parsed);
       renderCapacity(result);
-      renderWhatIf();
       hideQuestions();
       showCallBar();
       msg.hidden = true;
@@ -3008,67 +3006,6 @@
       }
       $("#capacity-result").scrollIntoView({ behavior: "smooth", block: "start" });
     });
-
-    /* Symulacja jednej zmiany: palenie, waga, trwająca diagnostyka.
-       Pokazuje mechanizm, a nie obiecuje decyzji towarzystwa. */
-    function renderWhatIf() {
-      const box = $("#cap-what-if");
-      const btns = $("#cap-what-if-btns");
-      const out = $("#cap-what-if-out");
-      if (!box || !btns || !out || !lastParsed) return;
-
-      const base = computeCapacity(lastParsed);
-      const height = +lastParsed.height;
-      const variants = [];
-      if (lastParsed.smoking === "yes") variants.push({ key: "stop", label: "Rzucam palenie" });
-      if (base.bmi >= 25) variants.push({ key: "bmi", label: "Wracam do BMI w normie" });
-      if (lastParsed.pending === "yes") variants.push({ key: "pending", label: "Kończę diagnostykę" });
-
-      box.hidden = variants.length === 0;
-      if (!variants.length) return;
-
-      btns.innerHTML = variants.map((v) =>
-        `<button class="chip-btn" type="button" data-whatif="${v.key}">${v.label}</button>`).join("");
-      out.textContent = "Wybierz wariant, żeby zobaczyć różnicę.";
-
-      function run(key) {
-        const next = Object.assign({}, lastParsed);
-        if (key === "stop") next.smoking = "no";
-        if (key === "pending") next.pending = "no";
-        if (key === "bmi") next.weight = +(24.9 * Math.pow(height / 100, 2)).toFixed(1);
-
-        const result = computeCapacity(next);
-        const before = CAPACITY_META[base.level].label;
-        const after = CAPACITY_META[result.level].label;
-
-        $$("[data-whatif]", btns).forEach((btn) => {
-          btn.classList.toggle("is-active", btn.dataset.whatif === key);
-        });
-
-        const diffs = [];
-        if (key === "stop") diffs.push("znika czynnik „palenie tytoniu”");
-        if (key === "pending") diffs.push("znika trwająca diagnostyka");
-        if (key === "bmi") {
-          diffs.push(`BMI spada z ${String(base.bmi).replace(".", ",")} do ${String(result.bmi).replace(".", ",")}`);
-        }
-        if (result.factors.length < base.factors.length) {
-          diffs.push(`czynników w ocenie: ${result.factors.length} zamiast ${base.factors.length}`);
-        }
-
-        let msg = before === after
-          ? `Dziś: ${before}. Po tej zmianie nadal: ${after}.`
-          : `Dziś: ${before}. Po tej zmianie: ${after}.`;
-        if (diffs.length) msg += " " + diffs.join(", ") + ".";
-        msg += before === after
-          ? " Inne czynniki nadal prowadzą do tej samej ścieżki, więc warto je uporządkować po kolei."
-          : " To pokazuje, że jedna zmiana potrafi otworzyć prostszą ścieżkę.";
-        out.textContent = msg;
-      }
-
-      $$("[data-whatif]", btns).forEach((btn) => {
-        btn.addEventListener("click", () => run(btn.dataset.whatif));
-      });
-    }
 
     const showPlan = $("#show-plan");
     if (showPlan) {
