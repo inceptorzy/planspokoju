@@ -2352,9 +2352,9 @@
           ? `Dokładnie o to chodzi. Twoi bliscy wiedzą, z czego pokryją wydatki przez ${period}, bez liczenia na pomoc innych. Ta suma to spokój, który można pokazać na papierze.`
           : `Dokładnie o to chodzi. Ta suma zamienia niepewność w konkret: wiesz, z czego pokryjesz wydatki przez ${period}, bez liczenia na ZUS. Spokój z głowy jest teraz zapisany w liczbie.`;
       }
-      return r.id === "death"
-        ? "To ważna informacja. Wpisz wyższą sumę na życie w karcie powyżej i zobacz, jaka kwota daje Ci spokój o bliskich. Różnicę omówisz z doradcą."
-        : "To ważna informacja. Wpisz wyższą kwotę ochrony w karcie powyżej i zobacz, jaka suma daje Ci spokój. Różnicę omówisz z doradcą.";
+      /* Krótka podpowiedź dla wszystkich trzech sytuacji: bez powtarzania
+         instrukcji, którą klient ma w karcie tuż nad pytaniem. */
+      return "Rozważ wyższą kwotę ochrony.";
     }
 
     function renderCalm(rows) {
