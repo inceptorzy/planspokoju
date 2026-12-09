@@ -422,6 +422,16 @@
   function paintChrome() {
     const current = PAGE_NUM[document.body.dataset.page] || 0;
 
+    /* Pytanie o dwa lata bez pracy stoi na pierwszym ekranie, więc zaczyna się
+       od imienia: klient od razu widzi, że to rozmowa o nim. */
+    const quickTitle = $("#quick-title");
+    if (quickTitle) {
+      const first = String((store.data.name || "")).trim().split(/\s+/)[0];
+      const question = "Gdyby choroba wyłączyła Cię z pracy na dwa lata, ile brakuje Ci do spokoju?";
+      const named = "gdyby choroba wyłączyła Cię z pracy na dwa lata, ile brakuje Ci do spokoju?";
+      quickTitle.textContent = first ? `${first}, ${named}` : question;
+    }
+
     /* Górny pasek pokazuje tylko, gdzie klient jest. Ukończenie modułów
        widać na planszy z krokami, więc nic nie sugeruje tu z góry wybranego
        kroku. */
@@ -4129,7 +4139,10 @@
       if (nameField && store.data.name && !nameField.value) nameField.value = store.data.name;
       const saveName = () => {
         const value = nameField ? nameField.value.trim() : "";
-        if (value) saveData({ name: value });
+        if (value) {
+          saveData({ name: value });
+          paintChrome();
+        }
         return value;
       };
       /* Chmurka stoi nad rozmytym ekranem, więc pytanie o imię ma własne
