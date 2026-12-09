@@ -2689,27 +2689,6 @@
       if (capResult) capResult.hidden = false;
     }
 
-    /* Wynik ma dwie części: powód oceny, a po kliknięciu to, co z niego
-       wynika dla wniosku. Jedna część naraz, bez ściany tekstu. */
-    function showCapStep(n) {
-      $$(".cap-step").forEach((step) => { step.hidden = step.dataset.capStep !== String(n); });
-      /* Karta „Zobacz Twój plan” należy do drugiej części wyniku: na pierwszym
-         ekranie byłaby drugim przyciskiem obok wyniku. */
-      const teaser = $("#plan-teaser");
-      if (teaser) teaser.hidden = String(n) !== "2";
-      const bar = $(".topbar");
-      const offset = (bar ? bar.getBoundingClientRect().bottom : 0) + 16;
-      const target = $(`.cap-step[data-cap-step="${n}"]`);
-      if (!target) return;
-      const top = Math.round(window.scrollY + target.getBoundingClientRect().top - offset);
-      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-      const heading = $("#cap-title");
-      if (heading) heading.focus({ preventScroll: true });
-    }
-
-    const capMore = $("#cap-more");
-    if (capMore) capMore.addEventListener("click", () => showCapStep(2));
-
     if (capEdit) {
       capEdit.addEventListener("click", () => {
         form.hidden = false;
@@ -2891,9 +2870,7 @@
       $("#capacity-next").hidden = false;
       const savedTeaser = $("#plan-teaser");
       if (savedTeaser) {
-        /* Po powrocie wynik zaczyna się od pierwszej części, więc karta planu
-           czeka na kliknięcie „Co to znaczy dla wniosku”. */
-        savedTeaser.hidden = true;
+        savedTeaser.hidden = false;
         const savedKicker = $("#plan-teaser-kicker");
         if (savedKicker) {
           savedKicker.textContent = missingSteps().length
@@ -2988,13 +2965,11 @@
       complete(4);
       $("#capacity-next").hidden = false;
       buildHandoff();
-      /* Plan pokazujemy dopiero po kliknięciu w duży kafelek: zaraz po wyniku
-         był za szybko, zanim klient zdążył przeczytać ocenę. */
+      /* Karta planu stoi od razu pod wynikiem: nie ma już drugiej części
+         wyniku, więc nic jej nie zasłania. */
       const teaser = $("#plan-teaser");
       if (teaser) {
-        /* Karta planu czeka na drugą część wyniku: na pierwszym ekranie
-           byłaby drugim przyciskiem obok wyniku oceny. */
-        teaser.hidden = true;
+        teaser.hidden = false;
         /* Nagłówek nie może obiecywać czterech gotowych kroków, gdy część
            wyników jeszcze nie istnieje. */
         const kicker = $("#plan-teaser-kicker");
@@ -3346,7 +3321,7 @@
        wyjaśnienia. Reszta czeka pod przyciskiem, jak w modułach 1–3. */
     $$(".cap-step").forEach((step) => { step.hidden = step.dataset.capStep !== "1"; });
     const planTeaser = $("#plan-teaser");
-    if (planTeaser) planTeaser.hidden = true;
+    if (planTeaser) planTeaser.hidden = false;
 
     const pathNote = $("#cap-path-note");
     if (pathNote) {
@@ -3371,7 +3346,8 @@
         <b>${f.title}</b>
         <details class="factor-more"><summary>Pokaż szczegóły</summary><p>${f.detail}</p></details>
       </li>`).join("");
-    $("#cap-actions").innerHTML = meta.actions.map((a) => `<li>${a}</li>`).join("");
+    const capActions = $("#cap-actions");
+    if (capActions) capActions.innerHTML = meta.actions.map((a) => `<li>${a}</li>`).join("");
   }
 
   function handoffRows() {
