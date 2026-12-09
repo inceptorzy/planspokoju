@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 1: Czy znasz swoje ryzyko | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=205">
+<link rel="stylesheet" href="styles.css?v=206">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -83,7 +83,7 @@
         <div class="section-label">
           <h2>Jak masz na imię?</h2>
         </div>
-        <div class="field-grid">
+        <div class="field-grid" id="name-fields">
           <div class="field">
             <label for="first-name">Imię</label>
             <input id="first-name" name="firstName" type="text" maxlength="40" autocomplete="given-name" placeholder="np. Marek" required>
@@ -96,6 +96,16 @@
               <label class="choice"><input type="radio" name="gender" value="male"><span>Mężczyzna</span></label>
             </div>
             <span class="hint">Dzięki temu skupimy się na ryzykach, które dotyczą Twojej płci.</span>
+          </div>
+        </div>
+        <div class="name-confirm" id="name-confirm">
+          <div class="name-confirm-text">
+            <b id="name-confirm-title">Sprawdź dane z ekranu startowego</b>
+            <span id="name-confirm-note">Imię i płeć są już uzupełnione. Kliknij „Zatwierdź”, żeby przejść dalej, albo „Zmień”, jeśli coś się nie zgadza.</span>
+          </div>
+          <div class="name-confirm-actions">
+            <button class="btn accent" type="button" id="name-confirm-yes">Zatwierdź</button>
+            <button class="btn ghost" type="button" id="name-change" hidden>Zmień</button>
           </div>
         </div>
         <div class="section-label" style="margin-top:26px">
@@ -401,6 +411,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=232"></script>
+<script src="app.js?v=233"></script>
 </body>
 </html>

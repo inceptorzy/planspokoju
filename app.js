@@ -789,21 +789,23 @@
     const heightEl = $("#height");
     const weightEl = $("#weight");
     const bmiOut = $("#bmi-out");
+    /* Imię i płeć przychodzą z ekranu startowego. Moduł 1 nie pyta o nie
+       od nowa: pola są uzupełnione i podświetlone, a klient tylko zatwierdza
+       je albo zmienia. Bez zatwierdzenia nie przechodzi dalej. */
     const nameEl = $("#first-name");
-    if (nameEl && store.data.name) nameEl.value = store.data.name;
-
-    // Płeć zapamiętujemy od razu: z niej wynikają nowotwory w podsumowaniu.
     const savedGender = store.data.gender;
+    const radioFor = (code) =>
+      form.querySelector(`input[name="gender"][value="${code === "f" ? "female" : "male"}"]`);
+    if (nameEl && store.data.name) nameEl.value = store.data.name;
     if (savedGender) {
-      const wanted = savedGender === "f" ? "female" : "male";
-      const radio = form.querySelector(`input[name="gender"][value="${wanted}"]`);
+      const radio = radioFor(savedGender);
+      if (radio) radio.checked = true;
+    } else if (nameEl && nameEl.value.trim()) {
+      const radio = radioFor(clientGender());
       if (radio) radio.checked = true;
     }
     $$('input[name="gender"]', form).forEach((radio) => {
-      radio.addEventListener("change", () => {
-        saveData({ gender: radio.value === "female" ? "f" : "m" });
-        paintGender();
-      });
+      radio.addEventListener("change", () => paintGender());
     });
 
     const muscleEl = $("#muscular");
@@ -890,20 +892,111 @@
       return false;
     }
 
+    /* Zatwierdzenie imienia i płci. Dwa przyciski: „Zatwierdź” przyjmuje
+       uzupełnione dane, „Zmień” pozwala je poprawić. Pasek mówi krótko,
+       co zrobić, więc klient nie szuka przyczyny zablokowanego przycisku. */
+    const confirmBar = $("#name-confirm");
+    const confirmYes = $("#name-confirm-yes");
+    const confirmChange = $("#name-change");
+    const confirmTitle = $("#name-confirm-title");
+    const confirmNote = $("#name-confirm-note");
+    const nameFields = $("#name-fields");
+    const nextBtn = $('[data-step-next="2"]', form);
+    let nameConfirmed = false;
+    const hadPrefill = !!(nameEl && nameEl.value.trim());
+
+    function paintConfirm() {
+      if (!confirmBar) return;
+      confirmBar.classList.toggle("is-on", nameConfirmed);
+      confirmBar.classList.remove("is-nudge");
+      if (nameFields) {
+        nameFields.classList.toggle("is-prefilled", !nameConfirmed);
+        nameFields.classList.toggle("is-confirmed", nameConfirmed);
+      }
+      if (confirmChange) confirmChange.hidden = !hadPrefill && !nameConfirmed;
+      if (confirmTitle) {
+        confirmTitle.textContent = nameConfirmed
+          ? "Dane zatwierdzone"
+          : hadPrefill
+            ? "Sprawdź dane z ekranu startowego"
+            : "Uzupełnij imię i płeć";
+      }
+      if (confirmNote) {
+        confirmNote.textContent = nameConfirmed
+          ? "Dziękuję. Możesz iść dalej albo kliknąć „Zmień”, jeśli coś się nie zgadza."
+          : hadPrefill
+            ? "Imię i płeć są już uzupełnione. Kliknij „Zatwierdź”, żeby przejść dalej, albo „Zmień”, jeśli coś się nie zgadza."
+            : "Wpisz imię, wybierz płeć i kliknij „Zatwierdź”. Dzięki temu plan zwróci się do Ciebie właściwie.";
+      }
+      if (confirmYes) confirmYes.hidden = nameConfirmed;
+      if (nextBtn) {
+        nextBtn.disabled = !nameConfirmed;
+        nextBtn.title = nameConfirmed ? "" : "Najpierw zatwierdź imię i płeć.";
+      }
+    }
+
+    function readNameForm() {
+      const picked = $('input[name="gender"]:checked', form);
+      return {
+        name: nameEl ? nameEl.value.trim() : "",
+        gender: picked ? (picked.value === "female" ? "f" : "m") : "",
+      };
+    }
+
+    function nudgeConfirm() {
+      if (!confirmBar) return;
+      confirmBar.classList.add("is-nudge");
+      const bar = $(".topbar");
+      const offset = (bar ? bar.getBoundingClientRect().bottom : 0) + 14;
+      window.scrollTo({
+        top: Math.max(0, Math.round(window.scrollY + confirmBar.getBoundingClientRect().top - offset - 8)),
+        behavior: "smooth",
+      });
+      if (confirmYes) confirmYes.focus({ preventScroll: true });
+    }
+
+    if (confirmYes) {
+      confirmYes.addEventListener("click", () => {
+        if (!validateStepOne()) return;
+        const values = readNameForm();
+        nameConfirmed = true;
+        saveData({ name: values.name, gender: values.gender });
+        paintGender();
+        paintConfirm();
+        if (nextBtn) nextBtn.focus({ preventScroll: true });
+      });
+    }
+
+    if (confirmChange) {
+      confirmChange.addEventListener("click", () => {
+        nameConfirmed = false;
+        paintConfirm();
+        if (confirmNote) confirmNote.textContent = "Popraw imię lub płeć i kliknij Zatwierdź.";
+        if (nameEl) nameEl.focus({ preventScroll: true });
+      });
+    }
+
     if (stepOne) {
       stepOne.addEventListener("input", (event) => {
         const field = event.target.closest(".field");
         if (field) field.classList.remove("is-missing");
+        if (nameConfirmed) { nameConfirmed = false; paintConfirm(); }
       });
       stepOne.addEventListener("change", (event) => {
         const field = event.target.closest(".field");
         if (field) field.classList.remove("is-missing");
+        if (nameConfirmed) { nameConfirmed = false; paintConfirm(); }
       });
     }
 
+    paintConfirm();
+
     $$("[data-step-next]", form).forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (+btn.dataset.stepNext === 2 && !validateStepOne()) return;
+        if (+btn.dataset.stepNext === 2) {
+          if (!validateStepOne()) return;
+          if (!nameConfirmed) { nudgeConfirm(); return; }
+        }
         showStep(+btn.dataset.stepNext);
       });
     });

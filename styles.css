@@ -671,6 +671,34 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 
 .field.is-missing .choice span { border-color: var(--danger); color: var(--danger); }
 
+/* Moduł 01: imię i płeć przychodzą z ekranu startowego, więc pola są
+   uzupełnione i podświetlone, a klient tylko zatwierdza je albo zmienia. */
+.name-confirm {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  margin-top: 14px; padding: 12px 16px;
+  background: var(--card-2); border: 1px solid var(--line);
+  border-left: 3px solid var(--gold, #f5a623); border-radius: 6px;
+}
+.name-confirm-text { flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; }
+.name-confirm-text b { font-size: 14px; color: var(--ink); }
+.name-confirm-text span { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.name-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.name-confirm-actions .btn { padding: 10px 16px; font-size: 13.5px; }
+.name-confirm.is-on { border-left-color: var(--teal); background: var(--teal-soft); }
+.name-confirm.is-on .name-confirm-text b { color: var(--text-navy); }
+.name-confirm.is-nudge { border-color: var(--gold, #f5a623); box-shadow: 0 0 0 3px rgba(245, 166, 35, .18); }
+#name-fields.is-prefilled .field input,
+#name-fields.is-prefilled .choice span {
+  border-color: rgba(0, 92, 169, .5);
+  background: rgba(0, 92, 169, .06);
+}
+#name-fields.is-prefilled .choice input:checked + span {
+  border-color: var(--teal); background: var(--teal-soft); color: var(--text-navy);
+}
+#name-fields.is-confirmed .field input,
+#name-fields.is-confirmed .choice span { border-color: rgba(0, 92, 169, .25); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
 .bmi-caveat {
   margin-top: 12px; padding: 12px 16px; background: var(--card-2);
   border: 1px solid var(--line); border-left: 3px solid var(--navy); border-radius: 4px;
