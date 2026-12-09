@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 2: Czy znasz kwotę swoich wydatków | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=194">
+<link rel="stylesheet" href="styles.css?v=195">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -349,6 +349,17 @@
         </div>
         <div class="stat-grid" id="exp-stats"></div>
 
+        <div class="ask-card" id="exp-surprise" hidden>
+          <p class="ask-kicker">Twoja reakcja</p>
+          <h3 class="ask-title">Czy taka kwota Cię zaskoczyła?</h3>
+          <div class="ask-options" id="exp-surprise-options">
+            <button class="ask-btn" type="button" data-surprise="lower" aria-pressed="false"></button>
+            <button class="ask-btn" type="button" data-surprise="same" aria-pressed="false"></button>
+            <button class="ask-btn" type="button" data-surprise="higher" aria-pressed="false"></button>
+          </div>
+          <p class="ask-answer" id="exp-surprise-answer" aria-live="polite"></p>
+        </div>
+
         <div class="excess-card" id="exp-lump-next" hidden>
           <p class="excess-kicker">Bez podziału na kategorie</p>
           <h3 class="excess-title">Widzisz kwotę, nie strukturę</h3>
@@ -432,6 +443,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=218"></script>
+<script src="app.js?v=220"></script>
 </body>
 </html>

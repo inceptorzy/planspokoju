@@ -1451,6 +1451,51 @@
       saveTimer = setTimeout(saveInputs, 250);
     }
 
+    /* Pytanie po ręcznym policzeniu wydatków: klient sam nazywa swoją reakcję,
+       a odpowiedź prowadzi go do modułu 3. */
+    const surpriseBox = $("#exp-surprise");
+    const SURPRISE_LABELS = {
+      lower: () => `${g("Myślałem", "Myślałam")}, że będzie niższa`,
+      same: () => `${g("Spodziewałem się", "Spodziewałam się")} podobnej kwoty`,
+      higher: () => `${g("Spodziewałem się", "Spodziewałam się")} wyższej kwoty`,
+    };
+    const SURPRISE_ANSWERS = {
+      lower: () =>
+        "Większość osób zaniża swoje wydatki, więc nie jesteś w tym sam. Skoro rzeczywista suma jest wyższa, sprawdź, czy suma w Twojej polisie nie jest też za niska. W module 3 zobaczysz, ile z tej kwoty jest już zabezpieczone.",
+      same: () =>
+        "Brawo, panujesz nad swoimi wydatkami. Osoba, która zna swoje liczby, trafniej dobiera sumę ochrony. Sprawdź teraz, czy Twoja ochrona jest równie dobrze policzona.",
+      higher: () =>
+        `Ciekawe. Skoro kwota jest niższa, niż ${g("czułeś", "czułaś")}, może wyobraźnia podpowiadała Ci wyższe potrzeby. To dobra wiadomość dla budżetu. Suma w polisie powinna odpowiadać liczbom, nie wyobrażeniom, dlatego zajrzyj do modułu 3.`,
+    };
+    let surpriseChoice = store.data.expensesSurprise || "";
+
+    function renderSurprise() {
+      if (!surpriseBox) return;
+      $$("[data-surprise]", surpriseBox).forEach((btn) => {
+        const key = btn.dataset.surprise;
+        btn.textContent = SURPRISE_LABELS[key]();
+        const on = key === surpriseChoice;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      const answer = $("#exp-surprise-answer");
+      if (answer) {
+        answer.hidden = !surpriseChoice;
+        answer.innerHTML = surpriseChoice ? sentenceLines(SURPRISE_ANSWERS[surpriseChoice]()) : "";
+      }
+    }
+
+    if (surpriseBox) {
+      surpriseBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-surprise]");
+        if (!btn) return;
+        const key = btn.dataset.surprise;
+        surpriseChoice = surpriseChoice === key ? "" : key;
+        saveData({ expensesSurprise: surpriseChoice });
+        renderSurprise();
+      });
+    }
+
     /* Tytuł wyniku ma zatrzymać się tuż pod przyklejonym nagłówkiem, a nie
        pod jego krawędzią ani pod linią cięcia ekranu. */
     function scrollToExpResult() {
@@ -1527,6 +1572,10 @@
       }
       const lumpNext = $("#exp-lump-next");
       if (lumpNext) lumpNext.hidden = !lumpMode;
+
+      /* Pytanie o reakcję ma sens tylko przy ręcznym liczeniu wydatków. */
+      if (surpriseBox) surpriseBox.hidden = lumpMode || total <= 0;
+      renderSurprise();
 
       const actionsEl = $("#exp-actions");
       if (actionsEl) {
@@ -1712,6 +1761,8 @@
 
     let shown = false;
     let last = {};
+    /* Odpowiedzi na pytanie o spokój, osobno dla każdej sytuacji. */
+    let calm = Object.assign({}, (store.data.gap && store.data.gap.calm) || {});
 
     /* Klient może policzyć równolegle kilka zestawów lat. Karty scenariuszy
        zawsze pokazują aktywny wariant, więc edycja i podgląd idą razem. */
@@ -2150,6 +2201,55 @@
       }).filter(Boolean);
     }
 
+    /* Po wyniku klient sam mówi, czy taka suma daje mu spokój. „Tak” domyka
+       korzyść, „Nie” prowadzi do wyższej sumy i rozmowy z doradcą. */
+    function yearsLabel(years) {
+      return `${years} ${plural(years, "rok", "lata", "lat")}`;
+    }
+
+    function calmQuestion(r) {
+      const period = yearsLabel(r.years);
+      const amount = r.gap > 0
+        ? `z sumą ${money(r.gap)} w polisie`
+        : "z ochroną, którą już masz";
+      if (r.id === "death") {
+        return `Czy ${amount} masz spokój, że Twoi bliscy przez ${period} po Twojej śmierci pokryją swoje wydatki?`;
+      }
+      if (r.id === "inv") {
+        return `Czy ${amount} ${g("miałbyś", "miałabyś")} spokój, że przez ${period} po wypadku pokryjesz swoje wydatki?`;
+      }
+      return `Czy ${amount} ${g("miałbyś", "miałabyś")} spokój, że przez ${period} leczenia pokryjesz swoje wydatki?`;
+    }
+
+    function calmAnswer(r, period, key) {
+      if (key === "yes") {
+        return r.id === "death"
+          ? `Dokładnie o to chodzi. Twoi bliscy wiedzą, z czego pokryją wydatki przez ${period}, bez liczenia na pomoc innych. Ta suma to spokój, który można pokazać na papierze.`
+          : `Dokładnie o to chodzi. Ta suma zamienia niepewność w konkret: wiesz, z czego pokryjesz wydatki przez ${period}, bez liczenia na ZUS. Spokój z głowy jest teraz zapisany w liczbie.`;
+      }
+      return r.id === "death"
+        ? "To ważna informacja. Wpisz wyższą sumę na życie w karcie powyżej i zobacz, jaka kwota daje Ci spokój o bliskich. Różnicę omówisz z doradcą."
+        : "To ważna informacja. Wpisz wyższą kwotę ochrony w karcie powyżej i zobacz, jaka suma daje Ci spokój. Różnicę omówisz z doradcą.";
+    }
+
+    function renderCalm(rows) {
+      const list = $("#gap-calm-list");
+      if (!list) return;
+      list.innerHTML = rows.map((r) => {
+        const period = yearsLabel(r.years);
+        const chosen = calm[r.id] || "";
+        return `<div class="calm-item" data-calm="${r.id}">
+          <h4>${r.name}</h4>
+          <p class="calm-question">${calmQuestion(r)}</p>
+          <div class="ask-options">
+            <button class="ask-btn${chosen === "yes" ? " is-on" : ""}" type="button" data-calm-answer="yes" aria-pressed="${chosen === "yes"}">Tak</button>
+            <button class="ask-btn${chosen === "no" ? " is-on" : ""}" type="button" data-calm-answer="no" aria-pressed="${chosen === "no"}">Nie</button>
+          </div>
+          <p class="ask-answer"${chosen ? "" : " hidden"}>${chosen ? calmAnswer(r, period, chosen) : ""}</p>
+        </div>`;
+      }).join("");
+    }
+
     function updateSummary() {
       const rows = ["ill", "inv", "death"].map((id) => last[id]).filter((r) => r && r.need > 0);
       if (!shown || !rows.length) {
@@ -2209,6 +2309,7 @@
       }
       actions.push(`Średnie pokrycie trzech sytuacji to <strong>${pct}%</strong>. Resztę domkniesz ochroną dopasowaną do budżetu.`);
       $("#gap-actions").innerHTML = actions.map((a) => `<li>${sentenceBreak(a)}</li>`).join("");
+      renderCalm(rows);
 
       /* Pasek priorytetów ożywa razem z wynikiem: tylko przy policzonych
          sytuacjach, inaczej zostaje neutralny. */
@@ -2221,6 +2322,7 @@
           scenarios: rows.map((r) => ({ name: r.name, need: Math.round(r.need), gap: Math.round(r.gap), years: r.years, coverage: Math.round(r.coverage), useSavings: !!r.useSavings })),
           variants: variants.map((variant) => ({ years: variant.years, scope: variant.scope, rows: rowsForVariant(variant) })),
           active: activeVariant,
+          calm: Object.assign({}, calm),
           expenses: num(exp.value),
           savings: num(sav.value),
           loan: num(loan.value),
@@ -2233,6 +2335,15 @@
       $$("input", sc).forEach((input) => input.addEventListener("change", calc));
     });
     [exp, sav, loan].forEach((el) => el.addEventListener("input", calc));
+
+    summary.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-calm-answer]");
+      if (!btn) return;
+      const item = btn.closest("[data-calm]");
+      if (!item) return;
+      calm[item.dataset.calm] = btn.dataset.calmAnswer;
+      calc();
+    });
 
     button.addEventListener("click", () => {
       if (!expensesReady) {
