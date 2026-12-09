@@ -441,6 +441,9 @@ html[data-theme="dark"] .theme-toggle { color: var(--ink); }
 .module-head { max-width: 760px; }
 .module-head h1 { font-size: clamp(32px, 4.6vw, 52px); margin-top: 16px; }
 .module-head .lead { margin-top: 18px; font-size: 18px; color: var(--ink-soft); max-width: 62ch; }
+/* Lead z jednym zdaniem w wierszu: bez limitu 62ch i o stopień mniejszy,
+   żeby najdłuższe zdanie zmieściło się w jednej linii. */
+.module-head .lead.lead-stacked { max-width: none; font-size: 16px; line-height: 1.6; }
 
 .benefit {
   display: flex; gap: 14px; align-items: flex-start;
