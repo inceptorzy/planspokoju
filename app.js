@@ -425,6 +425,15 @@
     /* Górny pasek pokazuje tylko, gdzie klient jest. Ukończenie modułów
        widać na planszy z krokami, więc nic nie sugeruje tu z góry wybranego
        kroku. */
+    /* Ukończony moduł dostaje ptaszek przy swojej numeracji w nagłówku. */
+    const eyebrow = $(".module-eyebrow");
+    if (eyebrow) {
+      const finished = current > 0 && isDone(current);
+      eyebrow.classList.toggle("is-done", finished);
+      const badge = $(".module-done", eyebrow);
+      if (badge) badge.hidden = !finished;
+    }
+
     $$("[data-step]").forEach((link) => {
       const n = +link.dataset.step;
       link.classList.toggle("is-current", n === current);

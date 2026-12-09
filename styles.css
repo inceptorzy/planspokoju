@@ -4175,3 +4175,20 @@ html.drawer-open { overflow: hidden; }
 .calm-item { padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
 .calm-item h4 { font-size: 15px; margin: 0 0 4px; color: var(--text-navy); }
 .calm-question { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); max-width: 74ch; }
+
+/* Ptaszek przy numeracji ukończonego modułu */
+.module-eyebrow .module-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .18);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.module-eyebrow .module-done[hidden] { display: none; }
