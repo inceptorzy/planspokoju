@@ -4008,9 +4008,15 @@
     const list = $("#priority-list");
     if (!list) return;
     list.textContent = "";
-    priorities().forEach((label) => {
+    /* Numer pokazuje rangę priorytetu: pierwszy wybór klienta ma numer 1. */
+    priorities().forEach((label, index) => {
       const item = document.createElement("li");
-      item.textContent = label;
+      item.dataset.label = label;
+      const num = document.createElement("span");
+      num.className = "priority-num";
+      num.textContent = String(index + 1);
+      item.appendChild(num);
+      item.appendChild(document.createTextNode(" " + label));
       list.appendChild(item);
     });
     bar.hidden = list.children.length === 0;
@@ -4038,7 +4044,7 @@
     });
     let hits = 0;
     $$("li", list).forEach((item) => {
-      const label = item.textContent.trim();
+      const label = (item.dataset.label || item.textContent).trim();
       const on = hits < 4 && wanted.includes(label);
       item.classList.toggle("is-hit", on);
       if (on) {
@@ -4050,49 +4056,40 @@
     });
   }
 
-  /* Ekran powitalny wraca po wyczyszczeniu danych, dlatego stan trzymamy
-     poza funkcją, a nasłuchy podpinamy tylko raz. */
-  let welcomeEls = null;
-  let welcomeIndex = 0;
-  let welcomePick = null;
+  /* Ekran powitalny wraca po wyczyszczeniu danych, dlatego nasłuchy
+     podpinamy tylko raz. */
+  const welcomeChoices = () => {
+    const all = store.data.priorityChoices;
+    return all && typeof all === "object" ? all : {};
+  };
+  const welcomeOrder = () => (Array.isArray(store.data.priorityOrder) ? store.data.priorityOrder : []);
+  const welcomeTitleText = () => {
+    const first = String(store.data.name || "").trim().split(/\s+/)[0];
+    return first ? `${first}, Twoje Priorytety` : "Twoje Priorytety";
+  };
+
   let welcomeBound = false;
   /* Przejście z ekranu z cytatem do planszy priorytetów. Szybki wynik
      korzysta z tej samej drogi tylko wtedy, gdy klient sam o to poprosi:
      wynik zostaje na ekranie i nic nie przeskakuje w tle. */
   let introAdvance = null;
 
+  /* Plansza priorytetów: pięć spraw widocznych naraz. Klient klika przy
+     każdej sprawie, a kolejność kliknięć tworzy ranking. Pierwsza sprawa
+     oznaczona jako bardzo ważna jest numerem 1. */
   function initWelcome() {
     const welcome = $("#welcome");
     if (!welcome) return;
 
-    /* Pytania przeszliśmy już wcześniej: nie pytamy drugi raz, także gdy
-       wszystkie odpowiedzi były „mniej ważne” i pasek zostaje pusty. */
-    if (store.data.prioritiesSet || priorities().length) return;
+    /* Pytania przeszliśmy już wcześniej: nie pytamy drugi raz. */
+    if (store.data.prioritiesSet) return;
 
-    const qEl = $("#welcome-q");
-    const countEl = $("#welcome-count");
-    const subEl = $("#welcome-sub");
-    const actions = $("#welcome-actions");
-    const finish = $("#welcome-finish");
-    const left = $("#welcome-left");
-    const right = $("#welcome-right");
-    if (!qEl || !countEl || !subEl || !actions || !finish || !left || !right) return;
-
-    welcomeEls = { qEl, countEl, subEl, actions, finish, left, right };
-    welcomeIndex = 0;
-
-    /* Po wyczyszczeniu danych karty z poprzedniego przejścia zostają w DOM,
-       a podpowiedź pod pytaniem może mieć jeszcze treść z ekranu końcowego. */
-    left.textContent = "";
-    right.textContent = "";
-    subEl.textContent = "Wybierz odpowiedź. Karta trafi do jednej z kolumn.";
-
-    /* Plansza z modułami czeka, dopóki nie przejdziemy przez pytania. */
+    /* Plansza wita przed planem: moduły i stopka czekają na wybór. */
     welcome.hidden = false;
     document.body.classList.add("welcome-open");
 
-    /* Intro z cytatem jest pierwsze: priorytety pokazujemy po kliknięciu „Dalej”
-       i cytatu na nich już nie ma. */
+    /* Pierwsze wejście: ekran z cytatem i pytaniem o imię. Chmurka z imieniem
+       jest jedynym pytaniem, reszta sceny czeka rozmyta. */
     const intro = $("#welcome-intro");
     const introNext = $("#welcome-intro-next");
     const boardWrap = $("#welcome-board-wrap");
@@ -4121,8 +4118,6 @@
           intro.hidden = true;
           boardWrap.hidden = false;
           document.body.classList.remove("intro-open");
-          /* Szybki wynik zostaje na pierwszym ekranie. Do planu nie wraca,
-             bo tam klient wybiera już tylko jeden z czterech kroków. */
           const first = boardWrap.querySelector("[data-pick]");
           if (first) first.focus({ preventScroll: true });
         }, 380);
@@ -4142,6 +4137,9 @@
         if (value) {
           saveData({ name: value });
           paintChrome();
+          /* Tytuł planszy od razu mówi po imieniu. */
+          const title = $("#welcome-title");
+          if (title) title.textContent = welcomeTitleText();
         }
         return value;
       };
@@ -4224,77 +4222,144 @@
       }
     }
 
-    function syncEmpty() {
-      [
-        ["#welcome-left-empty", left],
-        ["#welcome-right-empty", right],
-      ].forEach(([sel, box]) => {
-        const note = $(sel);
-        if (note) note.hidden = box.children.length > 0;
+    const listEl = $("#welcome-list");
+    const rankEl = $("#rank-list");
+    const lowEl = $("#rank-low");
+    const lowWrap = $("#rank-low-wrap");
+    const emptyEl = $("#rank-empty");
+    const dotsEl = $("#welcome-dots");
+    const countEl = $("#welcome-count");
+    const hintEl = $("#welcome-hint");
+    const summaryEl = $("#welcome-summary");
+    const meterEl = $("#welcome-meter");
+    const undoBtn = $("#welcome-undo");
+    const finish = $("#welcome-finish");
+    const titleEl = $("#welcome-title");
+    if (!listEl || !rankEl || !lowEl || !lowWrap || !emptyEl || !countEl || !summaryEl || !meterEl || !undoBtn || !finish) return;
+
+    /* Imię z pierwszego ekranu wraca w tytule, żeby plansza mówiła do klienta. */
+    if (titleEl) titleEl.textContent = welcomeTitleText();
+
+    listEl.innerHTML = WELCOME_QUESTIONS.map((item, index) => `
+      <li class="welcome-item" data-short="${item.short}">
+        <div class="welcome-item-head">
+          <span class="welcome-num" aria-hidden="true">${index + 1}</span>
+          <p class="welcome-name">${item.short}</p>
+        </div>
+        <div class="welcome-picks">
+          <button class="welcome-pick" type="button" data-pick="high" aria-pressed="false">Bardzo ważne</button>
+          <button class="welcome-pick" type="button" data-pick="low" aria-pressed="false">Mniej ważne</button>
+        </div>
+        <span class="welcome-rank-badge" hidden></span>
+      </li>`).join("");
+
+    /* Zapis trzyma trzy rzeczy: wybór przy każdej sprawie, kolejność kliknięć
+       i listę priorytetów w tej kolejności. Pasek w nagłówku czyta tę listę. */
+    const save = (choices, order) => {
+      saveData({
+        priorityChoices: choices,
+        priorityOrder: order,
+        priorities: order.filter((short) => choices[short] === "high"),
       });
-    }
+    };
 
-    function render() {
-      if (!welcomeEls) return;
-      if (welcomeIndex >= WELCOME_QUESTIONS.length) {
-        countEl.textContent = "Gotowe";
-        qEl.textContent = "Twoje priorytety są ułożone.";
-        subEl.textContent =
-          "Twoje odpowiedzi są zapisane. Przechodzisz do planszy z modułami.";
-        actions.hidden = true;
-        finish.hidden = false;
-        finish.focus();
-        return;
+    const paint = () => {
+      const choices = welcomeChoices();
+      const order = welcomeOrder();
+      const high = priorities();
+      let answered = 0;
+
+      $$(".welcome-item", listEl).forEach((row) => {
+        const short = row.dataset.short;
+        const choice = choices[short] || "";
+        row.classList.toggle("is-high", choice === "high");
+        row.classList.toggle("is-low", choice === "low");
+        if (choice) answered += 1;
+        $$(".welcome-pick", row).forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.pick === choice ? "true" : "false");
+        });
+        const badge = $(".welcome-rank-badge", row);
+        if (badge) {
+          const rank = choice === "high" ? high.indexOf(short) + 1 : 0;
+          badge.hidden = rank < 1;
+          badge.textContent = rank > 0 ? String(rank) : "";
+        }
+      });
+
+      countEl.textContent = `${answered} z ${WELCOME_QUESTIONS.length} wybranych`;
+      if (dotsEl) $$("span", dotsEl).forEach((dot, index) => dot.classList.toggle("is-on", index < answered));
+      if (hintEl) hintEl.hidden = answered > 0;
+
+      rankEl.innerHTML = high.map((label, index) => `
+        <li class="rank-item">
+          <span class="rank-num">${index + 1}</span>
+          <span class="rank-name">${label}</span>
+        </li>`).join("");
+      emptyEl.hidden = high.length > 0;
+
+      const low = order.filter((short) => choices[short] === "low");
+      lowEl.innerHTML = low.map((label) => `<li>${label}</li>`).join("");
+      lowWrap.hidden = low.length === 0;
+
+      const all = answered === WELCOME_QUESTIONS.length;
+      finish.hidden = !all;
+      undoBtn.hidden = order.length === 0;
+      summaryEl.hidden = !all;
+      if (meterEl) meterEl.hidden = !all;
+      if (all) {
+        summaryEl.textContent = high.length === 0
+          ? `Żadna z ${WELCOME_QUESTIONS.length} spraw nie jest teraz dla Ciebie bardzo ważna.`
+          : high.length === 1
+            ? `1 z ${WELCOME_QUESTIONS.length} spraw jest dla Ciebie bardzo ważna.`
+            : `${high.length} z ${WELCOME_QUESTIONS.length} spraw są dla Ciebie bardzo ważne.`;
+        const bar = $("span", meterEl);
+        if (bar) bar.style.width = `${(high.length / WELCOME_QUESTIONS.length) * 100}%`;
       }
-      countEl.textContent =
-        "Pytanie " + (welcomeIndex + 1) + " z " + WELCOME_QUESTIONS.length;
-      qEl.textContent = WELCOME_QUESTIONS[welcomeIndex].q;
-      actions.hidden = false;
-      finish.hidden = true;
-    }
+    };
 
-    function pick(side) {
-      if (!welcomeEls) return;
-      const question = WELCOME_QUESTIONS[welcomeIndex];
-      if (!question) return;
-      const card = document.createElement("p");
-      card.className = "welcome-card";
-      card.textContent = question.short;
-      (side === "high" ? left : right).appendChild(card);
-      /* Bardzo ważne zapisujemy od razu: pasek priorytetów ma je pokazywać
-         także po odświeżeniu i w pozostałych modułach. */
-      if (side === "high") saveData({ priorities: priorities().concat(question.short) });
-      syncEmpty();
-      welcomeIndex += 1;
-      render();
-    }
+    const choose = (short, pick) => {
+      const choices = { ...welcomeChoices() };
+      if (choices[short] === pick) return;
+      choices[short] = pick;
+      /* Ta sama sprawa wybrana drugi raz trafia na koniec kolejki. */
+      const order = welcomeOrder().filter((label) => label !== short).concat(short);
+      save(choices, order);
+      paint();
+    };
 
-    welcomePick = pick;
+    const undo = () => {
+      const order = welcomeOrder();
+      if (!order.length) return;
+      const choices = { ...welcomeChoices() };
+      delete choices[order[order.length - 1]];
+      save(choices, order.slice(0, -1));
+      paint();
+    };
 
     if (!welcomeBound) {
-      actions.addEventListener("click", (event) => {
+      listEl.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-pick]");
-        if (!btn || !welcomePick) return;
-        welcomePick(btn.dataset.pick);
+        const row = btn ? btn.closest(".welcome-item") : null;
+        if (!btn || !row) return;
+        choose(row.dataset.short, btn.dataset.pick);
       });
+
+      undoBtn.addEventListener("click", undo);
 
       finish.addEventListener("click", () => {
         saveData({ prioritiesSet: true });
         const box = $("#welcome");
         if (box) box.hidden = true;
         document.body.classList.remove("welcome-open");
-        welcomeEls = null;
-        welcomePick = null;
         renderPriorities();
-        const choose = $("[data-tile]");
-        if (choose) choose.focus();
+        const pick = $("[data-tile]");
+        if (pick) pick.focus();
       });
 
       welcomeBound = true;
     }
 
-    syncEmpty();
-    render();
+    paint();
   }
 
   /* Dossier doradcy: krótka karta zamiast samego numeru telefonu. */

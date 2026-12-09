@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
 <meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=203">
+<link rel="stylesheet" href="styles.css?v=205">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -77,39 +77,47 @@
 
   <div class="wrap welcome-in" id="welcome-board-wrap">
     <header class="welcome-head">
+      <p class="eyebrow">Krok pierwszy</p>
       <h1 id="welcome-title">Twoje Priorytety</h1>
+      <p class="welcome-lead" id="welcome-lead">Wszystkie sprawy są na jednej desce. Przy każdej wybierz jedną odpowiedź. Sprawa oznaczona jako bardzo ważna najwcześniej zostaje priorytetem numer 1.</p>
       <details class="welcome-how">
         <summary>Jak to działa</summary>
         <p>
-          Kilka pytań i jedno kliknięcie na każde. Karta z odpowiedzią od razu trafia
-          na lewo albo na prawo, więc widzisz swoje priorytety bez notowania.
+          Widzisz wszystkie pięć spraw naraz. Przy każdej klikasz „Bardzo ważne” albo „Mniej ważne”.
+          Liczy się kolejność: pierwsza sprawa oznaczona jako bardzo ważna staje się numerem 1,
+          druga numerem 2 i tak dalej. Wybór możesz zmienić w każdej chwili.
         </p>
       </details>
     </header>
 
     <div class="welcome-board">
-      <section class="welcome-col is-left" aria-labelledby="welcome-left-title">
-        <h2 id="welcome-left-title">Bardzo ważne</h2>
-        <div class="welcome-cards" id="welcome-left"></div>
-        <p class="welcome-empty" id="welcome-left-empty">Tu pojawią się rzeczy, które są dla Ciebie najważniejsze.</p>
-      </section>
-
-      <div class="welcome-stage" aria-live="polite">
-        <p class="welcome-count" id="welcome-count">Pytanie 1 z 5</p>
-        <h2 class="welcome-q" id="welcome-q">Jak ważna jest Twoja stabilność finansowa?</h2>
-        <p class="welcome-sub" id="welcome-sub">Wybierz odpowiedź. Karta trafi do jednej z kolumn.</p>
-        <div class="welcome-actions" id="welcome-actions">
-          <button class="btn welcome-btn" type="button" data-pick="high">Bardzo ważne</button>
-          <button class="btn ghost welcome-btn" type="button" data-pick="low">Mniej ważne</button>
+      <section class="welcome-stage" aria-live="polite">
+        <div class="welcome-stage-head">
+          <p class="welcome-count" id="welcome-count">0 z 5 wybranych</p>
+          <div class="welcome-dots" id="welcome-dots" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
         </div>
-        <button class="btn welcome-btn" type="button" id="welcome-finish" hidden>Przejdź do planu →</button>
-      </div>
-
-      <section class="welcome-col is-right" aria-labelledby="welcome-right-title">
-        <h2 id="welcome-right-title">Mniej ważne</h2>
-        <div class="welcome-cards" id="welcome-right"></div>
-        <p class="welcome-empty" id="welcome-right-empty">Tu trafią rzeczy, które mogą poczekać.</p>
+        <ul class="welcome-list" id="welcome-list"></ul>
+        <p class="welcome-hint" id="welcome-hint">Zacznij od sprawy, która przyszła Ci do głowy pierwsza.</p>
+        <p class="welcome-summary" id="welcome-summary" hidden></p>
+        <div class="welcome-meter" id="welcome-meter" hidden><span></span></div>
+        <div class="welcome-actions" id="welcome-actions">
+          <button class="btn ghost" type="button" id="welcome-undo" hidden>Cofnij ostatni wybór</button>
+          <button class="btn welcome-btn" type="button" id="welcome-finish" hidden>Przejdź do planu →</button>
+        </div>
       </section>
+
+      <aside class="welcome-rank" aria-labelledby="welcome-rank-title">
+        <span class="rank-glow" aria-hidden="true"></span>
+        <h2 id="welcome-rank-title">Twoja kolejność</h2>
+        <p class="rank-empty" id="rank-empty">Pierwsza sprawa oznaczona jako bardzo ważna dostanie numer 1.</p>
+        <ol class="rank-list" id="rank-list"></ol>
+        <div class="rank-low-wrap" id="rank-low-wrap" hidden>
+          <h3 class="rank-low-title">Mniej ważne</h3>
+          <ul class="rank-low" id="rank-low"></ul>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
@@ -412,6 +420,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=225"></script>
+<script src="app.js?v=230"></script>
 </body>
 </html>
