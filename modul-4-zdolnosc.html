@@ -39,8 +39,8 @@
     <a class="topbar-plan" href="modul-4-zdolnosc.html#plan" id="topbar-plan" hidden>Zobacz Twój plan →</a>
     <div class="topbar-progress" aria-label="Twój postęp">
       <div class="track" id="progress-track" role="progressbar" aria-label="Ukończone moduły" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="progress-fill"></i></div>
-      <span class="pct" id="progress-pct" aria-live="polite">0 z 4 modułów</span>
-      <span class="eta" id="progress-eta">około 15 do 20 minut</span>
+      <span class="pct" id="progress-pct" aria-live="polite">Zaczynamy od pierwszego kroku</span>
+      <span class="eta" id="progress-eta">około 15 minut do planu</span>
     </div>
     <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false" aria-label="Włącz tryb ciemny" title="Włącz tryb ciemny">
       <span class="tt-icon" aria-hidden="true">☾</span><span class="tt-text">Tryb ciemny</span>
@@ -67,12 +67,11 @@
         <div class="module-topline">
           <p class="eyebrow module-eyebrow"><span>Moduł 4 z 4</span><span class="module-done" hidden>✓ ukończony</span> · Ocena zdolności</p>
         </div>
-        <h1>Czy dostaniesz ochronę?</h1>
+        <h1 data-question="Czy dostaniesz ochronę?">Czy dostaniesz ochronę?</h1>
         <p class="lead">
-          Co odpowiesz o swoim zdrowiu, gdy zapytają o nie we wniosku? Najlepszy plan
-          zostaje na papierze, jeśli ochrona nie może powstać. To, co branża nazywa
-          zdolnością ubezpieczeniową, sprawdzisz tutaj bez żargonu: kilka pytań
-          z ankiety medycznej pokaże, na czym stoisz.
+          Co odpowiesz o swoim zdrowiu, gdy zapytają o nie we wniosku?<br>
+          Te same pytania, tylko bez żargonu. Zajmie to 4 minuty.<br>
+          Zobaczysz, czy wystarczą warunki standardowe, czy potrzebne będą badania.
         </p>
         <div class="head-actions">
           <button class="risk-drawer-btn" type="button" data-drawer-open="prep-drawer" aria-controls="prep-drawer" aria-expanded="false">Przygotuj</button>
@@ -88,8 +87,8 @@
       <form class="card q-form" id="capacity-form" style="margin-top:30px" novalidate>
         <div class="q-intro">
           <p class="eyebrow" style="color:var(--teal-dark)">Klasyczna ankieta medyczna</p>
-          <h2>Odpowiedz na to, o co zapytają we wniosku</h2>
-          <p class="micro-note">Znaczna liczba wniosków jest przyjmowana na warunkach standardowych. Sprawdź, czy Twój.</p>
+          <h2>Zobacz, o co zapytają we wniosku</h2>
+          <p class="micro-note">Większość wniosków przechodzi na warunkach standardowych. Sprawdź, czy Twój, zanim złożysz podpis.</p>
           <details class="bmi-caveat q-intro-more">
             <summary>Skąd te pytania i co się z nimi dzieje</summary>
             <p>
@@ -461,7 +460,7 @@
       <div class="next-bar" id="capacity-next" hidden>
         <div>
           <b>Wszystkie cztery kroki za Tobą.</b>
-          <p>Masz komplet informacji. Doradca zamieni je w konkretną ofertę.</p>
+          <p>Masz komplet odpowiedzi. Wiesz, ile wydajesz, ile brakuje i czy dostaniesz ochronę.</p>
         </div>
                   <button class="btn accent" type="button" id="karta-doradcy-btn" aria-controls="karta-doradcy" aria-expanded="false">Porozmawiaj z doradcą →</button>
       </div>
@@ -470,9 +469,9 @@
         <p class="closing-kicker">Koniec</p>
         <h2>Dziękujemy, że <span data-gender="znalazłeś|znalazłaś">znalazłeś</span> czas na ten plan.</h2>
         <p class="closing-lead">
-          Te cztery kroki to nie wypełnianie formularza, ale rozmowa o tym, co
-          w Twoim życiu ma zostać niezmienione, gdy coś się zmieni. Te kilkanaście
-          minut to czas przeznaczony na coś, co liczy się bardziej niż pieniądze.
+          Masz plan. Wiesz, ile wydajesz, ile brakuje i na czym stoisz z ochroną.<br>
+          Nie musisz nic robić od razu. Wróć tu, gdy zechcesz, albo zadaj doradcy
+          jedno pytanie, które przyszło Ci do głowy podczas tych kroków.
         </p>
         <blockquote class="closing-quote">
           <p>„Życie można zrozumieć tylko, patrząc wstecz, ale przeżyć je trzeba, patrząc w przód.”</p>
@@ -507,7 +506,7 @@
           <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Co z tego zyskasz?">×</button>
         </div>
         <h2 id="gain-drawer-title">Co z tego zyskasz?</h2>
-        <p class="risk-drawer-lead">Spokój, że nie składasz wniosku na oślep, oraz listę dokumentów, które warto przygotować. Dowiesz się też, kiedy lepiej poczekać niż ryzykować odmowę.</p>
+        <p class="risk-drawer-lead">W 4 minuty sprawdzisz, czy z Twoim zdrowiem dostaniesz ochronę na zwykłych warunkach. Zobaczysz, jakie dokumenty mogą być potrzebne. Dowiesz się, kiedy lepiej poczekać, niż dostać odmowę.</p>
       </aside>
 
       <div class="risk-drawer-backdrop" data-drawer-backdrop hidden></div>
@@ -546,6 +545,6 @@
 
 <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
 
-<script src="app.js?v=230"></script>
+<script src="app.js?v=232"></script>
 </body>
 </html>

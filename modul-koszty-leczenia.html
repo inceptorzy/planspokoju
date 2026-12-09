@@ -40,8 +40,8 @@
     <a class="topbar-plan" href="modul-4-zdolnosc.html#plan" id="topbar-plan" hidden>Zobacz Twój plan →</a>
     <div class="topbar-progress" aria-label="Twój postęp">
       <div class="track" id="progress-track" role="progressbar" aria-label="Ukończone moduły" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="progress-fill"></i></div>
-      <span class="pct" id="progress-pct" aria-live="polite">0 z 4 modułów</span>
-      <span class="eta" id="progress-eta">około 15 do 20 minut</span>
+      <span class="pct" id="progress-pct" aria-live="polite">Zaczynamy od pierwszego kroku</span>
+      <span class="eta" id="progress-eta">około 15 minut do planu</span>
     </div>
     <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false" aria-label="Włącz tryb ciemny" title="Włącz tryb ciemny">
       <span class="tt-icon" aria-hidden="true">☾</span><span class="tt-text">Tryb ciemny</span>
@@ -57,10 +57,11 @@
           <div class="module-topline">
             <p class="eyebrow module-eyebrow"><span>Moduł dodatkowy</span> · Koszty leczenia</p>
           </div>
-          <h1>Czy wiesz, ile może kosztować leczenie poważnego zachorowania?</h1>
+          <h1 data-question="Czy wiesz, ile może kosztować leczenie poważnego zachorowania?">Czy wiesz, ile może kosztować leczenie poważnego zachorowania?</h1>
           <p class="lead">
-            Leczenie poważnej choroby to rachunek poza budżetem. Sprawdź, co obejmuje
-            i ile kosztuje.
+            Chcesz wiedzieć, ile kosztuje leczenie, które nie czeka w kolejce?<br>
+            W 2 minuty zobaczysz, co obejmuje i ile to miesięcznie.<br>
+            Bez presji i bez zobowiązań.
           </p>
           <div class="head-actions">
             <button class="risk-drawer-btn" type="button" data-drawer-open="gain-drawer" aria-controls="gain-drawer" aria-expanded="false">Co z tego zyskasz?</button>
@@ -586,7 +587,7 @@
           <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Co z tego zyskasz?">×</button>
         </div>
         <h2 id="gain-drawer-title">Co z tego zyskasz?</h2>
-        <p class="risk-drawer-lead">Odpowiedzi na pytania, które większość ludzi odkłada na później, oraz konkretną składkę miesięczną dla swojego wieku, gdy zdecydujesz, że chcesz ją poznać. Bez presji i bez zobowiązań. Leczenie za granicą obejmuje przy tym podróż i pobyt osoby towarzyszącej.</p>
+        <p class="risk-drawer-lead">W 2 minuty zobaczysz, co obejmuje leczenie za granicą, razem z podróżą i pobytem osoby, która jedzie z Tobą. Poznasz miesięczną składkę dla swojego wieku, jeśli zechcesz ją znać. Bez presji i bez zobowiązań.</p>
         <div class="drawer-extra">
           <h3>Warto wiedzieć</h3>
           <p><b>Miliony za ułamek ceny.</b> Ochrona warta kilka milionów złotych kosztuje miesięcznie niewielki ułamek tej kwoty. Zobacz, co obejmuje i jak działa.</p>
@@ -622,6 +623,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=230"></script>
+<script src="app.js?v=232"></script>
 </body>
 </html>

@@ -39,8 +39,8 @@
     <a class="topbar-plan" href="modul-4-zdolnosc.html#plan" id="topbar-plan" hidden>Zobacz Twój plan →</a>
     <div class="topbar-progress" aria-label="Twój postęp">
       <div class="track" id="progress-track" role="progressbar" aria-label="Ukończone moduły" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="progress-fill"></i></div>
-      <span class="pct" id="progress-pct" aria-live="polite">0 z 4 modułów</span>
-      <span class="eta" id="progress-eta">około 15 do 20 minut</span>
+      <span class="pct" id="progress-pct" aria-live="polite">Zaczynamy od pierwszego kroku</span>
+      <span class="eta" id="progress-eta">około 15 minut do planu</span>
     </div>
     <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false" aria-label="Włącz tryb ciemny" title="Włącz tryb ciemny">
       <span class="tt-icon" aria-hidden="true">☾</span><span class="tt-text">Tryb ciemny</span>
@@ -54,11 +54,11 @@
       <div class="module-head has-quote">
         <div class="module-head-main">
         <p class="eyebrow module-eyebrow"><span>Moduł 1 z 4</span><span class="module-done" hidden>✓ ukończony</span> · Analiza ryzyka</p>
-        <h1>Czy znasz swoje ryzyko?</h1>
+        <h1 data-question="Czy znasz swoje ryzyko?">Czy znasz swoje ryzyko?</h1>
         <p class="lead">
-          Które czynniki z Twojego trybu życia, pracy i historii rodzinnej zwiększają
-          ryzyko nowotworu, zawału i udaru? Sprawdzisz to bez procentów: dostajesz
-          listę tego, co dotyczy Ciebie, i pierwszy krok do zmiany.
+          Co w Twoim trybie życia, pracy i historii rodzinnej zwiększa ryzyko?<br>
+          Sprawdzisz to w 3 minuty, bez procentów i bez straszenia.<br>
+          Dostaniesz listę tego, co dotyczy właśnie Ciebie, i jeden pierwszy krok.
         </p>
         <div class="head-actions">
           <button class="risk-drawer-btn" type="button" data-drawer-open="prep-drawer" aria-controls="prep-drawer" aria-expanded="false">Przygotuj</button>
@@ -87,7 +87,7 @@
           <div class="field">
             <label for="first-name">Imię</label>
             <input id="first-name" name="firstName" type="text" maxlength="40" autocomplete="given-name" placeholder="np. Marek" required>
-            <span class="hint">Pojawi się w podsumowaniu i na wydruku PDF.</span>
+            <span class="hint">Dzięki niemu plan zwróci się do Ciebie po imieniu.</span>
           </div>
           <div class="field">
             <span class="field-label">Płeć</span>
@@ -401,6 +401,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=230"></script>
+<script src="app.js?v=232"></script>
 </body>
 </html>

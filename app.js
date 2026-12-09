@@ -178,6 +178,15 @@
 
   let store = loadStore();
 
+  /* Imię na wejściu do modułu: tytuł zaczyna się od klienta, nie od formularza. */
+  function paintModuleName() {
+    const first = String((store && store.data && store.data.name) || "").trim().split(/\s+/)[0];
+    $$("h1[data-question]").forEach((h) => {
+      const q = h.dataset.question;
+      h.textContent = first ? `${first}, ${q.charAt(0).toLowerCase()}${q.slice(1)}` : q;
+    });
+  }
+
   /* ---------- Płeć klienta do odmiany zwrotów ---------- */
 
   /* Imiona męskie zakończone na -a, których nie traktujemy jak żeńskich. */
@@ -453,6 +462,8 @@
 
     const done = doneCount();
 
+    paintModuleName();
+
     /* Skrót do planu w nagłówku pojawia się dopiero po czwartym kroku:
        wcześniej nie ma czego pokazać. */
     const planLink = $("#topbar-plan");
@@ -461,15 +472,19 @@
     const fill = $("#progress-fill");
     if (fill) fill.style.width = (done / 4) * 100 + "%";
     const pct = $("#progress-pct");
-    if (pct) pct.textContent = done === 0 ? "0 z 4 modułów" : `${done} z 4 modułów`;
+    if (pct) {
+      pct.textContent = done === 0
+        ? "Zaczynamy od pierwszego kroku"
+        : `${done} z 4 kroków za Tobą`;
+    }
     const eta = $("#progress-eta");
     if (eta) {
       eta.textContent = [
-        "około 15 do 20 minut",
+        "około 15 minut do planu",
         "zostało około 10 minut",
         "zostało około 6 minut",
-        "zostały około 3 do 5 minut",
-        "wszystko gotowe",
+        "zostało 3 do 5 minut",
+        "plan gotowy",
       ][done];
     }
 
@@ -1679,7 +1694,7 @@
       if (lumpMode) {
         if (num(lumpTotal.value) <= 0) {
           msg.hidden = false;
-          msg.textContent = "Wpisz kwotę łączną miesięcznych wydatków.";
+          msg.textContent = "Policzymy od razu, gdy wpiszesz jedną kwotę miesięcznych wydatków.";
           if (lumpTotal) lumpTotal.focus();
           return;
         }
@@ -2146,7 +2161,7 @@
         if (!years || !expenses) {
           delete last[id];
           $("[data-gap]", sc).textContent = "do policzenia";
-          $("[data-msg]", sc).textContent = "Wpisz wydatki i okres, aby zobaczyć wynik.";
+          $("[data-msg]", sc).textContent = "Dwie liczby wystarczą, żeby zobaczyć wynik: wydatki i okres.";
           $("[data-bar]", sc).style.width = "0";
           $("[data-cov]", sc).textContent = "";
           $(".gap-box", sc).classList.remove("small", "ok");
@@ -2372,7 +2387,7 @@
       }
       if (num(exp.value) <= 0) {
         msg.hidden = false;
-        msg.textContent = "Wpisz miesięczne wydatki, aby policzyć ochronę.";
+        msg.textContent = "Policzymy ochronę, gdy wpiszesz miesięczne wydatki. To jedyna liczba, której potrzebujemy.";
         exp.focus();
         return;
       }
@@ -2380,7 +2395,7 @@
       const hasPeriod = active.some((sc) => num($("#y-" + sc.dataset.scenario).value) > 0);
       if (!hasPeriod) {
         msg.hidden = false;
-        msg.textContent = "Podaj liczbę lat ochrony w co najmniej jednej sytuacji.";
+        msg.textContent = "Wystarczy jeden okres ochrony, żeby zobaczyć wynik.";
         return;
       }
       if ([exp, sav, loan].some((el) => num(el.value) > 10000000)) {

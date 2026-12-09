@@ -39,8 +39,8 @@
     <a class="topbar-plan" href="modul-4-zdolnosc.html#plan" id="topbar-plan" hidden>Zobacz Twój plan →</a>
     <div class="topbar-progress" aria-label="Twój postęp">
       <div class="track" id="progress-track" role="progressbar" aria-label="Ukończone moduły" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="progress-fill"></i></div>
-      <span class="pct" id="progress-pct" aria-live="polite">0 z 4 modułów</span>
-      <span class="eta" id="progress-eta">około 15 do 20 minut</span>
+      <span class="pct" id="progress-pct" aria-live="polite">Zaczynamy od pierwszego kroku</span>
+      <span class="eta" id="progress-eta">około 15 minut do planu</span>
     </div>
     <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false" aria-label="Włącz tryb ciemny" title="Włącz tryb ciemny">
       <span class="tt-icon" aria-hidden="true">☾</span><span class="tt-text">Tryb ciemny</span>
@@ -56,10 +56,11 @@
           <div class="module-topline">
             <p class="eyebrow module-eyebrow"><span>Moduł 3 z 4</span><span class="module-done" hidden>✓ ukończony</span> · Analiza ochrony</p>
           </div>
-          <h1>Czy wiesz, na jak długo wystarczy Twoja ochrona?</h1>
+          <h1 data-question="Czy wiesz, na jak długo wystarczy Twoja ochrona?">Czy wiesz, na jak długo wystarczy Twoja ochrona?</h1>
           <p class="lead">
-            Porównamy Twoje miesięczne potrzeby z tym, co już masz.<br>Zobaczysz, ile
-            brakuje w trzech sytuacjach: poważnej choroby, inwalidztwa i śmierci.
+            Co by się stało, gdyby dochód zniknął na rok?<br>
+            Sprawdzisz to w 3 minuty, w trzech sytuacjach: choroba, inwalidztwo i śmierć.<br>
+            Którą najtrudniej Ci sobie wyobrazić? Zacznij od niej.
           </p>
           <div class="head-actions">
             <button class="risk-drawer-btn" type="button" data-drawer-open="prep-drawer" aria-controls="prep-drawer" aria-expanded="false">Przygotuj</button>
@@ -331,7 +332,7 @@
           <button class="risk-drawer-close" type="button" data-drawer-close aria-label="Zamknij: Co z tego zyskasz?">×</button>
         </div>
         <h2 id="gain-drawer-title">Co z tego zyskasz?</h2>
-        <p class="risk-drawer-lead">Konkretną kwotę, a nie ogólniki. Dla każdej z trzech sytuacji zobaczysz, ile brakuje do pełnej ochrony i jak długo wystarczą Twoje obecne zabezpieczenia.</p>
+        <p class="risk-drawer-lead">W 3 minuty zobaczysz, ile brakuje w każdej z trzech sytuacji. Dowiesz się, na jak długo wystarczą Twoje obecne zabezpieczenia. Wyjdziesz z jedną kwotą, którą możesz sprawdzić u doradcy.</p>
       </aside>
 
       <div class="risk-drawer-backdrop" data-drawer-backdrop hidden></div>
@@ -368,6 +369,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=230"></script>
+<script src="app.js?v=232"></script>
 </body>
 </html>
