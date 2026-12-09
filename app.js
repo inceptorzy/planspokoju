@@ -1774,7 +1774,26 @@
         btn.innerHTML = `<b>Scenariusz ${index + 1}</b>` +
           [illLine, invLine, deathLine].map((line) => `<span>${line}</span>`).join("");
         btn.addEventListener("click", () => switchVariant(index));
-        variantTabs.appendChild(btn);
+
+        /* Scenariusze dodane przez klienta dostają krzyżyk. Pierwszego nie
+           usuwamy nigdy, więc przynajmniej jeden scenariusz zostaje. */
+        const wrap = document.createElement("div");
+        wrap.className = "variant-tab-wrap" + (index > 0 ? " has-remove" : "");
+        wrap.appendChild(btn);
+        if (index > 0) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "variant-remove";
+          remove.setAttribute("aria-label", `Usuń scenariusz ${index + 1}`);
+          remove.title = `Usuń scenariusz ${index + 1}`;
+          remove.textContent = "×";
+          remove.addEventListener("click", (event) => {
+            event.stopPropagation();
+            removeVariant(index);
+          });
+          wrap.appendChild(remove);
+        }
+        variantTabs.appendChild(wrap);
       });
       /* Dodanie kolejnego zestawu lat ma sens także po policzeniu wyniku:
          klient porównuje krótszą ochronę z dłuższą, nie tracąc wyniku. */
@@ -1789,6 +1808,27 @@
             ? "Każdy scenariusz ma własny zakres i własne lata. Przełączaj je, żeby porównać plan tylko dla siebie z planem obejmującym bliskich."
             : "Dodaj drugi scenariusz, żeby porównać plan tylko dla siebie z planem, który obejmuje też bliskich.";
       }
+    }
+
+    /* Usuwamy tylko scenariusze dodane przez klienta. Numeracja idzie od 1,
+       więc indeks 0 zostaje na zawsze jako scenariusz bazowy. */
+    function removeVariant(index) {
+      if (index <= 0 || index >= variants.length) return;
+      saveActiveYears();
+      variants.splice(index, 1);
+      if (activeVariant > index) activeVariant -= 1;
+      else if (activeVariant === index) activeVariant = Math.max(0, index - 1);
+      if (activeVariant >= variants.length) activeVariant = variants.length - 1;
+      applyVariantYears(variants[activeVariant].years);
+      applyVariantScope(variants[activeVariant].scope);
+      renderVariantTabs();
+      setLock();
+      if (shown) {
+        scenarios.forEach((sc) => sc.classList.toggle("is-calc", isOn(sc.dataset.scenario)));
+        syncResultView();
+      }
+      const tabs = variantTabs && variantTabs.querySelectorAll(".variant-tab");
+      if (tabs && tabs[activeVariant]) tabs[activeVariant].focus({ preventScroll: true });
     }
 
     function switchVariant(index) {
