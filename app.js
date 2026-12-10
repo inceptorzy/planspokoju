@@ -4271,8 +4271,12 @@
           intro.hidden = true;
           boardWrap.hidden = false;
           document.body.classList.remove("intro-open");
-          /* Plansza czeka, aż klient poda imię. */
-          if (askNameBeforeBoard()) return;
+          /* Imię potwierdzamy zawsze przed planszą: pole ma być widoczne
+             także wtedy, gdy imię zapisano wcześniej. */
+          if (nameField) {
+            openNameBubble();
+            return;
+          }
           const first = boardWrap.querySelector("[data-pick]");
           if (first) first.focus({ preventScroll: true });
         }, 380);
@@ -4312,7 +4316,10 @@
         if (nameScrim) nameScrim.classList.add("is-open");
         document.body.classList.add("name-open");
         window.setTimeout(() => {
-          if (nameField) nameField.focus({ preventScroll: true });
+          if (!nameField) return;
+          nameField.focus({ preventScroll: true });
+          /* Zapisane imię jest zaznaczone: jedno słowo je zastępuje. */
+          if (nameField.value) nameField.select();
         }, 140);
       };
       const closeNameBubble = () => {
