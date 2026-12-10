@@ -2072,8 +2072,10 @@ body.welcome-open .foot { display: none; }
 .welcome-how[open] > summary::after { content: "▾"; }
 .welcome-how > summary:hover { border-color: var(--navy); color: var(--text-navy); }
 .welcome-how > summary:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+/* Instrukcja ma się mieścić w dwóch wierszach na szerokim ekranie,
+   dlatego dostaje szerokość nagłówka, a nie wąską kolumnę tekstu. */
 .welcome-how > p {
-  margin: 10px auto 0; max-width: 54ch;
+  margin: 10px auto 0; max-width: min(100%, 860px);
   font-size: 13.5px; color: var(--ink-soft);
 }
 
