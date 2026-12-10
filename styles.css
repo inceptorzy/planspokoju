@@ -4604,12 +4604,6 @@ html.drawer-open { overflow: hidden; }
 }
 .intro-copy .intro-author { margin-top: 10px; font-size: 10.5px; color: rgba(255, 255, 255, .55); }
 .intro-copy .intro-author span { font-size: 1.05em; color: rgba(245, 166, 35, .85); }
-.intro-name-why {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: #3d5a73;
-}
 
 @media (min-width: 1021px) {
   .welcome-intro.has-quick { grid-template-areas: "copy quick" "actions quick"; }
