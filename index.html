@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
 <meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=211">
+<link rel="stylesheet" href="styles.css?v=212">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -134,7 +134,7 @@
             <summary>Co to oznacza</summary>
             <p class="quick-lead">
               Choroba to często długie miesiące bez dochodu. Sprawdź, jakiej sumy
-              pieniędzy na wydatki potrzebujesz przez okres dwóch lat i ile z tego
+              pieniędzy na wydatki potrzebujesz przez wybrany okres i ile z tego
               pokrywa Twoje zabezpieczenie z tytułu poważnego zachorowania.
             </p>
           </details>
@@ -153,7 +153,12 @@
               <label for="quick-sav">Oszczędności</label>
               <input id="quick-sav" inputmode="decimal" autocomplete="off" placeholder="np. 20 000">
             </div>
+            <div class="field quick-period">
+              <label for="quick-months">Okres bez pracy (w miesiącach)</label>
+              <input id="quick-months" inputmode="numeric" autocomplete="off" value="24" aria-describedby="quick-months-note">
+            </div>
           </div>
+          <p class="quick-period-note" id="quick-months-note">Domyślnie liczymy 24 miesiące. Zmień tę liczbę, jeśli choroba ma trwać krócej lub dłużej.</p>
           <details class="quick-toggle">
             <summary>Czym jest zabezpieczenie</summary>
             <p class="quick-fields-note" id="quick-fields-note">
@@ -422,6 +427,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=245"></script>
+<script src="app.js?v=246"></script>
 </body>
 </html>

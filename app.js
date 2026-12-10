@@ -123,15 +123,20 @@
 
   /* ---------- Szybki wynik na stronie głównej ---------- */
 
-  /* Trzy liczby i jedno kliknięcie. Liczymy dwa lata bez dochodu, tak jak
-     domyślny scenariusz poważnego zachorowania w module 3. */
-  const QUICK_YEARS = 2;
+  /* Trzy liczby i jedno kliknięcie. Domyślnie liczymy 24 miesiące bez dochodu,
+     tak jak domyślny scenariusz poważnego zachorowania w module 3. Klient może
+     zmienić ten okres, bo choroba trwa różnie. */
+  const QUICK_MONTHS = 24;
+  const QUICK_MONTHS_MAX = 120;
 
-  function quickNumbers(expenses, coverage, savings) {
-    const need = expenses * 12 * QUICK_YEARS;
+  function quickNumbers(expenses, coverage, savings, months = QUICK_MONTHS) {
+    const need = expenses * months;
     const gap = Math.max(0, need - Math.min(savings, need) - coverage);
-    return { need, gap, yearsOfExpenses: expenses > 0 ? gap / (expenses * 12) : 0 };
+    return { need, gap, months, yearsOfExpenses: expenses > 0 ? gap / (expenses * 12) : 0 };
   }
+
+  /* „24 miesiące”, „1 miesiąc”, „5 miesięcy”: odmiana po liczbie. */
+  const monthsText = (months) => `${months} ${plural(months, "miesiąc", "miesiące", "miesięcy")}`;
 
   const decimal = (value) => String(value.toFixed(1)).replace(".", ",");
 
@@ -4509,6 +4514,7 @@
     const expEl = $("#quick-exp");
     const covEl = $("#quick-cover");
     const savEl = $("#quick-sav");
+    const monthsEl = $("#quick-months");
     const msg = $("#quick-msg");
     const out = $("#quick-out");
     const big = $("#quick-big");
@@ -4525,6 +4531,15 @@
       if (saved.expenses) expEl.value = inputMoney(saved.expenses);
       if (saved.coverage) covEl.value = inputMoney(saved.coverage);
       if (saved.savings) savEl.value = inputMoney(saved.savings);
+    }
+    if (monthsEl && saved && saved.months) monthsEl.value = String(saved.months);
+
+    /* Okres z pola, zaokrąglony do pełnych miesięcy. Puste pole albo zero
+       wracają do domyślnych 24 miesięcy: bez okresu nie ma wyniku. */
+    function pickedMonths() {
+      const value = Math.round(num(monthsEl ? monthsEl.value : ""));
+      if (!isFinite(value) || value < 1) return QUICK_MONTHS;
+      return Math.min(value, QUICK_MONTHS_MAX);
     }
 
     /* „Nie mam” i „Nie pamiętam” to najczęstsze odpowiedzi na pytanie o sumę
@@ -4589,11 +4604,27 @@
         const savings = num(savEl.value);
         const counted = savingsChoice !== "keep";
         const coverage = coverChoice ? 0 : num(covEl.value);
-        paintResult(quickNumbers(num(expEl.value), coverage, counted ? savings : 0), true, savings, counted);
+        paintResult(quickNumbers(num(expEl.value), coverage, counted ? savings : 0, pickedMonths()), true, savings, counted);
       });
     }
 
     paintSavingsChoice();
+
+    /* Okres stoi przy wyniku także po policzeniu, bo od niego zależy kwota.
+       Nowa liczba przelicza wynik od razu, bez drugiego kliknięcia. */
+    if (monthsEl) {
+      monthsEl.addEventListener("input", () => {
+        if (out.hidden) return;
+        const savings = num(savEl.value);
+        const counted = savingsChoice !== "keep";
+        const coverage = coverChoice ? 0 : num(covEl.value);
+        paintResult(quickNumbers(num(expEl.value), coverage, counted ? savings : 0, pickedMonths()), false, savings, counted);
+        if (savBox) savBox.hidden = !(savings > 0);
+      });
+      monthsEl.addEventListener("blur", () => {
+        monthsEl.value = String(pickedMonths());
+      });
+    }
 
     function paintResult(result, animate, savings = 0, counted = true) {
       out.hidden = false;
@@ -4601,22 +4632,24 @@
       else big.textContent = money(result.gap);
       if (sentence) {
         /* Druga myśl idzie w osobnym wierszu: pod dużą kwotą jedna ciągła
-           linijka tekstu była nieczytelna. */
+           linijka tekstu była nieczytelna. Okres bierzemy z wyniku, bo klient
+           może go zmienić i wtedy zdanie musi mówić o jego liczbie miesięcy. */
+        const period = monthsText(result.months || QUICK_MONTHS);
         const lines = result.gap > 0
           ? (coverChoice === "none"
-            ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", savings > 0
+            ? [`Tyle brakuje, żeby przez ${period} bez pracy pokryć Twoje wydatki.`, savings > 0
               ? (counted
                 ? `Jeśli nie masz zabezpieczenia, to przy oszczędnościach ${money(savings)} brakuje jeszcze ${money(result.gap)}.`
                 : `Jeśli nie masz zabezpieczenia, a oszczędności zostają na swoim miejscu, brakuje ${money(result.gap)}.`)
               : "Jeśli nie masz zabezpieczenia i oszczędności, kto pokryje Twoje wydatki przez ten okres?"]
             : coverChoice === "unknown"
-              ? ["Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki.", "Sprawdź sumę z polisy na poważne zachorowanie i przelicz, na jak długo wystarczy."]
+              ? [`Tyle brakuje, żeby przez ${period} bez pracy pokryć Twoje wydatki.`, "Sprawdź sumę z polisy na poważne zachorowanie i przelicz, na jak długo wystarczy."]
               : [counted
-                ? "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz."
-                : "Tyle brakuje, żeby przez dwa lata bez pracy pokryć Twoje wydatki, bez ruszania oszczędności."])
+                ? `Tyle brakuje, żeby przez ${period} bez pracy pokryć Twoje wydatki, po odjęciu oszczędności i tego, co już masz.`
+                : `Tyle brakuje, żeby przez ${period} bez pracy pokryć Twoje wydatki, bez ruszania oszczędności.`])
           : [counted
-            ? "Twoje oszczędności i zabezpieczenie z poważnego zachorowania pokrywają dwa lata wydatków."
-            : "Twoje zabezpieczenie pokrywa dwa lata wydatków, a oszczędności zostają na swoim miejscu.", "To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje."];
+            ? `Twoje oszczędności i zabezpieczenie z poważnego zachorowania pokrywają ${period} wydatków.`
+            : `Twoje zabezpieczenie pokrywa ${period} wydatków, a oszczędności zostają na swoim miejscu.`, "To dobra wiadomość, sprawdź jeszcze pozostałe sytuacje."];
         sentence.innerHTML = lines.join("<br>");
       }
       if (note) {
@@ -4649,7 +4682,9 @@
       }
 
       const counted = savingsChoice !== "keep";
-      const result = quickNumbers(expenses, coverage, counted ? savings : 0);
+      const months = pickedMonths();
+      if (monthsEl) monthsEl.value = String(months);
+      const result = quickNumbers(expenses, coverage, counted ? savings : 0, months);
       paintResult(result, true, savings, counted);
       if (savBox) savBox.hidden = !(savings > 0);
       /* Pierwszy ekran po policzeniu zostawia tylko wynik: pola z kwotami,
@@ -4662,7 +4697,7 @@
       if (introNext && form.closest("#welcome-intro")) introNext.hidden = false;
       /* Bez automatycznego przejścia: po policzeniu luki klient czyta wynik
          i sam decyduje, kiedy przejść dalej („Dalej” albo link w wyniku). */
-      saveData({ quick: { expenses, coverage, savings, savingsChoice, coverChoice, gap: Math.round(result.gap) } });
+      saveData({ quick: { expenses, coverage, savings, savingsChoice, coverChoice, months, gap: Math.round(result.gap) } });
       track("quick_result", { gap: Math.round(result.gap) });
       out.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
@@ -4687,7 +4722,7 @@
       const coverage = coverChoice ? 0 : (saved.coverage || 0);
       const savings = saved.savings || 0;
       const counted = savingsChoice !== "keep";
-      paintResult(quickNumbers(saved.expenses, coverage, counted ? savings : 0), false, savings, counted);
+      paintResult(quickNumbers(saved.expenses, coverage, counted ? savings : 0, saved.months || QUICK_MONTHS), false, savings, counted);
       if (savBox) savBox.hidden = !(savings > 0);
     }
 
