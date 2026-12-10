@@ -1504,6 +1504,44 @@ body.risk-result #risk-result { margin-top: 0; }
 .cost-block { margin-top: 46px; }
 .cost-block h2 { font-size: 28px; line-height: 1.18; max-width: 30ch; }
 
+/* Moduł dodatkowy: cztery sekcje zamiast jednego długiego ciągu. Zakładki
+   u góry pokazują jedną sekcję naraz, więc strona jest krótka. Bez JavaScriptu
+   widoczne są wszystkie sekcje jedna po drugiej. */
+.cost-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 38px; }
+.cost-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 9px 15px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-navy);
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.cost-tab span { font-size: 11px; font-weight: 700; color: var(--teal-dark); }
+.cost-tab:hover { border-color: var(--teal); }
+.cost-tab:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.cost-tab[aria-current="true"] {
+  color: #fff;
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.cost-tab[aria-current="true"] span { color: #f3dfb4; }
+.panel-head { margin-top: 34px; }
+.panel-head h2 { font-size: 28px; line-height: 1.18; max-width: 34ch; }
+.panel-head p { margin-top: 8px; max-width: 66ch; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.cost-panel .acc-block:first-of-type { margin-top: 18px; }
+/* Górny pasek jest przyklejony, więc zakładki i sekcje zatrzymują się pod nim. */
+.cost-tabs, .cost-panel { scroll-margin-top: 96px; }
+@media (max-width: 480px) { .cost-tabs, .cost-panel { scroll-margin-top: 110px; } }
+@media (max-width: 640px) {
+  .panel-head h2 { font-size: 22px; }
+  .cost-tab { padding: 8px 12px; font-size: 12.5px; }
+}
+
 /* ---------- Moduł dodatkowy: rozwijane sekcje (FAQ) ---------- */
 
 .acc-block { margin-top: 14px; }

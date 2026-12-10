@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Koszty leczenia: czy wiesz, ile może kosztować poważne zachorowanie | Plan spokoju</title>
 <meta name="description" content="Choroba to nie tylko pytanie o zdrowie, ale też rachunek. Zobacz, co obejmuje ochrona kosztów leczenia, ile kosztuje miesięcznie i jak wygląda leczenie za granicą.">
-<link rel="stylesheet" href="styles.css?v=213">
+<link rel="stylesheet" href="styles.css?v=217">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -119,6 +119,19 @@
           Jeśli na któreś z tych pytań nie masz gotowej odpowiedzi, ten moduł jest właśnie o tym.
         </p>
       </section>
+
+      <nav class="cost-tabs" aria-label="Sekcje modułu">
+        <a class="cost-tab" href="#panel-ochrona" aria-controls="panel-ochrona" aria-current="true"><span>1</span> Co obejmuje ochrona</a>
+        <a class="cost-tab" href="#panel-jak" aria-controls="panel-jak"><span>2</span> Jak to działa</a>
+        <a class="cost-tab" href="#panel-decyzja" aria-controls="panel-decyzja"><span>3</span> Zanim podejmiesz decyzję</a>
+        <a class="cost-tab" href="#panel-cena" aria-controls="panel-cena"><span>4</span> Ile to kosztuje</a>
+      </nav>
+
+      <div class="cost-panel" id="panel-ochrona">
+      <div class="panel-head">
+        <h2>Co obejmuje ochrona</h2>
+        <p>Zakres, limity i przykłady szpitali. Rozwiń tylko to, co Cię interesuje.</p>
+      </div>
 
       <section class="cost-block acc-block">
         <details class="acc">
@@ -295,6 +308,14 @@
         </details>
       </section>
 
+      </div>
+
+      <div class="cost-panel" id="panel-jak">
+      <div class="panel-head">
+        <h2>Jak to działa</h2>
+        <p>Ścieżka od zgłoszenia do leczenia i placówki, do których trafiają klienci z Polski.</p>
+      </div>
+
       <section class="cost-block acc-block">
         <details class="acc">
           <summary>
@@ -383,6 +404,14 @@
       </section>
 
 
+      </div>
+
+      <div class="cost-panel" id="panel-decyzja">
+      <div class="panel-head">
+        <h2>Zanim podejmiesz decyzję</h2>
+        <p>Oświadczenie o zdrowiu i rzeczy, które warto znać przed podpisaniem umowy.</p>
+      </div>
+
       <section class="cost-block acc-block">
         <details class="acc">
           <summary>
@@ -463,8 +492,15 @@
                 </div>
         </details>
 </section>
+      </div>
+
+      <div class="cost-panel" id="panel-cena">
+      <div class="panel-head">
+        <h2>Ile to kosztuje</h2>
+        <p>Składka dla Twojego wieku i wybór osób, które chcesz objąć planem.</p>
+      </div>
+
       <section class="cost-block">
-        <p class="eyebrow" style="color:var(--teal-dark)">Ile to kosztuje</p>
         <h2>Składka zależy tylko od wieku.</h2>
         <p class="lead" style="margin-top:8px">
           Wpisz wiek, a pokażemy składkę dla Twojego przedziału. Jeśli chcesz zobaczyć
@@ -564,6 +600,7 @@
           <p class="hint" id="family-note"></p>
         </div>
       </section>
+      </div>
 
         <p class="hint" style="margin-top:16px">
           Ten moduł jest materiałem edukacyjnym. Nie jest ofertą ani rekomendacją.
@@ -624,6 +661,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=246"></script>
+<script src="app.js?v=248"></script>
 </body>
 </html>

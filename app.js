@@ -3727,6 +3727,46 @@
     return band ? band[2] : null;
   };
 
+  /* Moduł dodatkowy: cztery zakładki zamiast jednego długiego ciągu.
+     Jedna sekcja widoczna naraz, więc strona jest krótka. */
+  function initCostTabs() {
+    const nav = document.querySelector(".cost-tabs");
+    if (!nav) return;
+    const tabs = Array.from(nav.querySelectorAll(".cost-tab"));
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls"))).filter(Boolean);
+    if (!panels.length) return;
+
+    function show(id, scroll) {
+      tabs.forEach((tab) => {
+        if (tab.getAttribute("aria-controls") === id) tab.setAttribute("aria-current", "true");
+        else tab.removeAttribute("aria-current");
+      });
+      panels.forEach((panel) => { panel.hidden = panel.id !== id; });
+      if (scroll) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+      try { history.replaceState(null, "", "#" + id); } catch (e) { /* plik lokalny */ }
+    }
+
+    function panelOf(el) {
+      const panel = el && el.closest ? el.closest(".cost-panel") : null;
+      return panel ? panel.id : null;
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", (event) => {
+        event.preventDefault();
+        show(tab.getAttribute("aria-controls"), true);
+      });
+    });
+
+    /* Kotwica z innej strony, na przykład #plan-pick, otwiera swoją sekcję. */
+    const panelFromHash = () => panelOf(location.hash ? document.getElementById(location.hash.slice(1)) : null);
+    show(panelFromHash() || panels[0].id, false);
+    window.addEventListener("hashchange", () => {
+      const id = panelFromHash();
+      if (id) show(id, false);
+    });
+  }
+
   function initCost() {
     const ageEl = $("#cost-age");
     if (!ageEl) return;
@@ -5108,6 +5148,7 @@
     if (page === "gap") initGap();
     if (page === "gap") initRiskDrawer();
     if (page === "capacity") initCapacity();
+    if (page === "cost") initCostTabs();
     if (page === "cost") initCost();
     if (page === "cost") initFamilyPlan();
     initExtraPlanSummary();
