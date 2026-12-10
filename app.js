@@ -432,13 +432,15 @@
   function paintChrome() {
     const current = PAGE_NUM[document.body.dataset.page] || 0;
 
-    /* Pytanie o dwa lata bez pracy stoi na pierwszym ekranie, więc zaczyna się
-       od imienia: klient od razu widzi, że to rozmowa o nim. */
+    /* Pytanie o długą chorobę stoi na pierwszym ekranie, więc zaczyna się
+       od imienia: klient od razu widzi, że to rozmowa o nim. Czas trwania
+       podajemy szeroko (wiele miesięcy lub kilka lat), żeby pytanie nie
+       zamykało się na jednym scenariuszu z modułu 3. */
     const quickTitle = $("#quick-title");
     if (quickTitle) {
       const first = String((store.data.name || "")).trim().split(/\s+/)[0];
-      const question = "Gdyby choroba wyłączyła Cię z pracy na dwa lata, ile brakuje Ci do spokoju?";
-      const named = "gdyby choroba wyłączyła Cię z pracy na dwa lata, ile brakuje Ci do spokoju?";
+      const question = "Gdyby choroba wyłączyła Cię z pracy na wiele miesięcy lub kilka lat, ile pieniędzy brakuje Ci do spokoju?";
+      const named = "gdyby choroba wyłączyła Cię z pracy na wiele miesięcy lub kilka lat, ile pieniędzy brakuje Ci do spokoju?";
       quickTitle.textContent = first ? `${first}, ${named}` : question;
     }
 
