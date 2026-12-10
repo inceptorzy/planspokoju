@@ -4259,6 +4259,14 @@
         intro.classList.add("has-quick");
       }
 
+      /* Imię pytamy dopiero przed planszą priorytetów: pierwszy ekran mówi
+         o problemie i liczy wynik, a pytanie o imię pojawia się potem. */
+      const askNameBeforeBoard = () => {
+        if (!nameField || nameField.value.trim()) return false;
+        openNameBubble();
+        return true;
+      };
+
       const leaveIntro = () => {
         if (intro.hidden || intro.classList.contains("is-out")) return;
         intro.classList.add("is-out");
@@ -4266,6 +4274,8 @@
           intro.hidden = true;
           boardWrap.hidden = false;
           document.body.classList.remove("intro-open");
+          /* Plansza czeka, aż klient poda imię. */
+          if (askNameBeforeBoard()) return;
           const first = boardWrap.querySelector("[data-pick]");
           if (first) first.focus({ preventScroll: true });
         }, 380);
@@ -4279,6 +4289,11 @@
       const nameBlock = $("#intro-name-block");
       const nameScrim = $("#intro-name-scrim");
       const nameSaveBtn = $("#intro-name-save");
+      /* Chmurka z imieniem wisi poza ekranem startowym: po przejściu dalej
+         intro jest ukryte, a pytanie ma zostać nad planszą priorytetów. */
+      if (nameScrim && nameScrim.parentElement !== document.body) document.body.appendChild(nameScrim);
+      if (nameBlock && nameBlock.parentElement !== document.body) document.body.appendChild(nameBlock);
+
       if (nameField && store.data.name && !nameField.value) nameField.value = store.data.name;
       const saveName = () => {
         const value = nameField ? nameField.value.trim() : "";
@@ -4314,6 +4329,11 @@
       const trySaveName = () => {
         if (saveName()) {
           closeNameBubble();
+          /* Po imieniu klient wraca wprost do pierwszej sprawy. */
+          if (boardWrap && !boardWrap.hidden) {
+            const first = boardWrap.querySelector("[data-pick]");
+            if (first) first.focus({ preventScroll: true });
+          }
           return true;
         }
         if (nameWrap) nameWrap.classList.add("is-missing");
@@ -4340,20 +4360,9 @@
         if (event.key !== "Escape" || !nameBlock || !nameBlock.classList.contains("is-open")) return;
         trySaveName();
       });
-      /* Bez zapisanego imienia chmurka wita jako pierwsza. */
-      if (nameField && !nameField.value.trim()) openNameBubble();
-
       /* Priorytety są za hasłem niezależnie od tego, czy bramę otwierano
          wcześniej: to pierwszy ekran z treścią planu. */
-      introNext.onclick = () => {
-        if (nameField && !saveName()) {
-          if (nameWrap) nameWrap.classList.add("is-missing");
-          if (nameHint) nameHint.hidden = false;
-          openNameBubble();
-          return;
-        }
-        gateThen(leaveIntro, { force: true });
-      };
+      introNext.onclick = () => gateThen(leaveIntro, { force: true });
       introAdvance = leaveIntro;
 
       /* Wejście z adresem #priorytety („Zacznij od początku” w module 4)
@@ -4364,6 +4373,7 @@
           boardWrap.hidden = false;
           document.body.classList.remove("intro-open");
           history.replaceState(null, "", location.pathname);
+          if (askNameBeforeBoard()) return;
           const first = boardWrap.querySelector("[data-pick]");
           if (first) first.focus({ preventScroll: true });
         });

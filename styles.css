@@ -2287,7 +2287,9 @@ body.welcome-open .foot { display: none; }
 
 @media (max-width: 980px) {
   .welcome-board { grid-template-columns: 1fr; }
-  .welcome-rank { position: static; }
+  /* Karta bez przyklejenia, ale z pozycją: poświata ma się liczyć od karty.
+     Przy position: static wychodziła poza stronę i dawała przewijanie w bok. */
+  .welcome-rank { position: relative; }
 }
 
 @media (max-width: 560px) {
@@ -4617,6 +4619,12 @@ html.drawer-open { overflow: hidden; }
 /* Chmurka z imieniem rozmywa całą lewą kolumnę, razem z nowym nagłówkiem. */
 body.name-open .intro-copy { filter: blur(7px); opacity: .45; }
 body.name-open .intro-copy .intro-quote { filter: none; opacity: 1; }
+/* Imię pytamy przed planszą priorytetów: plansza czeka rozmyta pod chmurką. */
+body.name-open #welcome-board-wrap {
+  filter: blur(7px);
+  opacity: .5;
+  transition: filter .4s ease, opacity .4s ease;
+}
 
 /* Skutek pod pytaniem kafelka: widoczny bez najechania, żeby problem był
    czytelny od razu, a nie dopiero w podglądzie. */
