@@ -3736,13 +3736,32 @@
     const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls"))).filter(Boolean);
     if (!panels.length) return;
 
+    /* Górny pasek jest przyklejony i ma zmienną wysokość, bo siedzi w nim
+       pasek priorytetów. Mierzymy go, żeby zakładki nie chowały się pod nim. */
+    function headerHeight() {
+      const topbar = document.querySelector(".topbar");
+      return topbar ? topbar.offsetHeight : 0;
+    }
+    function syncHeaderHeight() {
+      document.documentElement.style.setProperty("--header-h", headerHeight() + "px");
+    }
+    syncHeaderHeight();
+    window.addEventListener("resize", syncHeaderHeight);
+
     function show(id, scroll) {
+      syncHeaderHeight();
       tabs.forEach((tab) => {
         if (tab.getAttribute("aria-controls") === id) tab.setAttribute("aria-current", "true");
         else tab.removeAttribute("aria-current");
       });
       panels.forEach((panel) => { panel.hidden = panel.id !== id; });
-      if (scroll) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (scroll) {
+        const gap = 14;
+        const top = nav.getBoundingClientRect().top;
+        if (top < headerHeight() + gap) {
+          window.scrollTo({ top: top + window.scrollY - headerHeight() - gap, behavior: "smooth" });
+        }
+      }
       try { history.replaceState(null, "", "#" + id); } catch (e) { /* plik lokalny */ }
     }
 
