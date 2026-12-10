@@ -437,16 +437,13 @@
   function paintChrome() {
     const current = PAGE_NUM[document.body.dataset.page] || 0;
 
-    /* Pytanie o długą chorobę stoi na pierwszym ekranie, więc zaczyna się
-       od imienia: klient od razu widzi, że to rozmowa o nim. Czas trwania
-       podajemy szeroko (wiele miesięcy lub kilka lat), żeby pytanie nie
-       zamykało się na jednym scenariuszu z modułu 3. */
+    /* Pytanie o długą chorobę stoi na pierwszym ekranie, zanim padnie imię.
+       Dlatego mówi ogólnie, bez imienia. Imię pojawia się dopiero przy
+       pytaniu o priorytety. Czas trwania podajemy szeroko (wiele miesięcy
+       lub kilka lat), żeby pytanie nie zamykało się na jednym scenariuszu. */
     const quickTitle = $("#quick-title");
     if (quickTitle) {
-      const first = String((store.data.name || "")).trim().split(/\s+/)[0];
-      const question = "Gdyby choroba wyłączyła Cię z pracy na wiele miesięcy lub kilka lat, ile pieniędzy brakuje Ci do spokoju?";
-      const named = "gdyby choroba wyłączyła Cię z pracy na wiele miesięcy lub kilka lat, ile pieniędzy brakuje Ci do spokoju?";
-      quickTitle.textContent = first ? `${first}, ${named}` : question;
+      quickTitle.textContent = "Gdyby choroba wyłączyła Cię z pracy na wiele miesięcy lub kilka lat, ile pieniędzy brakuje Ci do spokoju?";
     }
 
     /* Górny pasek pokazuje tylko, gdzie klient jest. Ukończenie modułów
