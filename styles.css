@@ -4563,3 +4563,95 @@ html.drawer-open { overflow: hidden; }
   text-transform: uppercase;
 }
 .module-eyebrow .module-done[hidden] { display: none; }
+
+/* ---------- Pierwszy ekran: problem przed rozwiązaniem ---------- */
+/* Klient ma najpierw przeczytać, co traci, gdy zabraknie wypłaty,
+   a dopiero potem zobaczyć formularz i cytat. */
+.intro-copy {
+  display: flex; flex-direction: column; gap: 14px;
+  max-width: 34rem;
+  transition: filter .4s ease, opacity .4s ease;
+}
+.intro-eyebrow { color: rgba(255, 255, 255, .84); }
+.intro-eyebrow::before { width: 22px; background: var(--gold); }
+.intro-claim {
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(30px, 3.2vw, 42px);
+  line-height: 1.14;
+  letter-spacing: -.01em;
+  color: #fff;
+}
+.intro-claim em { font-style: normal; color: var(--gold); }
+.intro-lead {
+  margin: 0;
+  max-width: 42ch;
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.5;
+  color: #d7e3f0;
+}
+/* Cytat schodzi na drugi plan: jest ozdobą, nie obietnicą. */
+.welcome-intro.has-quick .intro-copy .intro-quote {
+  margin: 4px 0 0; padding-left: 16px; max-width: 44ch;
+  align-self: start; justify-self: start;
+}
+.intro-copy .intro-line {
+  font-size: clamp(13.5px, 1.15vw, 15.5px);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, .72);
+}
+.intro-copy .intro-author { margin-top: 10px; font-size: 10.5px; color: rgba(255, 255, 255, .55); }
+.intro-copy .intro-author span { font-size: 1.05em; color: rgba(245, 166, 35, .85); }
+.intro-name-why {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #3d5a73;
+}
+
+@media (min-width: 1021px) {
+  .welcome-intro.has-quick { grid-template-areas: "copy quick" "actions quick"; }
+  .welcome-intro.has-quick .intro-copy { grid-area: copy; align-self: end; justify-self: end; }
+}
+
+/* Chmurka z imieniem rozmywa całą lewą kolumnę, razem z nowym nagłówkiem. */
+body.name-open .intro-copy { filter: blur(7px); opacity: .45; }
+body.name-open .intro-copy .intro-quote { filter: none; opacity: 1; }
+
+/* Skutek pod pytaniem kafelka: widoczny bez najechania, żeby problem był
+   czytelny od razu, a nie dopiero w podglądzie. */
+.tile-why {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.tile:hover .tile-why,
+.tile:focus-visible .tile-why { opacity: 0; }
+.tile-body .tile-why { display: none; }
+
+/* ---------- Hero: obietnica wyniku pod problemem ---------- */
+.hero h1 { max-width: 18ch; }
+.hero-deliver {
+  margin-top: 14px;
+  padding-left: 14px;
+  border-left: 3px solid var(--gold);
+  max-width: 52ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+@media (max-width: 620px) {
+  .hero h1 { max-width: none; }
+  .hero-deliver { font-size: 13px; }
+}
+
+/* Telefon: pytanie i skutek stoją obok siebie, bez pustej przestrzeni
+   w kafelku. */
+@media (max-width: 720px) {
+  .tile-q { flex: none; min-height: 0; padding: 6px 0 0; }
+  .tile-why { margin-top: 8px; }
+}

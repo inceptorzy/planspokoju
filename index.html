@@ -10,16 +10,16 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Plan spokoju">
 <meta property="og:locale" content="pl_PL">
-<meta property="og:title" content="Plan spokoju: cztery kroki do bezpieczeństwa finansowego">
-<meta property="og:description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
+<meta property="og:title" content="Plan spokoju: gdy zabraknie wypłaty, rachunki zostają">
+<meta property="og:description" content="Choroba odcina dochód, ale rachunki zostają. Policz w czterech krokach, ile miesięcy wytrzymają Twoje pieniądze i ile brakuje do roku. Bez konta.">
 <meta property="og:url" content="https://planspokoju.pl/index.html">
 <meta property="og:image" content="https://planspokoju.pl/assets/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<title>Plan spokoju: cztery kroki do bezpieczeństwa finansowego</title>
-<meta name="description" content="W czterech krótkich krokach sprawdź swoje ryzyko zdrowotne, miesięczne wydatki, poziom ochrony i dostęp do leczenia. Bez konta, bez wysyłania danych.">
-<link rel="stylesheet" href="styles.css?v=219">
+<title>Plan spokoju: gdy zabraknie wypłaty, rachunki zostają</title>
+<meta name="description" content="Choroba odcina dochód, ale rachunki zostają. Policz w czterech krokach, ile miesięcy wytrzymają Twoje pieniądze i ile brakuje do roku. Bez konta.">
+<link rel="stylesheet" href="styles.css?v=220">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -55,6 +55,7 @@
     <div class="intro-name-scrim" id="intro-name-scrim" aria-hidden="true"></div>
     <div class="intro-name-block" id="intro-name-block" aria-hidden="true">
       <p class="name-bubble-kicker">Zanim zaczniemy</p>
+      <p class="intro-name-why">Choroba odcina dochód, ale rachunki zostają. Plan pokaże, ile miesięcy wytrzymają Twoje pieniądze.</p>
       <div class="intro-name">
         <label for="intro-name">Jak masz na imię?</label>
         <input id="intro-name" name="introName" type="text" maxlength="40" autocomplete="given-name" placeholder="np. Anna">
@@ -62,14 +63,22 @@
       <p class="intro-name-hint" id="intro-name-hint" hidden>Wpisz imię, żeby plan mówił do Ciebie po imieniu.</p>
       <button class="name-bubble-save" id="intro-name-save" type="button">Zapisz imię <span aria-hidden="true">→</span></button>
     </div>
-    <figure class="intro-quote">
-      <span class="intro-rule" aria-hidden="true"></span>
-      <blockquote>
-        <p class="intro-line" data-line="1">„Niełatwo jest cieszyć się każdą chwilą szczęścia i spokoju.</p>
-        <p class="intro-line" data-line="2">Doceniamy je dopiero, gdy szczęście pryska, a spokój zmienia się w rozpacz.”</p>
-      </blockquote>
-      <figcaption class="intro-author">Erich Maria Remarque<span>Trzej towarzysze</span></figcaption>
-    </figure>
+    <div class="intro-copy">
+      <p class="eyebrow intro-eyebrow">Po co jest ta strona</p>
+      <h1 class="intro-claim">Choroba odcina dochód.<br><em>Rachunki zostają.</em></h1>
+      <p class="intro-lead">
+        Policz, na ile miesięcy wystarczą Twoje pieniądze, gdy zabraknie wypłaty,
+        i ile brakuje, żeby przetrwać rok.
+      </p>
+      <figure class="intro-quote">
+        <span class="intro-rule" aria-hidden="true"></span>
+        <blockquote>
+          <p class="intro-line" data-line="1">„Niełatwo jest cieszyć się każdą chwilą szczęścia i spokoju.</p>
+          <p class="intro-line" data-line="2">Doceniamy je dopiero, gdy szczęście pryska, a spokój zmienia się w rozpacz.”</p>
+        </blockquote>
+        <figcaption class="intro-author">Erich Maria Remarque<span>Trzej towarzysze</span></figcaption>
+      </figure>
+    </div>
     <div class="intro-quick" id="intro-quick"></div>
     <div class="intro-actions">
       <button class="btn intro-next" id="welcome-intro-next" type="button" hidden>Dalej <span aria-hidden="true">→</span></button>
@@ -199,12 +208,15 @@
 
       <div class="hero">
         <p class="eyebrow">Twój plan spokoju</p>
-        <h1>Spokój, który mieści się w <em>czterech krokach</em>. <span class="hero-h1-line">Od czego zaczniesz?</span></h1>
+        <h1>Gdy zabraknie wypłaty, <em>rachunki nie znikają</em>.</h1>
         <div class="ink-horizon" aria-hidden="true"></div>
         <p class="hero-lead">
-          Chcesz wiedzieć, ile kosztuje Twój spokój i co go chroni?<br>
-          Cztery kroki dają cztery konkretne odpowiedzi. Zacznij od tego, który jest
-          Ci teraz najbliższy, a resztę zostaw na później. Bez konta i bez zobowiązań.
+          Choroba potrafi wyłączyć Cię z pracy na wiele miesięcy.<br>
+          Policz, ile miesięcy wytrzymają Twoje pieniądze, ile brakuje do roku
+          i czy dostaniesz ochronę. Cztery kroki, około 15 minut, bez konta.
+        </p>
+        <p class="hero-deliver">
+          Na końcu: cztery liczby, jednostronicowe podsumowanie i rozmowa z doradcą bez zobowiązań.
         </p>
         <div class="hero-actions">
           <button class="risk-drawer-btn" type="button" data-drawer-open="how-drawer" aria-controls="how-drawer" aria-expanded="false">Jak to działa</button>
@@ -216,6 +228,7 @@
 
         <a class="tile" href="modul-1-ryzyko.html" data-tile="1">
           <span class="tile-q">Czy znasz swoje ryzyko?</span>
+          <span class="tile-why">Co może się stać i ile kosztowałoby to bez ochrony.</span>
           <span class="tile-hint">Dotknij, aby zobaczyć szczegóły</span>
           <div class="tile-body">
             <div class="tile-top">
@@ -226,8 +239,8 @@
             <div class="tile-more">
               <p class="tile-kicker">Analiza ryzyka zdrowotnego</p>
               <p class="desc">
-                Sprawdzisz, które czynniki trybu życia, pracy i środowiska dotyczą Ciebie i jak
-                przekładają się na nowotwór, zawał i udar. Bez procentów.
+                Sprawdzisz, co w Twoim trybie życia, pracy i rodzinie zwiększa ryzyko
+                nowotworu, zawału i udaru. Bez procentów i bez straszenia.
               </p>
               <div class="tile-foot">
                 <span class="tile-cta" data-tile-cta>Rozpocznij</span>
@@ -238,6 +251,7 @@
 
         <a class="tile" href="modul-2-wydatki.html" data-tile="2">
           <span class="tile-q">Czy znasz kwotę swoich wydatków?</span>
+          <span class="tile-why">Ile naprawdę potrzebujesz każdego miesiąca.</span>
           <span class="tile-hint">Dotknij, aby zobaczyć szczegóły</span>
           <div class="tile-body">
             <div class="tile-top">
@@ -248,8 +262,8 @@
             <div class="tile-more">
               <p class="tile-kicker">Analiza wydatków</p>
               <p class="desc">
-                Zobaczysz, ile naprawdę potrzebujesz każdego miesiąca, bez zgadywania
-                i bez pomijania drobnych abonamentów.
+                Zobaczysz, ile naprawdę potrzebujesz każdego miesiąca, żeby rachunki
+                były zapłacone, gdy zabraknie wypłaty. Bez zgadywania.
               </p>
               <div class="tile-foot">
                 <span class="tile-cta" data-tile-cta>Rozpocznij</span>
@@ -260,6 +274,7 @@
 
         <a class="tile" href="modul-3-luka.html" data-tile="3">
           <span class="tile-q">Czy wiesz, na jak długo wystarczy Twoja ochrona?</span>
+          <span class="tile-why">Na ile miesięcy wystarczą Twoje pieniądze.</span>
           <span class="tile-hint">Dotknij, aby zobaczyć szczegóły</span>
           <div class="tile-body">
             <div class="tile-top">
@@ -270,8 +285,8 @@
             <div class="tile-more">
               <p class="tile-kicker">Analiza ochrony wydatków</p>
               <p class="desc">
-                Dowiesz się, ile ochrony już masz, a ile brakuje, w złotówkach,
-                nie w ogólnikach. Konkretna liczba daje spokój.
+                Dowiesz się, na ile miesięcy wystarczą Twoje pieniądze i ile brakuje,
+                żeby przetrwać rok. W złotówkach, nie w ogólnikach.
               </p>
               <div class="tile-foot">
                 <span class="tile-cta" data-tile-cta>Rozpocznij</span>
@@ -281,19 +296,20 @@
         </a>
 
         <a class="tile" href="modul-4-zdolnosc.html" data-tile="4">
-          <span class="tile-q">Czy otrzymasz zgodę na ochronę?</span>
+          <span class="tile-q">Czy dostaniesz ochronę?</span>
+          <span class="tile-why">Czy zdrowie na to pozwoli i czy dostaniesz pieniądze.</span>
           <span class="tile-hint">Dotknij, aby zobaczyć szczegóły</span>
           <div class="tile-body">
             <div class="tile-top">
               <span class="tile-num">4</span>
               <span class="tile-state" data-tile-state>Zablokowany</span>
             </div>
-            <h3>Czy otrzymasz zgodę na ochronę?</h3>
+            <h3>Czy dostaniesz ochronę?</h3>
             <div class="tile-more">
               <p class="tile-kicker">Zdolność ubezpieczeniowa bez żargonu</p>
               <p class="desc">
-                Odpowiesz na pytania z ankiety medycznej i zobaczysz, jak może zostać
-                oceniony Twój wniosek.
+                Odpowiesz na pytania z ankiety medycznej i zobaczysz, czy zdrowie pozwoli
+                Ci wejść w ochronę i dostać pieniądze, gdy zachorujesz.
               </p>
               <div class="tile-foot">
                 <span class="tile-cta" data-tile-cta>Rozpocznij</span>
