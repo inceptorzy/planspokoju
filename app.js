@@ -4571,8 +4571,22 @@
         if (box) box.hidden = true;
         document.body.classList.remove("welcome-open");
         renderPriorities();
-        const pick = $("[data-tile]");
-        if (pick) pick.focus();
+        /* Po zamknięciu planszy wracają kafelki. Przewijamy do początku sekcji,
+           żeby pierwszy rząd zaczął się pod przyklejonym nagłówkiem razem
+           z paskiem priorytetów, a nie pod nim. */
+        requestAnimationFrame(() => {
+          const bar = $(".topbar");
+          const landing = $(".landing");
+          if (landing) {
+            const offset = (bar ? bar.getBoundingClientRect().bottom : 0) + 14;
+            const top = Math.round(window.scrollY + landing.getBoundingClientRect().top - offset);
+            window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+          }
+          const pick = $("[data-tile]");
+          if (pick) {
+            try { pick.focus({ preventScroll: true }); } catch (error) { pick.focus(); }
+          }
+        });
       });
 
       welcomeBound = true;

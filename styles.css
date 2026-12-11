@@ -872,8 +872,7 @@ body.exp-result #expenses-result { margin-top: 0; }
 .work-ask { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 16px 18px; }
 .work-ask h3 { font-size: 16px; }
 .work-ask .hint { margin: 4px 0 12px; }
-.work-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-@media (min-width: 760px) { .work-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.work-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 520px; }
 .work-btn {
   border: 1.5px solid var(--line); border-radius: 99px; background: var(--paper);
   color: var(--ink); padding: 9px 10px; min-height: 42px; cursor: pointer;
