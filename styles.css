@@ -868,6 +868,30 @@ body.exp-result #expenses-result { margin-top: 0; }
 .exp-cat.is-filled { border-color: #c3d9ec; }
 .exp-cat.is-missing { border-color: #f5a623; box-shadow: 0 0 0 2px rgba(245, 166, 35, .22); }
 
+/* Pytanie o formę pracy: cztery przyciski, jeden wybór, bez listy rozwijanej. */
+.work-ask { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 16px 18px; }
+.work-ask h3 { font-size: 16px; }
+.work-ask .hint { margin: 4px 0 12px; }
+.work-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 760px) { .work-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.work-btn {
+  border: 1.5px solid var(--line); border-radius: 99px; background: var(--paper);
+  color: var(--ink); padding: 9px 10px; min-height: 42px; cursor: pointer;
+  font: 600 13.5px/1.2 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
+}
+.work-btn:hover { border-color: var(--teal); }
+.work-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.work-btn.is-on { background: var(--teal); border-color: var(--teal); color: #fff; }
+#work-lump-note { margin: 10px 0 0; }
+.work-costs { border-left: 3px solid #f5a623; }
+.exp-cat.work-costs .exp-rows { border-top: 0; margin-top: 2px; padding-top: 0; }
+#work-note {
+  display: block; margin: 12px 0 0; padding: 12px 15px;
+  border-left: 3px solid #f5a623; border-radius: 0 8px 8px 0;
+  background: rgba(245, 166, 35, .08);
+  font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+}
+
 .exp-sum-row { display: flex; align-items: center; gap: 14px; padding: 12px 0 4px; }
 .exp-sum-row label { flex: 1; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 .exp-sum-row input {

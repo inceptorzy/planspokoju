@@ -1271,6 +1271,7 @@
     abonamenty: "Abonamenty",
     przyjemnosci: "Przyjemności",
     zobowiazania: "Zobowiązania",
+    firma: "Koszty firmy",
   };
 
   function initExpenses() {
@@ -1288,6 +1289,11 @@
     const lumpRow = $("#lump-row");
     const lumpTotal = $("#e-lump-total");
     let lumpMode = !!store.data.expensesLump;
+    /* Forma pracy jest opcjonalna. Zmienia tylko to, czy doliczamy koszty firmy. */
+    let work = store.data.work || "";
+    const workBtns = $$("[data-work]", form);
+    const firmCard = $("#firm-costs");
+    const workLumpNote = $("#work-lump-note");
 
     /* Dwie serie pytań plus wynik: po każdej widać metę, więc lista nie ciągnie się w nieskończoność. */
     const expHead = $(".exp-step-head", form);
@@ -1351,6 +1357,10 @@
     const detailInputs = (card) => $$("input[data-exp]", card);
     const totalInput = (card) => $("input[data-cat-total]", card);
     const cardFor = (cat) => cards.find((card) => card.dataset.cat === cat);
+    /* Koszty firmy nie są kategorią do wypełnienia: liczą się w sumie, ale
+       nie blokują wyniku i nie wchodzą do licznika dziesięciu kategorii. */
+    const visibleCards = () => cards.filter((card) => !card.hidden);
+    const trackedCards = () => cards.filter((card) => !card.hidden && card.dataset.cat !== "firma");
 
     function catSum(card) {
       if (modes[card.dataset.cat] === "details") {
@@ -1414,6 +1424,7 @@
 
       cards.forEach((card) => {
         const cat = card.dataset.cat;
+        if (card.hidden) { byCategory[cat] = 0; return; }
         const amount = catSum(card);
         byCategory[cat] = (byCategory[cat] || 0) + amount;
         total += amount;
@@ -1482,9 +1493,10 @@
             ? "Kwota łączna wpisana."
             : "Wpisz kwotę łączną wydatków.";
         } else {
-          const filled = cards.filter((card) => isFilled(card)).length;
-          counter.textContent = `Uzupełniono ${filled} z ${cards.length} kategorii.` +
-            (filled === cards.length ? " Wszystko gotowe." : "");
+          const all = trackedCards().length;
+          const filled = trackedCards().filter((card) => isFilled(card)).length;
+          counter.textContent = `Uzupełniono ${filled} z ${all} kategorii.` +
+            (filled === all ? " Wszystko gotowe." : "");
         }
       }
     }
@@ -1492,6 +1504,34 @@
     cards.forEach((card) => {
       const toggle = $("[data-toggle]", card);
       if (toggle) toggle.addEventListener("click", () => switchMode(card.dataset.cat));
+    });
+
+    /* Wybór formy pracy. Jeden przycisk włączony, drugi klik wyłącza.
+       Przy JDG pod pytaniem pojawia się karta kosztów firmy. */
+    function paintWork() {
+      workBtns.forEach((btn) => {
+        const on = btn.dataset.work === work;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      const jdg = work === "jdg";
+      if (firmCard) {
+        firmCard.hidden = !jdg;
+        if (!jdg) firmCard.classList.remove("is-missing");
+      }
+      if (workLumpNote) workLumpNote.hidden = !(jdg && lumpMode);
+      refresh();
+      scheduleSave();
+    }
+
+    workBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        work = work === btn.dataset.work ? "" : btn.dataset.work;
+        saveData({ work });
+        result.hidden = true;
+        expEdit.hidden = true;
+        paintWork();
+      });
     });
 
     if (lumpEl) {
@@ -1504,6 +1544,7 @@
         expEdit.hidden = true;
         refresh();
         scheduleSave();
+        if (workLumpNote) workLumpNote.hidden = !(work === "jdg" && lumpMode);
         if (lumpMode && lumpTotal) lumpTotal.focus();
       });
     }
@@ -1561,6 +1602,8 @@
     function saveInputs() {
       const values = {};
       $$("input[data-exp]", form).forEach((input) => {
+        const card = input.closest(".exp-cat");
+        if (card && card.hidden) return;
         if (input.value.trim() !== "") values[input.id] = input.value;
       });
       const totals = {};
@@ -1654,7 +1697,7 @@
       const biggest = entries[0];
       const biggestPct = biggest && total > 0 ? Math.round((biggest[1] / total) * 100) : 0;
 
-      const obvious = new Set(["mieszkanie", "jedzenie", "transport", "zobowiazania"]);
+      const obvious = new Set(["mieszkanie", "jedzenie", "transport", "zobowiazania", "firma"]);
       const surprise = entries.find(([cat, value]) =>
         !obvious.has(cat) && total > 0 && value / total >= 0.1);
       let leadText = total > 0
@@ -1671,19 +1714,20 @@
       }
       $("#exp-lead").innerHTML = sentenceLines(leadText);
 
-      const filledCats = cards.filter((card) => isFilled(card)).length;
+      const allCats = trackedCards().length;
+      const filledCats = trackedCards().filter((card) => isFilled(card)).length;
       const fillNote = $("#exp-fill-note");
       if (fillNote) {
         fillNote.hidden = lumpMode;
         fillNote.textContent = lumpMode
           ? `${g("Wpisałeś", "Wpisałaś")} jedną kwotę miesięczną, bez rozbijania na kategorie.`
-          : filledCats === cards.length
-            ? `${g("Uzupełniłeś", "Uzupełniłaś")} wszystkie ${cards.length} kategorii.`
-            : `${g("Uzupełniłeś", "Uzupełniłaś")} ${filledCats} z ${cards.length} kategorii.`;
+          : filledCats === allCats
+            ? `${g("Uzupełniłeś", "Uzupełniłaś")} wszystkie ${allCats} kategorii.`
+            : `${g("Uzupełniłeś", "Uzupełniłaś")} ${filledCats} z ${allCats} kategorii.`;
       }
 
       const daily = total / 30;
-      const categoriesUsed = entries.length;
+      const categoriesUsed = entries.filter(([cat]) => cat !== "firma").length;
       countUp($("#exp-big"), total, money, 950);
       const expBigSub = $("#exp-big-sub");
       if (expBigSub) expBigSub.innerHTML = sentenceLines(`W skali roku: ${money(total * 12)}. Tę kwotę przeniesiemy do kroku 3.`);
@@ -1694,7 +1738,7 @@
         ["Średnio na dzień", money(daily)],
         lumpMode
           ? ["Sposób wpisania", "jedna kwota łączna"]
-          : ["Kategorie z wydatkami", String(categoriesUsed) + " z " + cards.length],
+          : ["Kategorie z wydatkami", String(categoriesUsed) + " z " + trackedCards().length],
       ].map(([label, value]) => `
         <div class="stat">
           <div class="stat-label">${label}</div>
@@ -1807,8 +1851,8 @@
         return;
       }
 
-      const missing = cards.filter((card) => !isFilled(card));
-      cards.forEach((card) => card.classList.toggle("is-missing", !isFilled(card)));
+      const missing = trackedCards().filter((card) => !isFilled(card));
+      trackedCards().forEach((card) => card.classList.toggle("is-missing", !isFilled(card)));
 
       if (missing.length) {
         msg.hidden = false;
@@ -1844,8 +1888,10 @@
     cards.forEach((card) => {
       const cat = card.dataset.cat;
       const hasDetails = detailInputs(card).some((input) => savedInputs[input.id] != null);
-      setMode(cat, savedModes[cat] || (hasDetails ? "details" : "sum"));
-      if (savedModes[cat] !== "details" && savedTotals[cat] != null) {
+      /* Koszty firmy mają tylko pozycje, bez sumy kategorii, więc zawsze szczegóły. */
+      const fallback = cat === "firma" ? "details" : (hasDetails ? "details" : "sum");
+      setMode(cat, savedModes[cat] || fallback);
+      if (cat !== "firma" && savedModes[cat] !== "details" && savedTotals[cat] != null) {
         const field = totalInput(card);
         if (field) field.value = savedTotals[cat];
       }
@@ -1864,10 +1910,10 @@
     if (lumpTotal && store.data.expensesLumpTotal != null) lumpTotal.value = store.data.expensesLumpTotal;
     form.classList.toggle("is-lump", lumpMode);
 
-    refresh();
+    paintWork();
     showExpStep(1, false);
     // Wynik pokazujemy po powrocie tylko wtedy, gdy wszystkie kategorie są uzupełnione.
-    if (store.data.expensesTotal && total > 0 && (lumpMode || cards.every((card) => isFilled(card)))) {
+    if (store.data.expensesTotal && total > 0 && (lumpMode || trackedCards().every((card) => isFilled(card)))) {
       msg.hidden = true;
       showResult(false);
     }
@@ -1880,6 +1926,17 @@
   function initGap() {
     const exp = $("#exp");
     if (!exp) return;
+
+    /* Osoba prowadząca firmę dostaje jedno zdanie o ZUS: bez dobrowolnego
+       chorobowego zasiłku nie ma, więc luka to całe wydatki. */
+    const workNote = $("#work-note");
+    if (workNote) {
+      const jdg = store.data.work === "jdg";
+      workNote.hidden = !jdg;
+      if (jdg) {
+        workNote.textContent = "Prowadzisz firmę. Koszty firmy są już w Twoich wydatkach. Bez dobrowolnego ubezpieczenia chorobowego ZUS nie wypłaca zasiłku, więc przy chorobie luka to całe wydatki. Z chorobowym dostajesz 80 procent podstawy po 90 dniach.";
+      }
+    }
 
     const sav = $("#sav");
     const loan = $("#loan");
