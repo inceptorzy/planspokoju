@@ -883,18 +883,18 @@
       scrollToForm();
     }
 
-    /* Dwanaście czynników naraz tworzyło długą listę. Pokazujemy je po jednym:
+    /* Wszystkie czynniki naraz tworzyły długą listę. Pokazujemy je po jednym:
        karta, licznik „Tryb życia, 3 z 8” i przycisk Wstecz. Pola zostają
-       w formularzu, więc zapis i wynik działają bez zmian. */
-    function initFactorCards() {
-      const stepTwo = steps[1];
-      if (!stepTwo) return;
+       w formularzu, więc zapis i wynik działają bez zmian. Każdy krok ma
+       własną talię kart. */
+    function initFactorCards(stepEl, groupNames) {
+      if (!stepEl) return;
 
       /* Krótkie nazwy grup w liczniku. Pełne nagłówki zostają w krokach. */
-      const GROUP_NAMES = ["Tryb życia", "Praca i środowisko"];
+      const GROUP_NAMES = groupNames || [];
       const items = [];
       const groups = [];
-      $$(".calc-section", stepTwo).forEach((section) => {
+      $$(".calc-section", stepEl).forEach((section) => {
         const labels = $$(".check-grid .check", section);
         if (!labels.length) return;
         const heading = $(".section-label h2", section);
@@ -910,12 +910,12 @@
       player.className = "factor-player";
       player.innerHTML =
         '<div class="factor-head">' +
-          '<span class="factor-count" id="risk-factor-count"></span>' +
-          '<div class="factor-track" id="risk-factor-track" role="progressbar" aria-label="Postęp listy czynników" aria-valuemin="1" aria-valuemax="' + items.length + '" aria-valuenow="1"><i id="risk-factor-fill"></i></div>' +
+          '<span class="factor-count"></span>' +
+          '<div class="factor-track" role="progressbar" aria-label="Postęp listy czynników" aria-valuemin="1" aria-valuemax="' + items.length + '" aria-valuenow="1"><i class="factor-fill"></i></div>' +
         '</div>' +
-        '<div class="factor-card" id="risk-factor-card">' +
-          '<b id="risk-factor-title" tabindex="-1"></b>' +
-          '<p id="risk-factor-desc"></p>' +
+        '<div class="factor-card">' +
+          '<b class="factor-title" tabindex="-1"></b>' +
+          '<p class="factor-desc"></p>' +
           '<div class="factor-btns">' +
             '<button class="btn accent" type="button" data-factor="yes">Tak, to mnie dotyczy</button>' +
             '<button class="btn ghost" type="button" data-factor="no">Nie</button>' +
@@ -923,18 +923,22 @@
         '</div>' +
         '<div class="factor-nav">' +
           '<button class="btn ghost" type="button" data-factor-back>← Wstecz</button>' +
-          '<span class="factor-left" id="risk-factor-left"></span>' +
+          '<span class="factor-left"></span>' +
         '</div>';
 
-      const stepNav = $(".step-nav", stepTwo);
-      if (stepNav) stepTwo.insertBefore(player, stepNav); else stepTwo.appendChild(player);
+      const stepNav = $(".step-nav", stepEl);
+      if (stepNav) stepEl.insertBefore(player, stepNav); else stepEl.appendChild(player);
+      /* Karta ma własne „Wstecz”, więc przycisk kroku byłby drugim takim
+         samym przyciskiem pod nią. Chowa się tylko ten jeden. */
+      const stepBack = stepNav ? $("[data-step-back]", stepNav) : null;
+      if (stepBack) stepBack.hidden = true;
 
-      const countEl = $("#risk-factor-count", player);
-      const titleEl = $("#risk-factor-title", player);
-      const descEl = $("#risk-factor-desc", player);
-      const leftEl = $("#risk-factor-left", player);
-      const fillEl = $("#risk-factor-fill", player);
-      const trackEl = $("#risk-factor-track", player);
+      const countEl = $(".factor-count", player);
+      const titleEl = $(".factor-title", player);
+      const descEl = $(".factor-desc", player);
+      const leftEl = $(".factor-left", player);
+      const fillEl = $(".factor-fill", player);
+      const trackEl = $(".factor-track", player);
       const backBtn = $("[data-factor-back]", player);
       const yesBtn = $('[data-factor="yes"]', player);
       const noBtn = $('[data-factor="no"]', player);
@@ -979,8 +983,6 @@
         leftEl.textContent = left > 0
           ? "Zostało " + left + " " + plural(left, "pytanie", "pytania", "pytań")
           : "Wszystkie czynniki sprawdzone.";
-        backBtn.disabled = at === 0;
-
         if (withFocus) titleEl.focus({ preventScroll: true });
       }
 
@@ -990,7 +992,11 @@
           if (at > 0) {
             at -= 1;
             paint(true);
+            return;
           }
+          /* Na pierwszej karcie „Wstecz” wraca do poprzedniego kroku. */
+          const stepNumber = +stepEl.dataset.step;
+          if (stepNumber > 1) showStep(stepNumber - 1);
           return;
         }
         const pick = event.target.closest("[data-factor]");
@@ -1011,7 +1017,8 @@
 
       paint(false);
     }
-    initFactorCards();
+    initFactorCards(steps[1], ["Tryb życia", "Praca i środowisko"]);
+    initFactorCards(steps[2], ["Genetyka i rodzina"]);
 
     /* Po wyniku ankieta schodzi z ekranu: pod paskiem priorytetów zostaje
        „Twoja lista czynników” i wszystko, co pod nią. „Zmień odpowiedzi”
