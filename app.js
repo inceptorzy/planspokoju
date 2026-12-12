@@ -428,6 +428,18 @@
     persist();
   }
 
+  /* Wzrost i waga są potrzebne w module 1 i w module 4. Zapisujemy je po
+     każdej zmianie, żeby kolejność modułów nie zmuszała do wpisywania ich
+     dwa razy. */
+  function saveBody(height, weight) {
+    const h = Math.round(+height);
+    const w = Math.round(+weight * 10) / 10;
+    if (!(h >= 120) || !(w >= 35)) return;
+    const body = store.data.body || {};
+    if (body.height === h && body.weight === w) return;
+    saveData({ body: { height: h, weight: w } });
+  }
+
   function firstIncomplete() {
     let n = 1;
     while (n < 4 && isDone(n)) n++;
@@ -808,6 +820,22 @@
     const radioFor = (code) =>
       form.querySelector(`input[name="gender"][value="${code === "f" ? "female" : "male"}"]`);
     if (nameEl && store.data.name) nameEl.value = store.data.name;
+    /* Kolejność modułów jest dowolna. Gdy klient zaczął od modułu 4 i wpisał
+       tam wzrost i wagę, tutaj są już uzupełnione. */
+    const savedRiskBody = store.data.risk;
+    const savedBody = savedRiskBody && savedRiskBody.height && savedRiskBody.weight
+      ? savedRiskBody
+      : store.data.body;
+    if (savedBody && savedBody.height && savedBody.weight) {
+      if (heightEl && !heightEl.value) {
+        heightEl.value = savedBody.height;
+        heightEl.classList.add("prefilled");
+      }
+      if (weightEl && !weightEl.value) {
+        weightEl.value = savedBody.weight;
+        weightEl.classList.add("prefilled");
+      }
+    }
     if (savedGender) {
       const radio = radioFor(savedGender);
       if (radio) radio.checked = true;
@@ -1052,7 +1080,10 @@
     /* Pola są puste: cień liczby w środku to tylko podpowiedź, a BMI liczy się
        z wartości domyślnych, dopóki klient nie wpisze swoich. */
     [heightEl, weightEl].forEach((el) => {
-      el.addEventListener("input", paintBmi);
+      el.addEventListener("input", () => {
+        paintBmi();
+        saveBody(heightEl.value, weightEl.value);
+      });
     });
     if (muscleEl) muscleEl.addEventListener("change", paintBmi);
     paintBmi();
@@ -2761,7 +2792,9 @@
     }
 
     // Wzrost i wagę przenosimy z modułu 1, żeby nie wpisywać ich drugi raz.
-    const savedBody = store.data.risk;
+    const savedBody = store.data.risk && store.data.risk.height && store.data.risk.weight
+      ? store.data.risk
+      : store.data.body;
     if (savedBody && savedBody.height && savedBody.weight) {
       const capHeight = $("#cap-height");
       const capWeight = $("#cap-weight");
@@ -2773,8 +2806,10 @@
         capWeight.value = savedBody.weight;
         capWeight.classList.add("prefilled");
       }
+      /* Notka mówi tylko o przeniesieniu z modułu 1. Własny zapis modułu 4
+         nie jest przeniesieniem, więc wtedy jej nie pokazujemy. */
       const note = $("#cap-body-note");
-      if (note) note.hidden = false;
+      if (note) note.hidden = savedBody !== store.data.risk;
     }
 
     /* Ten sam rytm co w module 1: zdrowie, rodzina i praca, na końcu wniosek.
@@ -3008,6 +3043,10 @@
     $$("#cap-height, #cap-weight", form).forEach((el) => el.addEventListener("input", () => {
       const field = el.closest(".field");
       if (field) field.classList.remove("is-missing");
+      /* Ten sam zapis co w module 1: druga strona bierze wartości stąd. */
+      const capHeight = $("#cap-height");
+      const capWeight = $("#cap-weight");
+      saveBody(capHeight ? capHeight.value : "", capWeight ? capWeight.value : "");
     }));
 
     form.addEventListener("submit", (e) => {
