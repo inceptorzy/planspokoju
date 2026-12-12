@@ -2959,6 +2959,52 @@
       const block = e.target.closest(".q-block");
       if (block) block.classList.remove("is-missing");
     });
+
+    /* Po odpowiedzi „Tak” albo „Nie” ekran idzie do następnego pytania lub
+       podpunktu, ale tylko wtedy, gdy to następne pytanie jest poza ekranem.
+       Przy poprawianiu wcześniejszej odpowiedzi nic się nie przewija. */
+    const answeredBefore = new Set();
+    $$('input[type="radio"]', form).forEach((input) => {
+      if (input.checked) answeredBefore.add(input.name);
+    });
+
+    function nextOpenQuestion(from) {
+      const holder = from.closest(".q-step");
+      if (!holder) return null;
+      const inputs = $$('input[type="radio"]', holder);
+      const index = inputs.indexOf(from);
+      for (let i = index + 1; i < inputs.length; i += 1) {
+        const input = inputs[i];
+        if (input.name === from.name) continue;
+        const first = holder.querySelector(`input[name="${input.name}"]`);
+        if (!first || first.checked) continue;
+        return input.closest(".q-item") || input.closest(".q-block");
+      }
+      return null;
+    }
+
+    form.addEventListener("change", (e) => {
+      const input = e.target;
+      if (!input || input.type !== "radio") return;
+      const repeat = answeredBefore.has(input.name);
+      answeredBefore.add(input.name);
+      if (repeat) return;
+
+      const target = nextOpenQuestion(input);
+      if (!target || target.hidden) return;
+
+      const topbar = $(".topbar");
+      const offset = (topbar ? topbar.offsetHeight : 0) + 12;
+      const rect = target.getBoundingClientRect();
+      const onScreen = rect.top >= offset && rect.bottom <= window.innerHeight - 4;
+      if (onScreen) return;
+
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({
+        top: Math.max(0, rect.top + window.scrollY - offset),
+        behavior: reduce ? "auto" : "smooth",
+      });
+    });
     $$("#cap-height, #cap-weight", form).forEach((el) => el.addEventListener("input", () => {
       const field = el.closest(".field");
       if (field) field.classList.remove("is-missing");
