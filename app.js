@@ -5424,6 +5424,30 @@
     });
   }
 
+  /* Sekcje wchodzą łagodnie, gdy pojawiają się na ekranie. Bez tego skryptu
+     strona wygląda tak samo, tylko bez ruchu. */
+  function initReveal() {
+    const targets = $$(".landing-grid > .hero, .landing-grid .tile, .extra-card, .advisor-card, .quick-card");
+    if (!targets.length) return;
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    targets.forEach((el, index) => {
+      el.classList.add("reveal");
+      el.style.transitionDelay = Math.min(index * 60, 320) + "ms";
+    });
+    if (calm || !("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("is-in"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    targets.forEach((el) => observer.observe(el));
+  }
+
   function init() {
     captureSource();
     track("page_view", store.data.src ? { src: store.data.src } : null);
@@ -5435,6 +5459,7 @@
     paintGender();
     initAccordion();
     initTiles();
+    initReveal();
     initWelcome();
     renderPriorities();
     initCallBar();

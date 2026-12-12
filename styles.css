@@ -4717,3 +4717,201 @@ body.name-open #welcome-board-wrap {
   .tile-q { flex: none; min-height: 0; padding: 6px 0 0; }
   .tile-why { margin-top: 8px; }
 }
+
+/* ---------- Wersja 200: granatowa scena ze światłem ---------- */
+
+/* Kafelki stoją na ciemnym tle, a nad nimi płynie światło. To jedyne miejsce
+   w serwisie z ciemnym tłem, więc wygląda jak wejście na scenę. */
+.landing-aurora {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(46px, 6vw, 86px) 0 clamp(54px, 7vw, 100px);
+  background:
+    radial-gradient(900px 520px at 84% -14%, rgba(74, 159, 224, .40) 0%, rgba(74, 159, 224, 0) 62%),
+    radial-gradient(760px 480px at 4% 112%, rgba(0, 92, 169, .58) 0%, rgba(0, 92, 169, 0) 70%),
+    linear-gradient(168deg, #002440 0%, #003b6c 48%, #00497d 100%);
+  color: #fff;
+}
+
+.landing-aurora::before {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 260px;
+  z-index: 0; pointer-events: none;
+  background: radial-gradient(58% 100% at 62% 100%, rgba(245, 166, 35, .14) 0%, rgba(245, 166, 35, 0) 72%);
+}
+
+.landing-aurora::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(245, 166, 35, 0) 0%, rgba(245, 166, 35, .85) 50%, rgba(245, 166, 35, 0) 100%);
+  box-shadow: 0 0 26px rgba(245, 166, 35, .55);
+}
+
+.aurora-gl {
+  position: absolute; inset: -18% -12% -8%;
+  z-index: 0; pointer-events: none;
+}
+
+.aurora-gl span {
+  position: absolute; display: block; border-radius: 50%;
+  filter: blur(58px); opacity: .62;
+  animation: aurora-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.aurora-gl span:nth-child(1) {
+  width: 52vmax; height: 52vmax; left: -16vmax; top: -26vmax;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 124, 214, .62), rgba(0, 124, 214, 0) 68%);
+}
+
+.aurora-gl span:nth-child(2) {
+  width: 36vmax; height: 36vmax; right: -6vmax; bottom: -7vmax;
+  background: radial-gradient(circle at 50% 50%, rgba(126, 196, 245, .62), rgba(126, 196, 245, 0) 66%);
+  opacity: .8;
+  filter: blur(54px);
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+/* Wolno przesuwająca się smuga światła: jedna, cienka, bez migania. */
+.aurora-gl span:nth-child(3) {
+  width: 56vmax; height: 130%; left: -8vmax; top: -15%;
+  border-radius: 40%;
+  background: linear-gradient(104deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, .11) 50%, rgba(255, 255, 255, 0) 66%);
+  filter: blur(22px);
+  opacity: .95;
+  animation: aurora-sweep 24s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-sweep {
+  from { transform: translateX(-10vw); }
+  to { transform: translateX(26vw); }
+}
+
+@keyframes aurora-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(4vw, 3vh, 0) scale(1.14); }
+}
+
+.landing-aurora .wrap { position: relative; z-index: 1; }
+
+.landing-aurora .hero .eyebrow { color: #ffd894; }
+.landing-aurora .hero .eyebrow::before { background: var(--gold); }
+
+.landing-aurora .hero h1 {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -.012em;
+  line-height: 1.05;
+  font-size: clamp(34px, 4.6vw, 60px);
+  max-width: 16ch;
+  color: #fff;
+}
+
+.landing-aurora .hero h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: #ffc461;
+}
+
+.landing-aurora .ink-horizon {
+  width: min(460px, 84%);
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold) 34%, rgba(245, 166, 35, .10) 100%);
+  box-shadow: 0 0 22px rgba(245, 166, 35, .45);
+}
+
+.landing-aurora .hero-lead { color: rgba(255, 255, 255, .84); }
+
+.landing-aurora .hero-deliver {
+  color: rgba(255, 255, 255, .74);
+  border-left-color: var(--gold);
+}
+
+.landing-aurora .risk-drawer-btn {
+  background: rgba(255, 255, 255, .08);
+  border-color: rgba(255, 255, 255, .32);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.landing-aurora .risk-drawer-btn:hover {
+  background: rgba(255, 255, 255, .16);
+  border-color: rgba(255, 255, 255, .6);
+  color: #fff;
+}
+
+.landing-aurora .btn.ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, .36);
+  background: transparent;
+}
+
+.landing-aurora .btn.ghost:hover { background: rgba(255, 255, 255, .12); }
+
+/* Kafelki jako jasne karty na ciemnym tle: największy kontrast i głębia. */
+.landing-aurora .tile {
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: #fff;
+  box-shadow: 0 26px 60px -34px rgba(0, 12, 26, .92);
+}
+
+.landing-aurora .tile:hover,
+.landing-aurora .tile:focus-within {
+  transform: translateY(-6px);
+  box-shadow: 0 40px 76px -34px rgba(0, 10, 22, .95);
+  border-color: rgba(245, 166, 35, .55);
+}
+
+.landing-aurora .tile.is-locked { background: rgba(255, 255, 255, .9); }
+
+html[data-theme="dark"] .landing-aurora {
+  background:
+    radial-gradient(900px 520px at 84% -14%, rgba(22, 92, 150, .55) 0%, rgba(22, 92, 150, 0) 62%),
+    radial-gradient(760px 480px at 4% 112%, rgba(0, 92, 169, .45) 0%, rgba(0, 92, 169, 0) 70%),
+    linear-gradient(168deg, #001a2e 0%, #002a4b 52%, #003560 100%);
+}
+
+html[data-theme="dark"] .landing-aurora .tile {
+  background: rgba(255, 255, 255, .05);
+  border-color: rgba(255, 255, 255, .14);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .landing-aurora .tile.is-locked { background: rgba(255, 255, 255, .03); }
+
+/* Wejście sekcji: krótki ruch w górę, nic więcej. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .6s ease, transform .65s cubic-bezier(.2, .7, .2, 1);
+}
+
+.reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-gl span { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+@media (max-width: 860px) {
+  .landing-aurora { padding: 38px 0 58px; }
+  .landing-aurora .hero h1 { max-width: none; }
+  .landing-aurora .tile { box-shadow: 0 18px 44px -30px rgba(0, 12, 26, .9); }
+}
+
+@media (max-width: 620px) {
+  .landing-aurora { padding: 30px 0 46px; }
+  .aurora-gl span { filter: blur(44px); opacity: .55; }
+}
+
+/* Wydruk nie może ukryć sekcji, które czekają na wejście na ekran. */
+@media print {
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .aurora-gl { display: none !important; }
+  .landing-aurora { background: #fff !important; color: #1b1b1b !important; }
+  .landing-aurora .hero h1,
+  .landing-aurora .hero h1 em,
+  .landing-aurora .hero-lead,
+  .landing-aurora .hero-deliver { color: #1b1b1b !important; }
+}
