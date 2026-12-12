@@ -883,6 +883,136 @@
       scrollToForm();
     }
 
+    /* Dwanaście czynników naraz tworzyło długą listę. Pokazujemy je po jednym:
+       karta, licznik „Tryb życia, 3 z 8” i przycisk Wstecz. Pola zostają
+       w formularzu, więc zapis i wynik działają bez zmian. */
+    function initFactorCards() {
+      const stepTwo = steps[1];
+      if (!stepTwo) return;
+
+      /* Krótkie nazwy grup w liczniku. Pełne nagłówki zostają w krokach. */
+      const GROUP_NAMES = ["Tryb życia", "Praca i środowisko"];
+      const items = [];
+      const groups = [];
+      $$(".calc-section", stepTwo).forEach((section) => {
+        const labels = $$(".check-grid .check", section);
+        if (!labels.length) return;
+        const heading = $(".section-label h2", section);
+        const groupIndex = groups.length;
+        const name = GROUP_NAMES[groupIndex] || (heading ? heading.textContent.trim() : "Czynniki");
+        groups.push({ name, count: labels.length });
+        labels.forEach((label) => items.push({ label, group: groupIndex }));
+        section.hidden = true;
+      });
+      if (!items.length) return;
+
+      const player = document.createElement("div");
+      player.className = "factor-player";
+      player.innerHTML =
+        '<div class="factor-head">' +
+          '<span class="factor-count" id="risk-factor-count"></span>' +
+          '<div class="factor-track" id="risk-factor-track" role="progressbar" aria-label="Postęp listy czynników" aria-valuemin="1" aria-valuemax="' + items.length + '" aria-valuenow="1"><i id="risk-factor-fill"></i></div>' +
+        '</div>' +
+        '<div class="factor-card" id="risk-factor-card">' +
+          '<b id="risk-factor-title" tabindex="-1"></b>' +
+          '<p id="risk-factor-desc"></p>' +
+          '<div class="factor-btns">' +
+            '<button class="btn accent" type="button" data-factor="yes">Tak, to mnie dotyczy</button>' +
+            '<button class="btn ghost" type="button" data-factor="no">Nie</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="factor-nav">' +
+          '<button class="btn ghost" type="button" data-factor-back>← Wstecz</button>' +
+          '<span class="factor-left" id="risk-factor-left"></span>' +
+        '</div>';
+
+      const stepNav = $(".step-nav", stepTwo);
+      if (stepNav) stepTwo.insertBefore(player, stepNav); else stepTwo.appendChild(player);
+
+      const countEl = $("#risk-factor-count", player);
+      const titleEl = $("#risk-factor-title", player);
+      const descEl = $("#risk-factor-desc", player);
+      const leftEl = $("#risk-factor-left", player);
+      const fillEl = $("#risk-factor-fill", player);
+      const trackEl = $("#risk-factor-track", player);
+      const backBtn = $("[data-factor-back]", player);
+      const yesBtn = $('[data-factor="yes"]', player);
+      const noBtn = $('[data-factor="no"]', player);
+
+      let at = 0;
+      const answered = new Set();
+
+      const describe = (label) => {
+        const bold = $("b", label);
+        const span = $("span", label);
+        let text = "";
+        if (span) {
+          const copy = span.cloneNode(true);
+          const copyBold = $("b", copy);
+          if (copyBold) copyBold.remove();
+          text = copy.textContent.replace(/\s+/g, " ").trim();
+        }
+        return { title: bold ? bold.textContent.trim() : "", text };
+      };
+
+      function paint(withFocus) {
+        const item = items[at];
+        const info = describe(item.label);
+        const group = groups[item.group];
+        let position = 0;
+        for (let i = 0; i <= at; i += 1) if (items[i].group === item.group) position += 1;
+
+        countEl.textContent = group.name + ", " + position + " z " + group.count;
+        titleEl.textContent = info.title;
+        descEl.textContent = info.text;
+
+        const box = $('input[type="checkbox"]', item.label);
+        const chosen = answered.has(at) && !!box;
+        yesBtn.setAttribute("aria-pressed", chosen && box.checked ? "true" : "false");
+        noBtn.setAttribute("aria-pressed", chosen && !box.checked ? "true" : "false");
+        yesBtn.classList.toggle("is-chosen", chosen && box.checked);
+        noBtn.classList.toggle("is-chosen", chosen && !box.checked);
+
+        fillEl.style.width = ((at + 1) / items.length) * 100 + "%";
+        trackEl.setAttribute("aria-valuenow", String(at + 1));
+        const left = items.length - at - 1;
+        leftEl.textContent = left > 0
+          ? "Zostało " + left + " " + plural(left, "pytanie", "pytania", "pytań")
+          : "Wszystkie czynniki sprawdzone.";
+        backBtn.disabled = at === 0;
+
+        if (withFocus) titleEl.focus({ preventScroll: true });
+      }
+
+      player.addEventListener("click", (event) => {
+        const back = event.target.closest("[data-factor-back]");
+        if (back) {
+          if (at > 0) {
+            at -= 1;
+            paint(true);
+          }
+          return;
+        }
+        const pick = event.target.closest("[data-factor]");
+        if (!pick) return;
+        const box = $('input[type="checkbox"]', items[at].label);
+        answered.add(at);
+        if (box) {
+          box.checked = pick.dataset.factor === "yes";
+          box.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        if (at < items.length - 1) {
+          at += 1;
+          paint(true);
+        } else {
+          paint(false);
+        }
+      });
+
+      paint(false);
+    }
+    initFactorCards();
+
     /* Po wyniku ankieta schodzi z ekranu: pod paskiem priorytetów zostaje
        „Twoja lista czynników” i wszystko, co pod nią. „Zmień odpowiedzi”
        przywraca krok 3 z zapisanymi odpowiedziami. */
