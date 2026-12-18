@@ -4267,8 +4267,6 @@
     });
 
     paint();
-    const firstSum = $("summary", items[0]);
-    if (firstSum) firstSum.focus({ preventScroll: true });
   }
 
   /* =========================================================
