@@ -8,16 +8,18 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-  const money = (n) => Math.round(n).toLocaleString("pl-PL") + " zł";
+  /* Separator tysięcy zawsze co trzy cyfry, także przy kwotach poniżej
+     10 000 zł: polskie locale samo pomija spację w „8000”. */
+  const groupDigits = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  const money = (n) => groupDigits(String(Math.round(n))) + " zł";
   const num = (value) => {
     if (typeof value === "number") return isFinite(value) ? Math.max(0, value) : 0;
     const parsed = parseFloat(String(value || "").replace(/\s|\u00a0/g, "").replace(",", "."));
     return isFinite(parsed) && parsed > 0 ? parsed : 0;
   };
-  const inputMoney = (n) => (n ? Math.round(n).toLocaleString("pl-PL") : "");
+  const inputMoney = (n) => (n ? groupDigits(String(Math.round(n))) : "");
   /* Wpisywana kwota od razu dostaje separator tysięcy, a kursor zostaje
      przy tej samej cyfrze, żeby edycja w środku liczby nie skakała. */
-  const groupDigits = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   const formatMoneyTyping = (el) => {
     const raw = el.value;
     const caret = el.selectionStart == null ? raw.length : el.selectionStart;
