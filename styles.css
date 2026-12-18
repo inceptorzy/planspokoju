@@ -5299,3 +5299,8 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
    między tytułem a opisem. */
 .tile-body { justify-content: center; }
 .tile-body .tile-more { margin-top: 14px; }
+
+/* Kafelek na granatowym tle dziedziczył biały tekst, więc tytuł w treści
+   po najechaniu był niewidoczny na jasnej karcie. */
+.landing-aurora .tile { color: var(--ink); }
+.tile-body h3 { color: var(--text-navy); }
