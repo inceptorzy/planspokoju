@@ -5294,3 +5294,8 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
 @media (max-width: 720px) {
   .tile-art { width: min(100%, 140px); margin: 2px auto 6px; }
 }
+
+/* Treść kafelka po najechaniu: wyśrodkowana w pionie, bez pustej luki
+   między tytułem a opisem. */
+.tile-body { justify-content: center; }
+.tile-body .tile-more { margin-top: 14px; }
