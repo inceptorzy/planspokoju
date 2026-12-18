@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Koszty leczenia: czy wiesz, ile może kosztować poważne zachorowanie | Plan spokoju</title>
 <meta name="description" content="Choroba to nie tylko pytanie o zdrowie, ale też rachunek. Zobacz, co obejmuje ochrona kosztów leczenia, ile kosztuje miesięcznie i jak wygląda leczenie za granicą.">
-<link rel="stylesheet" href="styles.css?v=254">
+<link rel="stylesheet" href="styles.css?v=255">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -53,8 +53,8 @@
 <main id="main">
   <section class="module">
     <div class="wrap">
-      <div class="module-head has-quote">
-        <div class="module-head-main">
+      <div class="cost-hero">
+        <div class="cost-hero-main">
           <div class="module-topline">
             <p class="eyebrow module-eyebrow"><span>Moduł dodatkowy</span> · Koszty leczenia</p>
           </div>
@@ -64,14 +64,33 @@
             W 2 minuty zobaczysz, co obejmuje i ile to miesięcznie.<br>
             Bez presji i bez zobowiązań.
           </p>
-          <div class="head-actions">
-            <button class="risk-drawer-btn" type="button" data-drawer-open="gain-drawer" aria-controls="gain-drawer" aria-expanded="false">Co z tego zyskasz?</button>
+          <div class="cost-hero-actions">
+            <a class="btn accent" href="#sciezka">Zobacz ścieżkę leczenia →</a>
+            <button class="btn ghost" type="button" data-drawer-open="gain-drawer" aria-controls="gain-drawer" aria-expanded="false">Co z tego zyskasz?</button>
           </div>
+          <p class="cost-hero-note">Spokojna podróż od diagnozy do powrotu do domu. Bez straszenia.</p>
         </div>
-        <aside class="quote-card" aria-label="Cytat otwierający moduł">
-          <p class="quote-card-pl">„Życie jest krótkie, sztuka leczenia długa, okazja ulotna…”</p>
-          <p class="quote-card-src">Hipokrates, „Afortyzmy”, I, 1</p>
-        </aside>
+        <div class="cost-hero-art" aria-hidden="true">
+          <svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hero-route" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#7fb6e3"/><stop offset=".55" stop-color="#f5a623"/><stop offset="1" stop-color="#ffd894"/>
+              </linearGradient>
+              <radialGradient id="hero-glow" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#f5a623" stop-opacity=".55"/><stop offset="1" stop-color="#f5a623" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="300" cy="96" r="86" fill="url(#hero-glow)"/>
+            <circle cx="92" cy="222" r="56" fill="#7fb6e3" fill-opacity=".12"/>
+            <path class="hero-route" d="M26 262C92 256 120 214 166 198S242 196 272 150 312 74 396 34" stroke="url(#hero-route)" stroke-width="5" stroke-linecap="round"/>
+            <g class="hero-node"><circle cx="26" cy="262" r="9" fill="#0a2b49" stroke="#7fb6e3" stroke-width="3"/><circle cx="26" cy="262" r="3.5" fill="#7fb6e3"/></g>
+            <g class="hero-node"><circle cx="166" cy="198" r="11" fill="#0a2b49" stroke="#f5a623" stroke-width="3"/><circle cx="166" cy="198" r="4" fill="#f5a623"/></g>
+            <g class="hero-node"><circle cx="272" cy="150" r="12" fill="#0a2b49" stroke="#f5a623" stroke-width="3"/><path d="M267 150l4 4 7-8" stroke="#f5a623" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <g class="hero-node"><circle cx="396" cy="34" r="10" fill="#0a2b49" stroke="#ffd894" stroke-width="3"/><circle cx="396" cy="34" r="4" fill="#ffd894"/></g>
+            <g class="hero-pulse"><path d="M300 130h26l10-18 12 40 10-22h28" stroke="#f5a623" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+          </svg>
+        </div>
+        <p class="cost-hero-quote">„Życie jest krótkie, sztuka leczenia długa, okazja ulotna…” <span>Hipokrates, „Afortyzmy”, I, 1</span></p>
       </div>
 
       <section class="cost-block cost-need">
@@ -117,6 +136,96 @@
 
         <p class="need-close">
           Jeśli na któreś z tych pytań nie masz gotowej odpowiedzi, ten moduł jest właśnie o tym.
+        </p>
+      </section>
+
+      <section class="cost-path" id="sciezka" aria-labelledby="sciezka-title">
+        <p class="eyebrow" style="color:var(--teal-dark)">Ścieżka leczenia</p>
+        <h2 id="sciezka-title">Od pierwszego wyniku do powrotu do domu.</h2>
+        <p class="lead" style="margin-top:8px;max-width:70ch">
+          Tak wygląda droga pacjenta krok po kroku. Po lewej to, co dzieje się w kolejce.
+          Po prawej to, co wnosi ochrona kosztów leczenia. Czas zależy od przypadku i placówki.
+        </p>
+        <div class="path-track" id="path-track">
+          <div class="path-rail" aria-hidden="true"><i id="path-rail-fill"></i></div>
+          <ol class="path-steps">
+            <li class="path-step" data-path>
+              <span class="path-dot" aria-hidden="true">1</span>
+              <div class="path-card">
+                <p class="path-when">Dzień 0</p>
+                <h3>Diagnoza</h3>
+                <p>Od chwili, gdy słyszysz diagnozę, liczy się każdy tydzień. Wtedy pojawia się pytanie: co dalej i jak szybko?</p>
+                <div class="path-compare">
+                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Pierwszy termin zależy od oddziału i bywa odległy.</span></div>
+                  <div class="path-ok"><small>Z ochroną</small><span>Zgłoszenie uruchamia opiekuna sprawy i konkretny plan.</span></div>
+                </div>
+              </div>
+            </li>
+            <li class="path-step" data-path>
+              <span class="path-dot" aria-hidden="true">2</span>
+              <div class="path-card">
+                <p class="path-when">Pierwsze dni</p>
+                <h3>Konsultacja specjalisty</h3>
+                <p>Specjalista porządkuje wyniki i mówi, jakie badania są potrzebne, zanim zacznie się leczenie.</p>
+                <div class="path-compare">
+                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Termin do specjalisty bywa rozłożony w czasie.</span></div>
+                  <div class="path-ok"><small>Z ochroną</small><span>Konsultacja lekarza specjalisty do 5 dni roboczych.</span></div>
+                </div>
+              </div>
+            </li>
+            <li class="path-step" data-path>
+              <span class="path-dot" aria-hidden="true">3</span>
+              <div class="path-card">
+                <p class="path-when">Kolejne tygodnie</p>
+                <h3>Badania i druga opinia</h3>
+                <p>Dokładna diagnostyka ustala stopień zaawansowania i wariant leczenia. Przy poważnej chorobie warto ją potwierdzić.</p>
+                <div class="path-compare">
+                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Badania i wizyty rozkładają się na wiele tygodni.</span></div>
+                  <div class="path-ok"><small>Z ochroną</small><span>Badania do 10 dni roboczych i druga opinia medyczna eksperta.</span></div>
+                </div>
+              </div>
+            </li>
+            <li class="path-step" data-path>
+              <span class="path-dot" aria-hidden="true">4</span>
+              <div class="path-card">
+                <p class="path-when">Decyzja</p>
+                <h3>Wybór leczenia</h3>
+                <p>Lekarz proponuje ścieżkę: operację, leczenie zachowawcze albo terapię nierefundowaną. Tu pojawia się kwestia kosztów.</p>
+                <div class="path-compare">
+                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Dostępne są procedury refundowane w danym momencie.</span></div>
+                  <div class="path-ok"><small>Z ochroną</small><span>Trzy propozycje klinik dopasowane do rozpoznania i suma 2 000 000 EUR.</span></div>
+                </div>
+              </div>
+            </li>
+            <li class="path-step" data-path>
+              <span class="path-dot" aria-hidden="true">5</span>
+              <div class="path-card">
+                <p class="path-when">Leczenie</p>
+                <h3>Zabieg i pobyt</h3>
+                <p>W leczeniu za granicą warunki pobytu też mają znaczenie: podróż, nocleg blisko szpitala, osoba towarzysząca.</p>
+                <div class="path-compare">
+                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Termin operacji zależy od planu oddziału.</span></div>
+                  <div class="path-ok"><small>Z ochroną</small><span>Podróż i hotel dla Ciebie i osoby towarzyszącej, 100 EUR za dzień w szpitalu do 60 dni.</span></div>
+                </div>
+              </div>
+            </li>
+            <li class="path-step" data-path>
+              <span class="path-dot" aria-hidden="true">6</span>
+              <div class="path-card">
+                <p class="path-when">Powrót</p>
+                <h3>Opieka po leczeniu</h3>
+                <p>Po powrocie zostaje kontrola stanu zdrowia i leki. To etap, o którym łatwo zapomnieć wcześniej.</p>
+                <div class="path-compare">
+                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Dalsza opieka w Polsce zgodnie z kolejkami.</span></div>
+                  <div class="path-ok"><small>Z ochroną</small><span>Opieka kontrolna według planu szpitala i zwrot leków do 2 miesięcy.</span></div>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <p class="hint" style="margin-top:14px;max-width:72ch">
+          Przykład poglądowy. Czas dostępu do świadczeń zależy od przypadku, oddziału i placówki.
+          Limity i zakres określa umowa oraz dokument potwierdzający ochronę.
         </p>
       </section>
 
@@ -515,6 +624,11 @@
               <span class="hint">Składka zależy tylko od wieku. Wiek liczy się w dniu zawarcia umowy.</span>
             </div>
           </div>
+          <div class="age-slider">
+            <label for="cost-age-range" class="sr-only">Suwak wieku</label>
+            <input id="cost-age-range" type="range" min="0" max="85" step="1" value="34" aria-label="Wiek na suwaku">
+            <div class="age-slider-scale"><span>0 lat</span><span>85 lat</span></div>
+          </div>
           <div class="cost-out" id="cost-out" aria-live="polite">
             <div class="cost-amount">
               <span id="cost-amount">wpisz wiek</span>
@@ -524,6 +638,7 @@
               <p>Podaj wiek, a pokażemy składkę z tabeli poniżej. Kwoty są miesięczne i dotyczą jednej osoby.</p>
             </div>
           </div>
+          <div class="cost-bands" id="cost-bands" aria-hidden="true"></div>
           <p class="cost-note" id="cost-note" hidden></p>
           <div class="cost-set-aside" id="cost-set-aside" hidden></div>
           <p class="hint" style="margin-top:14px">
@@ -573,19 +688,19 @@
         </p>
 
         <form id="family-form" class="family-form" novalidate>
-          <label class="plan-option"><input type="checkbox" id="pick-self"> <span>Wybieram ten plan dla siebie.</span></label>
+          <label class="plan-option" data-plan-option><input type="checkbox" id="pick-self"> <img class="plan-option-ico" src="assets/cost/person-self.svg?v=1" alt="" aria-hidden="true" decoding="async"> <span>Wybieram ten plan dla siebie.</span></label>
           <div class="plan-person" id="self-box" hidden>
             <div class="field"><label for="self-name">Imię</label><input id="self-name" autocomplete="given-name" placeholder="np. Anna"></div>
             <div class="field"><label for="self-age">Wiek</label><input id="self-age" inputmode="numeric" placeholder="np. 34"></div>
           </div>
 
-          <label class="plan-option"><input type="checkbox" id="pick-partner"> <span>Wybieram ten plan dla małżonka lub partnera.</span></label>
+          <label class="plan-option" data-plan-option><input type="checkbox" id="pick-partner"> <img class="plan-option-ico" src="assets/cost/person-partner.svg?v=1" alt="" aria-hidden="true" decoding="async"> <span>Wybieram ten plan dla małżonka lub partnera.</span></label>
           <div class="plan-person" id="partner-box" hidden>
             <div class="field"><label for="partner-name">Imię</label><input id="partner-name" autocomplete="off" placeholder="np. Piotr"></div>
             <div class="field"><label for="partner-age">Wiek</label><input id="partner-age" inputmode="numeric" placeholder="np. 36"></div>
           </div>
 
-          <label class="plan-option"><input type="checkbox" id="pick-children"> <span>Wybieram ten plan dla dziecka lub dzieci.</span></label>
+          <label class="plan-option" data-plan-option><input type="checkbox" id="pick-children"> <img class="plan-option-ico" src="assets/cost/person-child.svg?v=1" alt="" aria-hidden="true" decoding="async"> <span>Wybieram ten plan dla dziecka lub dzieci.</span></label>
           <div class="plan-children" id="children-box" hidden>
             <div id="children-list"></div>
             <button type="button" class="btn ghost" id="add-child">Dodaj dziecko</button>
@@ -595,6 +710,13 @@
         </form>
 
         <div class="family-sum" id="family-sum" hidden aria-live="polite">
+          <div class="family-sum-head">
+            <img class="family-sum-art" src="assets/illus-tarcza.svg" alt="" aria-hidden="true">
+            <div>
+              <p class="family-sum-kicker">Twój zakres kosztów leczenia</p>
+              <p class="family-sum-scope" id="family-scope"></p>
+            </div>
+          </div>
           <div class="family-rows" id="family-rows"></div>
           <div class="family-total"><span>Razem miesięcznie</span><b id="family-total">0 zł</b></div>
           <p class="hint" id="family-note"></p>
@@ -654,6 +776,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=291"></script>
+<script src="app.js?v=292"></script>
 </body>
 </html>

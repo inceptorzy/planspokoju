@@ -4298,6 +4298,7 @@
       overlay.remove();
       document.body.classList.remove("cost-intro-open");
       window.scrollTo({ top: 0 });
+      document.dispatchEvent(new Event("cost-intro-done"));
       track("cost_intro_done");
     }
 
@@ -4469,6 +4470,34 @@
     const note = $("#cost-note");
     const compare = $("#cost-compare");
     const rows = $$("#prem-table tbody tr");
+    const rangeEl = $("#cost-age-range");
+    const bandsEl = $("#cost-bands");
+
+    /* Paski wszystkich przedziałów wieku: wysokość rośnie z kwotą składki.
+       Kliknięcie paska ustawia wiek z jego przedziału. */
+    if (bandsEl) {
+      const top = Math.max(...COST_BANDS.map((band) => band[2]));
+      bandsEl.innerHTML = COST_BANDS.map(([from, to, premium]) =>
+        `<span class="cost-band" data-band-age="${from}" style="--h:${Math.round((premium / top) * 100)}%">` +
+        `<i aria-hidden="true"></i><small>${from}</small></span>`).join("");
+      bandsEl.addEventListener("click", (event) => {
+        const bar = event.target.closest("[data-band-age]");
+        if (!bar) return;
+        const age = Number(bar.dataset.bandAge);
+        if (!isFinite(age)) return;
+        ageEl.value = String(age);
+        if (rangeEl) rangeEl.value = String(age);
+        render();
+      });
+    }
+
+    function paintBands(age) {
+      if (!bandsEl) return;
+      $$(".cost-band", bandsEl).forEach((bar, index) => {
+        const band = COST_BANDS[index];
+        bar.classList.toggle("is-on", !!band && isFinite(age) && age >= band[0] && age <= band[1]);
+      });
+    }
 
     function clearActive() {
       rows.forEach((row) => row.classList.remove("is-active"));
@@ -4478,6 +4507,8 @@
       const raw = ageEl.value.trim();
       const age = raw === "" ? NaN : Math.floor(Number(raw));
       clearActive();
+      paintBands(age);
+      if (rangeEl && isFinite(age)) rangeEl.value = String(clamp(age, 0, 85));
 
       const aside = $("#cost-set-aside");
 
@@ -4544,7 +4575,106 @@
 
     ageEl.addEventListener("input", render);
     ageEl.addEventListener("change", render);
+    if (rangeEl) {
+      rangeEl.addEventListener("input", () => {
+        ageEl.value = rangeEl.value;
+        render();
+      });
+    }
     render();
+  }
+
+  /* Oś czasu „Ścieżka leczenia”: każdy krok odsłania się po dojechaniu,
+     a złota linia rośnie razem z przewijaniem strony. */
+  function initCostPath() {
+    const track = $("#path-track");
+    if (!track) return;
+    /* Gdy najpierw trwa pełnoekranowe wprowadzenie z pytaniami, oś czasu
+       startuje dopiero po jego zamknięciu. */
+    if (document.body.classList.contains("cost-intro-open")) {
+      document.addEventListener("cost-intro-done", () => initCostPath(), { once: true });
+      return;
+    }
+    const steps = $$(".path-step", track);
+    const fill = $("#path-rail-fill");
+    if (!steps.length) return;
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          io.unobserve(entry.target);
+        });
+      }, { threshold: 0.22, rootMargin: "0px 0px -6% 0px" });
+      steps.forEach((step) => io.observe(step));
+    } else {
+      steps.forEach((step) => step.classList.add("is-in"));
+    }
+
+    let ticking = false;
+    function paintRail() {
+      ticking = false;
+      if (!fill) return;
+      const rect = track.getBoundingClientRect();
+      const middle = (window.innerHeight || 800) * 0.55;
+      const ratio = clamp((middle - rect.top) / Math.max(1, rect.height), 0, 1);
+      fill.style.height = (ratio * 100).toFixed(1) + "%";
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(paintRail);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    paintRail();
+  }
+
+  /* Mapa świadczeń: z tabeli limitów budujemy karty z ikonami, a pełna
+     tabela zostaje pod przyciskiem „Pokaż limity jako tabelę”. */
+  function initCostLimits() {
+    const table = $(".limit-table");
+    const wrap = $(".limit-wrap");
+    if (!table || !wrap) return;
+    const groups = [];
+    let current = null;
+    $$("tbody tr", table).forEach((tr) => {
+      if (tr.classList.contains("limit-group")) {
+        current = { title: tr.textContent.trim(), rows: [] };
+        groups.push(current);
+        return;
+      }
+      const cells = $$("td", tr);
+      if (current && cells.length >= 2) {
+        current.rows.push([cells[0].textContent.trim(), cells[cells.length - 1].textContent.trim()]);
+      }
+    });
+    if (!groups.length) return;
+
+    const icons = [
+      '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#E6F0F9"/><circle cx="20" cy="20" r="11" stroke="#005CA9" stroke-width="3"/><path d="M20 14v12M14 20h12" stroke="#F5A623" stroke-width="3.5" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#E6F0F9"/><path d="M20 30C10 24 7 18 11 13c3-3 7-2 9 1 2-3 6-4 9-1 4 5 1 11-9 17z" fill="#005CA9"/><path d="M12 21h5l2-4 3 8 2-4h4" stroke="#F5A623" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#E6F0F9"/><path d="M20 11c-4-4-9-2-9 3 0 5 5 8 9 11 4-3 9-6 9-11 0-5-5-7-9-3z" fill="#005CA9"/><circle cx="28" cy="28" r="7" fill="#F5A623"/><path d="M25 28l2 2 4-4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#E6F0F9"/><path d="M20 32c-8-5-11-11-8-16 2-3 6-2 8 1 2-3 6-4 8-1 3 5 0 11-8 16z" stroke="#005CA9" stroke-width="3"/><path d="M13 20c4-2 7 2 10 0s4-3 4-3" stroke="#F5A623" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    ];
+
+    const cards = document.createElement("div");
+    cards.className = "limit-cards";
+    cards.innerHTML = groups.map((group, index) => `
+      <article class="limit-card">
+        <span class="limit-card-ico" aria-hidden="true">${icons[index % icons.length]}</span>
+        <h3>${escHtml(group.title)}</h3>
+        <ul>${group.rows.map(([label, value], rowIndex) =>
+          `<li class="${rowIndex === 0 ? "is-key" : ""}"><span>${escHtml(label)}</span><b>${escHtml(value)}</b></li>`).join("")}</ul>
+      </article>`).join("");
+    wrap.parentNode.insertBefore(cards, wrap);
+
+    const details = document.createElement("details");
+    details.className = "limit-more";
+    details.innerHTML = "<summary>Pokaż limity jako tabelę</summary>";
+    wrap.parentNode.insertBefore(details, wrap);
+    details.appendChild(wrap);
   }
 
 
@@ -4597,6 +4727,7 @@
     const rowsBox = $("#family-rows");
     const totalEl = $("#family-total");
     const noteEl = $("#family-note");
+    const scopeEl = $("#family-scope");
 
     if (store.data.name && $("#self-name") && !$("#self-name").value) {
       $("#self-name").value = String(store.data.name).trim().split(/\s+/)[0];
@@ -4684,6 +4815,16 @@
       const total = ready.reduce((sum, entry) => sum + entry.premium, 0);
       const problems = entries.filter((entry) => entry.problem).map((entry) => entry.problem);
 
+      if (scopeEl) {
+        const hasSelf = entries.some((entry) => entry.role === "self");
+        const hasFamily = entries.some((entry) => entry.role !== "self");
+        scopeEl.textContent = !entries.length
+          ? ""
+          : hasSelf && hasFamily
+            ? "Zakres: Ty i bliscy"
+            : hasSelf ? "Zakres: tylko Ty" : "Zakres: bliscy";
+      }
+
       if (!entries.length) {
         sumBox.hidden = true;
         rowsBox.innerHTML = "";
@@ -4713,6 +4854,10 @@
       partnerBox.hidden = !pickPartner.checked;
       childrenBox.hidden = !pickChildren.checked;
       if (pickChildren.checked && !childrenList.children.length) addChild();
+      $$("[data-plan-option]", form).forEach((label) => {
+        const box = $("input", label);
+        label.classList.toggle("is-on", !!(box && box.checked));
+      });
     }
 
     [pickSelf, pickPartner, pickChildren].forEach((box) => {
@@ -6080,6 +6225,8 @@
     if (page === "cost") initCostQuestions();
     if (page === "cost") initCostTabs();
     if (page === "cost") initCost();
+    if (page === "cost") initCostLimits();
+    if (page === "cost") initCostPath();
     if (page === "cost") initFamilyPlan();
     initExtraPlanSummary();
     initAdvisorDossier();
