@@ -4168,20 +4168,42 @@
     });
   }
 
-  /* Pytania otwierające moduł dodatkowy idą jedno po drugim. Po ostatnim
-     pytaniu pokazuje się zdanie, które łączy je z resztą modułu. */
+  /* Pytania otwierające moduł dodatkowy idą jedno po drugim na pełnym ekranie,
+     tak jak plansza priorytetów: dopóki klient nie przejdzie wszystkich,
+     reszta strony czeka ukryta pod spodem. Po ostatnim pytaniu wraca strona
+     modułu, a pytania zostają w niej jako zwykła lista. */
   function initCostQuestions() {
+    const section = $(".cost-need");
     const list = $(".cost-need .need-list");
-    if (!list) return;
+    if (!section || !list) return;
     const items = Array.from(list.children).filter((el) => el.tagName === "LI");
     if (items.length < 2) return;
+    if (store.data.costIntroDone) return;
     const close = $(".cost-need .need-close");
+    const heading = $("h2", section);
+    if (heading) heading.id = "cost-intro-title";
+
+    const overlay = document.createElement("div");
+    overlay.className = "cost-intro";
+    overlay.id = "cost-intro";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "cost-intro-title");
+    const inner = document.createElement("div");
+    inner.className = "cost-intro-in";
+    overlay.appendChild(inner);
+
+    const anchor = section.nextSibling;
+    const parent = section.parentNode;
+    inner.appendChild(section);
+    document.body.appendChild(overlay);
+    document.body.classList.add("cost-intro-open");
 
     const nav = document.createElement("div");
     nav.className = "need-nav";
     nav.innerHTML =
       '<span class="need-progress" aria-live="polite"></span>' +
-      '<button class="btn accent small" type="button" data-need-next>Następne pytanie →</button>';
+      '<button class="btn accent" type="button" data-need-next>Następne pytanie →</button>';
     list.insertAdjacentElement("afterend", nav);
     const progress = $(".need-progress", nav);
     const nextBtn = $("[data-need-next]", nav);
@@ -4194,10 +4216,12 @@
         item.classList.add("is-step");
         item.style.counterReset = "need " + index;
         item.hidden = index !== at;
+        const details = $("details", item);
+        if (details) details.open = index === at;
       });
       progress.textContent = `Pytanie ${at + 1} z ${items.length}`;
       const last = at === items.length - 1;
-      nextBtn.hidden = last;
+      nextBtn.textContent = last ? "Przejdź do modułu →" : "Następne pytanie →";
       if (close) {
         close.hidden = !last;
         if (last) {
@@ -4208,16 +4232,43 @@
       }
     }
 
+    function finish() {
+      saveData({ costIntroDone: true });
+      items.forEach((item) => {
+        item.hidden = false;
+        item.classList.remove("is-step");
+        item.style.counterReset = "";
+        const details = $("details", item);
+        if (details) details.open = false;
+      });
+      nav.remove();
+      if (close) {
+        close.hidden = false;
+        close.classList.remove("is-in");
+      }
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(section, anchor);
+      else parent.appendChild(section);
+      overlay.remove();
+      document.body.classList.remove("cost-intro-open");
+      window.scrollTo({ top: 0 });
+      track("cost_intro_done");
+    }
+
     nextBtn.addEventListener("click", () => {
-      if (at >= items.length - 1) return;
+      if (at >= items.length - 1) {
+        finish();
+        return;
+      }
       at += 1;
       paint();
+      overlay.scrollTo({ top: 0, behavior: "smooth" });
       const sum = $("summary", items[at]);
       if (sum) sum.focus({ preventScroll: true });
-      items[at].scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
     paint();
+    const firstSum = $("summary", items[0]);
+    if (firstSum) firstSum.focus({ preventScroll: true });
   }
 
   /* =========================================================
