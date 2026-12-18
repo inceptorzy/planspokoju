@@ -4909,6 +4909,15 @@ html[data-theme="dark"] .landing-aurora .tile.is-locked { background: rgba(255, 
   .aurora-gl span { filter: blur(44px); opacity: .55; }
 }
 
+/* Ramka „Koszty leczenia” stała przy samej linii horyzontu i wyglądała jak
+   podklejona do ciemnej sceny. Dostaje własny odstęp i cień, więc czyta się
+   jako osobna karta pod sceną. */
+.landing-aurora + .extra-band { padding-top: clamp(24px, 3vw, 38px); }
+.landing-aurora + .extra-band .extra-card {
+  border-radius: 10px;
+  box-shadow: 0 22px 44px -30px rgba(0, 26, 48, .55);
+}
+
 /* Wydruk nie może ukryć sekcji, które czekają na wejście na ekran. */
 @media print {
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
