@@ -5189,3 +5189,12 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
   .illus.illus-factor { width: 52px; top: 14px; right: 14px; }
   .factor-card .factor-title { padding-right: 64px; }
 }
+
+/* Tarcza w wyniku stoi w linii nad tytułem, a nie jako znak wodny pod treścią. */
+.illus.illus-result {
+  position: static; right: auto; bottom: auto;
+  width: 64px; height: auto; margin: 0 0 10px; opacity: .95;
+}
+@media (max-width: 900px) {
+  .illus.illus-result { width: 52px; opacity: .95; }
+}

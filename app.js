@@ -5734,7 +5734,7 @@
     if (head && moduleArt[page]) add(head, moduleArt[page], "illus-module", true);
     add($(".landing .hero"), "illus-spokoj.svg", "illus-hero", false);
     add($(".handoff .plan-head"), "illus-rodzina.svg", "illus-plan", true);
-    add($(".result"), "illus-tarcza.svg", "illus-result", true);
+    add($(".result .result-head > div:first-child"), "illus-tarcza.svg", "illus-result", true);
   }
 
   /* Sekcje wchodzą łagodnie, gdy pojawiają się na ekranie. Bez tego skryptu
