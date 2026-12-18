@@ -4621,8 +4621,16 @@
     const welcome = $("#welcome");
     if (!welcome) return;
 
-    /* Pytania przeszliśmy już wcześniej: nie pytamy drugi raz. */
+    /* Pytania przeszliśmy już wcześniej: nie pytamy drugi raz.
+       Ekran z cytatem i szybkim wynikiem wita tylko nowego klienta. Kto ma
+       już wynik w którymś module albo wrócił po zamknięciu karty, widzi
+       od razu swoje kafelki, a nie stronę tytułową. */
     if (store.data.prioritiesSet) return;
+    if (doneCount() > 0) {
+      welcome.hidden = true;
+      document.body.classList.remove("welcome-open", "intro-open");
+      return;
+    }
 
     /* Plansza wita przed planem: moduły i stopka czekają na wybór. */
     welcome.hidden = false;
