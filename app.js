@@ -2304,6 +2304,8 @@
     const variantTabs = $("#variant-tabs");
     const variantAdd = $("#variant-add");
     const variantHint = $("#variant-hint");
+    const scenarioTabs = $$(".scenario-tab");
+    let activeScenarioTab = "ill";
     /* Do trzech wariantów okresu: bazowy i dwa dodatkowe. */
     const MAX_VARIANTS = 3;
 
@@ -2633,6 +2635,50 @@
       alignTimer = setTimeout(alignHeads, 120);
     });
 
+    /* Trzy sytuacje stoją pod zakładkami: na ekranie jest jedna karta naraz,
+       więc strona nie przytłacza. Stan zakładki pokazuje, czy luka jest już
+       policzona. Klawiatura działa strzałkami w lewo i w prawo. */
+    function showScenarioTab(id, focus) {
+      if (!["ill", "inv", "death"].includes(id)) id = "ill";
+      activeScenarioTab = id;
+      scenarios.forEach((sc) => { sc.hidden = sc.dataset.scenario !== id; });
+      scenarioTabs.forEach((tab) => {
+        const on = tab.dataset.scenarioTab === id;
+        tab.classList.toggle("is-active", on);
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+      });
+      alignHeads();
+      if (focus) {
+        const active = scenarioTabs.find((tab) => tab.dataset.scenarioTab === id);
+        if (active) active.focus({ preventScroll: true });
+      }
+    }
+
+    function syncScenarioTabs() {
+      scenarioTabs.forEach((tab) => {
+        const id = tab.dataset.scenarioTab;
+        const r = shown ? last[id] : null;
+        const gap = !!(r && r.gap > 0);
+        const ok = !!(r && r.gap <= 0);
+        tab.classList.toggle("has-gap", gap);
+        tab.classList.toggle("has-ok", ok);
+        const dot = tab.querySelector(".scenario-tab-dot");
+        if (dot) dot.textContent = gap ? "!" : ok ? "✓" : "";
+      });
+    }
+
+    scenarioTabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => showScenarioTab(tab.dataset.scenarioTab));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const step = event.key === "ArrowRight" ? 1 : -1;
+        const next = (index + step + scenarioTabs.length) % scenarioTabs.length;
+        showScenarioTab(scenarioTabs[next].dataset.scenarioTab, true);
+      });
+    });
+
     function resetScenario(sc) {
       sc.classList.remove("is-calc");
       $("[data-gap]", sc).textContent = "do policzenia";
@@ -2733,6 +2779,7 @@
       });
 
       updateSummary();
+      syncScenarioTabs();
     }
 
     /* Liczby dla dowolnego wariantu, bez ruszania ekranu: potrzebne do
@@ -3008,6 +3055,8 @@
     applyVariantScope(variants[activeVariant].scope);
     setLock();
     renderVariantTabs();
+    showScenarioTab(activeScenarioTab);
+    syncScenarioTabs();
     alignHeads();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignHeads);
   }

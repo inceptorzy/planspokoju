@@ -5687,3 +5687,158 @@ html[data-theme="dark"] .family-row { background: rgba(255, 255, 255, .04); }
 
 /* Kotwica „Zobacz ścieżkę leczenia” zatrzymuje się pod przyklejonym nagłówkiem. */
 .cost-path { scroll-margin-top: calc(var(--header-h, 96px) + 14px); }
+
+/* =========================================================
+   Spójna oprawa modułów 1–4 i planu: granatowa scena z wynikiem,
+   złote liczby i jasne formularze. Ten sam język co ścieżka leczenia.
+   ========================================================= */
+
+/* Nagłówek modułu 1–4: granatowa scena jak w module kosztów leczenia. */
+.module-head.has-quote {
+  position: relative; overflow: hidden;
+  padding: clamp(24px, 3.4vw, 42px);
+  border-radius: 12px;
+  background:
+    radial-gradient(620px 340px at 86% 18%, rgba(74, 159, 224, .38) 0%, rgba(74, 159, 224, 0) 68%),
+    linear-gradient(154deg, #002440 0%, #003b6c 52%, #00497d 100%);
+  color: #fff;
+  isolation: isolate;
+}
+.module-head.has-quote::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, rgba(245, 166, 35, 0) 0%, rgba(245, 166, 35, .9) 50%, rgba(245, 166, 35, 0) 100%);
+}
+.module-head.has-quote h1 { color: #fff; }
+.module-head.has-quote .lead { color: rgba(255, 255, 255, .86); }
+.module-head.has-quote .module-eyebrow {
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .18);
+  color: #fff;
+}
+.module-head.has-quote .module-eyebrow span { color: #f3dfb4; }
+.module-head.has-quote .risk-drawer-btn {
+  background: transparent; color: #fff; border-color: rgba(255, 255, 255, .38);
+}
+.module-head.has-quote .risk-drawer-btn:hover {
+  background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .65);
+}
+.module-head.has-quote .risk-drawer-btn:focus-visible { outline-color: #f3dfb4; }
+.module-head.has-quote .welcome-quote {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .16);
+  border-top-color: var(--gold);
+}
+.module-head.has-quote .welcome-quote p { color: #fff; }
+.module-head.has-quote .welcome-quote footer { color: #f3dfb4; border-top-color: rgba(255, 255, 255, .16); }
+
+/* Wynik modułów 1–3: ciemna scena i złota liczba. */
+.result-hero {
+  background:
+    radial-gradient(420px 220px at 88% 0%, rgba(74, 159, 224, .34) 0%, rgba(74, 159, 224, 0) 70%),
+    linear-gradient(154deg, #002440 0%, #003b6c 58%, #00497d 100%);
+  border: 0; border-left: 4px solid var(--gold); border-radius: 10px;
+  padding: 18px 22px;
+  box-shadow: 0 18px 40px -28px rgba(0, 36, 64, .7);
+}
+.result-hero small { color: #f3dfb4; }
+.result-hero-value { color: var(--gold); }
+.result-hero > span { color: rgba(255, 255, 255, .8); }
+.result-hero.compact { padding: 16px 18px; }
+
+/* Pasek przejścia do następnego modułu: ta sama scena, złoty przycisk. */
+.next-bar {
+  background:
+    radial-gradient(520px 260px at 90% 0%, rgba(74, 159, 224, .32) 0%, rgba(74, 159, 224, 0) 70%),
+    linear-gradient(154deg, #002440 0%, #003b6c 58%, #00497d 100%);
+  border: 0; border-radius: 12px; padding: 22px 26px; color: #fff;
+}
+.next-bar b { color: #fff; }
+.next-bar p { color: rgba(255, 255, 255, .82); }
+.next-bar .btn.accent { background: var(--gold); color: #1b1b1b; border-color: var(--gold); }
+.next-bar .btn.accent:hover { background: #ffb93e; border-color: #ffb93e; }
+
+/* Moduł 3: zakładki sytuacji. Jedna karta na ekranie, bez ściany trzech kolumn. */
+.scenario-tabs {
+  display: flex; gap: 8px; margin-top: 18px;
+  overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+}
+.scenario-tabs::-webkit-scrollbar { display: none; }
+.scenario-tab {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card);
+  color: var(--text-navy); font: 600 13.5px/1.2 "Source Sans 3", "Source Sans Pro", Arial, sans-serif;
+  cursor: pointer; white-space: nowrap;
+}
+.scenario-tab:hover { border-color: var(--navy); }
+.scenario-tab:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.scenario-tab.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.scenario-tab-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  font-size: 11px; font-style: normal; font-weight: 700; line-height: 1;
+  background: rgba(0, 0, 0, .06); color: transparent;
+}
+.scenario-tab.is-active .scenario-tab-dot { background: rgba(255, 255, 255, .16); }
+.scenario-tab.has-gap .scenario-tab-dot { background: #ffd0c7; color: #7a1a10; }
+.scenario-tab.has-ok .scenario-tab-dot { background: #c8f0e8; color: #00594f; }
+.scenario-grid { grid-template-columns: minmax(0, 1fr); }
+.scenario { max-width: 840px; }
+.scenario[hidden] { display: none !important; }
+
+/* Karta sytuacji: wynik „Tyle brakuje do spokoju” na granatowej scenie. */
+.scenario .gap-box {
+  background: linear-gradient(154deg, #002440 0%, #003b6c 58%, #00497d 100%);
+  border-top: 0; padding: 16px 18px 18px;
+}
+.scenario .gap-box label { color: #f3dfb4; }
+.scenario .gap-box b { color: var(--gold); font-size: clamp(28px, 3vw, 36px); }
+.scenario .gap-box p { color: rgba(255, 255, 255, .8); }
+.scenario .gap-box.ok { background: linear-gradient(154deg, #003b34 0%, #00594f 100%); }
+.scenario .gap-box.ok b { color: #9ff0e2; }
+.scenario .gap-box.small { background: linear-gradient(154deg, #002440 0%, #003b6c 58%, #00497d 100%); }
+.scenario .gap-box.small b { color: var(--gold); }
+
+/* Moduł 4: wynik ścieżki na granatowej scenie. */
+.cap-result-head {
+  background:
+    radial-gradient(420px 220px at 88% 0%, rgba(74, 159, 224, .34) 0%, rgba(74, 159, 224, 0) 70%),
+    linear-gradient(154deg, #002440 0%, #003b6c 58%, #00497d 100%);
+  border-radius: 10px; padding: 20px 22px; color: #fff;
+}
+.cap-result-head .result-title { color: #fff; }
+.cap-result-head .result-title::after { background: var(--gold); }
+.cap-result-head .result-lead { color: rgba(255, 255, 255, .82); }
+.cap-result-head .badge { background: var(--gold); color: #002440; }
+.cap-result-head .cap-edit { color: #ffd894; }
+.cap-result-head .cap-edit:hover { color: #fff; }
+
+/* Moduł 4: kafelek „Zobacz Twój plan” i sam plan w tym samym stylu. */
+.plan-teaser {
+  background:
+    radial-gradient(560px 300px at 88% 0%, rgba(74, 159, 224, .34) 0%, rgba(74, 159, 224, 0) 70%),
+    linear-gradient(154deg, #002440 0%, #003b6c 58%, #00497d 100%);
+  border: 0; border-radius: 12px; color: #fff;
+}
+.plan-teaser-kicker { color: #f3dfb4; }
+.plan-teaser h2 { color: #fff; }
+.plan-teaser p, .plan-teaser-msg { color: rgba(255, 255, 255, .82); }
+.plan-teaser .btn.accent { background: var(--gold); color: #1b1b1b; border-color: var(--gold); }
+.plan-teaser .btn.accent:hover { background: #ffb93e; border-color: #ffb93e; }
+
+.handoff {
+  background:
+    radial-gradient(620px 340px at 88% 0%, rgba(74, 159, 224, .34) 0%, rgba(74, 159, 224, 0) 70%),
+    linear-gradient(154deg, #002440 0%, #003b6c 52%, #00497d 100%);
+  border: 0; border-radius: 12px;
+}
+.handoff .plan-big { color: var(--gold); }
+.handoff .summary-tile { border-left: 3px solid var(--gold); }
+.handoff .summary-tile b { color: #ffd894; }
+.handoff .plan-extra { border-color: rgba(245, 166, 35, .5); background: rgba(245, 166, 35, .1); }
+
+@media (max-width: 640px) {
+  .module-head.has-quote { padding: 22px 18px; }
+  .scenario-tab { padding: 9px 13px; font-size: 12.5px; }
+  .result-hero { padding: 16px 18px; }
+}
