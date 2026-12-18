@@ -542,6 +542,14 @@ legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 8px; }
 
 .field input:focus, .field select:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px rgba(0,92,169,.16); }
 
+/* Kwoty w polach modułu 3: separator tysięcy i „zł” w ramce. */
+.money-field { position: relative; }
+.money-field input { padding-right: 44px; }
+.money-suffix {
+  position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; font-weight: 600; color: var(--muted); pointer-events: none;
+}
+
 .hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
 .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }

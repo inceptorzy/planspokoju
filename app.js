@@ -15,6 +15,25 @@
     return isFinite(parsed) && parsed > 0 ? parsed : 0;
   };
   const inputMoney = (n) => (n ? Math.round(n).toLocaleString("pl-PL") : "");
+  /* Wpisywana kwota od razu dostaje separator tysięcy, a kursor zostaje
+     przy tej samej cyfrze, żeby edycja w środku liczby nie skakała. */
+  const groupDigits = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  const formatMoneyTyping = (el) => {
+    const raw = el.value;
+    const caret = el.selectionStart == null ? raw.length : el.selectionStart;
+    const digitsBefore = (raw.slice(0, caret).match(/\d/g) || []).length;
+    const digits = raw.replace(/\D/g, "");
+    const out = digits ? groupDigits(digits) : "";
+    el.value = out;
+    if (document.activeElement !== el) return;
+    let pos = 0;
+    let seen = 0;
+    while (pos < out.length && seen < digitsBefore) {
+      if (/\d/.test(out[pos])) seen += 1;
+      pos += 1;
+    }
+    el.setSelectionRange(pos, pos);
+  };
 
   /* W wynikach każde zdanie zaczynamy od nowej linii. Zawinięcie w środku
      zdania potrafiło zostawić samą kwotę w wierszu i zmienić odbiór tekstu.
@@ -2809,7 +2828,12 @@
       $$("input", sc).forEach((input) => input.addEventListener("input", calc));
       $$("input", sc).forEach((input) => input.addEventListener("change", calc));
     });
-    [exp, sav, loan].forEach((el) => el.addEventListener("input", calc));
+    [exp, sav, loan].forEach((el) => {
+      el.addEventListener("input", () => {
+        formatMoneyTyping(el);
+        calc();
+      });
+    });
 
     summary.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-calm-answer]");

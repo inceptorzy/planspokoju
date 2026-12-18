@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 3: Czy wiesz, na jak długo wystarczy Twoja ochrona | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=236">
+<link rel="stylesheet" href="styles.css?v=237">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -82,17 +82,17 @@
           <div class="field-grid">
             <div class="field">
               <label for="exp">Miesięczne wydatki do zabezpieczenia</label>
-              <input id="exp" inputmode="decimal" autocomplete="off" placeholder="np. 8 000">
+              <div class="money-field"><input id="exp" inputmode="decimal" autocomplete="off" placeholder="np. 8 000"><span class="money-suffix" aria-hidden="true">zł</span></div>
               <span class="hint">Czynsz lub rata, rachunki, jedzenie, transport, leki, dzieci.</span>
             </div>
             <div class="field">
               <label for="sav">Oszczędności (opcjonalnie)</label>
-              <input id="sav" inputmode="decimal" autocomplete="off" placeholder="np. 50 000">
+              <div class="money-field"><input id="sav" inputmode="decimal" autocomplete="off" placeholder="np. 50 000"><span class="money-suffix" aria-hidden="true">zł</span></div>
               <span class="hint">Domyślnie ich nie ruszamy. Odliczysz je osobno w każdej sytuacji.</span>
             </div>
             <div class="field" id="loan-field">
               <label for="loan">Kredyty do spłaty (opcjonalnie)</label>
-              <input id="loan" inputmode="decimal" autocomplete="off" placeholder="np. 300 000" disabled>
+              <div class="money-field"><input id="loan" inputmode="decimal" autocomplete="off" placeholder="np. 300 000" disabled><span class="money-suffix" aria-hidden="true">zł</span></div>
               <span class="hint">Do spłaty po Twojej śmierci. Dotyczy tylko ochrony bliskich.</span>
             </div>
           </div>
@@ -372,6 +372,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=266"></script>
+<script src="app.js?v=267"></script>
 </body>
 </html>
