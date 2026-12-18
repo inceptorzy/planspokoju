@@ -5653,7 +5653,7 @@
     dim.setAttribute("aria-hidden", "true");
     document.body.appendChild(dim);
 
-    const INPUTS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, select';
+    const INPUTS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, select';
     const HOSTS = ".share-ask, .work-ask, .exp-row, .field, .plan-person, .what-if, .q-block, .quick-card, .factor-card, .card, .result";
     let host = null;
 
