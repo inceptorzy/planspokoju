@@ -5790,6 +5790,23 @@
     }, true);
   }
 
+  /* Grafiki kategorii wydatków w module 2: mały znak obok nazwy kategorii. */
+  function initCategoryIcons() {
+    $$(".exp-cat[data-cat]").forEach((cat) => {
+      const key = cat.dataset.cat;
+      const head = $(".exp-cat-head > div", cat);
+      if (!head || $(".cat-art", head)) return;
+      const img = document.createElement("img");
+      img.className = "illus cat-art";
+      img.src = "assets/categories/cat-" + key + ".svg?v=1";
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.decoding = "async";
+      head.insertBefore(img, head.firstChild);
+      head.classList.add("has-art");
+    });
+  }
+
   /* Ilustracje w barwach marki: w nagłówku modułu, na stronie głównej,
      w wyniku i w planie. Każda strona dostaje swoją. */
   function initIllustrations() {
@@ -5849,6 +5866,7 @@
     initAccordion();
     initFocusMode();
     initIllustrations();
+    initCategoryIcons();
     initTiles();
     initReveal();
     initWelcome();

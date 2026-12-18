@@ -5239,3 +5239,13 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
 
 /* Numer pytania idzie za kolejnością, także gdy widać tylko jedno. */
 .need-list li.is-step::before { content: counter(need); }
+
+/* Grafiki kategorii wydatków: znak po lewej, nazwa i podpis po prawej. */
+.exp-cat-head > div.has-art {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center;
+}
+.exp-cat-head > div.has-art .cat-art { grid-row: 1 / span 2; width: 44px; height: auto; }
+@media (max-width: 520px) {
+  .exp-cat-head > div.has-art { column-gap: 10px; }
+  .exp-cat-head > div.has-art .cat-art { width: 36px; }
+}
