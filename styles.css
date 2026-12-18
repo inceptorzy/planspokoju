@@ -5198,3 +5198,17 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
 @media (max-width: 900px) {
   .illus.illus-result { width: 52px; opacity: .95; }
 }
+
+/* Tryb skupienia bez nakładki: przygaszone okazuje się rodzeństwo na drodze
+   od aktywnego okienka do strony. Okienko zawsze zostaje ostre. */
+@media screen {
+  .is-dimmed {
+    filter: blur(2px) brightness(.78) saturate(.9);
+    pointer-events: none;
+    transition: filter .25s ease;
+  }
+  .focus-host { z-index: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-dimmed { transition: none !important; }
+}

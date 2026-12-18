@@ -5654,44 +5654,66 @@
   }
 
   /* Tryb skupienia: gdy piszesz w polu, reszta strony ciemnieje, a okienko
-     z polem zostaje jasne. Wyjście: Esc, klik poza okienkiem albo Tab dalej. */
+     z polem zostaje jasne. Wyjście: Esc, klik poza okienkiem albo Tab dalej.
+     Przygaszamy rodzeństwo na drodze od okienka do body, a nie nakładką nad
+     stroną. Dzięki temu okienko nigdy nie trafi pod przygaszenie, niezależnie
+     od animacji i warstw w module. */
   function initFocusMode() {
-    const dim = document.createElement("div");
-    dim.className = "focus-dim";
-    dim.setAttribute("aria-hidden", "true");
-    document.body.appendChild(dim);
-
     const INPUTS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, select';
     const HOSTS = ".share-ask, .work-ask, .exp-row, .field, .plan-person, .what-if, .q-block, .quick-card, .factor-card, .card, .result";
+    const SKIP = { SCRIPT: 1, STYLE: 1, LINK: 1, NOSCRIPT: 1, TEMPLATE: 1 };
     let host = null;
+    const dimmed = new Set();
+
+    function clearDim() {
+      dimmed.forEach((node) => node.classList.remove("is-dimmed"));
+      dimmed.clear();
+    }
+
+    function paintDim(next) {
+      const keep = new Set();
+      let el = next;
+      while (el && el !== document.body) {
+        const parent = el.parentElement;
+        if (!parent) break;
+        Array.from(parent.children).forEach((sib) => {
+          if (sib !== el && !SKIP[sib.tagName]) keep.add(sib);
+        });
+        el = parent;
+      }
+      dimmed.forEach((node) => {
+        if (!keep.has(node)) {
+          node.classList.remove("is-dimmed");
+          dimmed.delete(node);
+        }
+      });
+      keep.forEach((node) => {
+        if (!dimmed.has(node)) {
+          node.classList.add("is-dimmed");
+          dimmed.add(node);
+        }
+      });
+    }
 
     function clear() {
       if (!host) return;
       host.classList.remove("focus-host", "focus-host--sm");
       host = null;
       document.body.classList.remove("focus-mode");
+      clearDim();
     }
 
     function activate(target) {
       if (!target || target.disabled || target.closest("#print-sheet")) return clear();
       const next = target.closest(HOSTS);
       if (!next) return clear();
-      /* Okienko musi dać się wynieść nad przygaszoną stronę. Gdy któryś
-         z rodziców tworzy własny kontekst ułożenia (transform, filtr,
-         przezroczystość), tryb skupienia zamazałby samo okienko, więc
-         w takim miejscu go nie włączamy. */
-      for (let p = next.parentElement; p && p !== document.body; p = p.parentElement) {
-        const cs = getComputedStyle(p);
-        if (cs.transform !== "none" || cs.filter !== "none" || cs.perspective !== "none" || cs.opacity !== "1" || cs.isolation === "isolate" || /paint|layout|strict|content/.test(cs.contain)) {
-          return clear();
-        }
-      }
       if (next === host) return;
       if (host) host.classList.remove("focus-host", "focus-host--sm");
       host = next;
       host.classList.add("focus-host");
       host.classList.toggle("focus-host--sm", /\b(field|exp-row|share-ask|work-ask)\b/.test(host.className));
       document.body.classList.add("focus-mode");
+      paintDim(host);
     }
 
     document.addEventListener("focusin", (event) => {
