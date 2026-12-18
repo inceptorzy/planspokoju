@@ -427,12 +427,15 @@
      (np. po wyczyszczeniu części pamięci przeglądarki). */
   const hasStepData = (n) => {
     const d = store.data || {};
-    if (n === 1) return !!d.risk;
+    /* Wynik musi mieć sens, a nie tylko istnieć jako pusty obiekt. Dzięki
+       temu stary lub częściowy zapis nie udaje ukończonego kroku. */
+    if (n === 1) return !!(d.risk && Array.isArray(d.risk.groups) && d.risk.groups.length);
     if (n === 2) {
       // Liczy się wysłany wynik, a nie same wpisywane kwoty.
-      return !!(d.expensesTotal > 0 || d.expensesByCategory);
+      return !!((Number(d.expensesTotal) || 0) > 0 || (d.expensesByCategory && Object.keys(d.expensesByCategory).length));
     }
-    if (n === 3) return !!d.gap;
+    if (n === 3) return !!(d.gap && Array.isArray(d.gap.scenarios) && d.gap.scenarios.length);
+    if (n === 4) return !!(d.capacity && d.capacity.level);
     return false;
   };
   const isDone = (n) => !!store.progress[n] || hasStepData(n);
@@ -441,11 +444,15 @@
   const isUnlocked = () => true;
   const doneCount = () => [1, 2, 3, 4].filter(isDone).length;
 
-  /* Plan w module 4 zbiera wyniki czterech kroków, więc nie otwiera się,
-     dopóki klient nie przejdzie pierwszych trzech. Kolejność jest jego,
-     ale brakujące kroki muszą być nazwane, żeby wiedział, po co wracać. */
-  const STEP_SHORT = { 1: "ryzyko", 2: "wydatki", 3: "ochrona" };
-  const missingSteps = () => [1, 2, 3].filter((n) => !isDone(n));
+  /* Plan zbiera wyniki wszystkich czterech kroków. Sprawdzamy je po danych,
+     a nie po samej fladze postępu: ominięty albo niepełny moduł nie może
+     otworzyć planu z brakującym wynikiem. */
+  const STEP_SHORT = { 1: "ryzyko", 2: "wydatki", 3: "ochrona", 4: "ocena" };
+  const planStepReady = (n) => {
+    if (n === 4) return hasStepData(4);
+    return hasStepData(n);
+  };
+  const missingSteps = () => [1, 2, 3, 4].filter((n) => !planStepReady(n));
 
   function planBlockedMessage() {
     const missing = missingSteps();
@@ -3582,6 +3589,7 @@
        Treść zostaje ta sama, tylko przenosimy ją do okna. */
     let planHome = null;
     function openPlanModal() {
+      if (missingSteps().length) return;
       const modal = $("#plan-modal");
       const body = $("#plan-modal-body");
       const handoff = $("#handoff");
@@ -3645,7 +3653,7 @@
     /* Ten sam plan, tylko wejście z górnego paska, z dowolnej strony.
        Link prowadzi do modułu 4 z #plan; tam plan otwiera się od razu. */
     function revealPlan(source) {
-      if (!$("#handoff")) return;
+      if (!$("#handoff") || missingSteps().length) return;
       openPlanModal();
       revealClosing();
       track("plan_open", { from: source || "topbar" });
