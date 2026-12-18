@@ -438,7 +438,9 @@
     if (n === 4) return !!(d.capacity && d.capacity.level);
     return false;
   };
-  const isDone = (n) => !!store.progress[n] || hasStepData(n);
+  /* Sam wpis w progress nie wystarczy: ukończenie liczy się z wyniku.
+     Stara flaga bez danych nie pokaże „4 z 4” ani przycisku planu. */
+  const isDone = (n) => hasStepData(n);
   /* Moduły nie są już zamykane. Kolejność zostaje rekomendacją: krok bez
      danych z poprzedniego etapu działa, tylko liczy mniej dokładnie. */
   const isUnlocked = () => true;
@@ -448,11 +450,7 @@
      a nie po samej fladze postępu: ominięty albo niepełny moduł nie może
      otworzyć planu z brakującym wynikiem. */
   const STEP_SHORT = { 1: "ryzyko", 2: "wydatki", 3: "ochrona", 4: "ocena" };
-  const planStepReady = (n) => {
-    if (n === 4) return hasStepData(4);
-    return hasStepData(n);
-  };
-  const missingSteps = () => [1, 2, 3, 4].filter((n) => !planStepReady(n));
+  const missingSteps = () => [1, 2, 3, 4].filter((n) => !hasStepData(n));
 
   function planBlockedMessage() {
     const missing = missingSteps();
@@ -549,13 +547,14 @@
     });
 
     const done = doneCount();
+    const planReady = missingSteps().length === 0;
 
     paintModuleName();
 
     /* Skrót do planu w nagłówku pojawia się dopiero po czwartym kroku:
-       wcześniej nie ma czego pokazać. */
+       wcześniej nie ma czego pokazać. Plan wymaga wyników wszystkich kroków. */
     const planLink = $("#topbar-plan");
-    if (planLink) planLink.hidden = done < 4;
+    if (planLink) planLink.hidden = !planReady;
 
     const fill = $("#progress-fill");
     if (fill) fill.style.width = (done / 4) * 100 + "%";
@@ -568,7 +567,7 @@
     /* Po czwartym kroku zamiast czasu do końca pokazujemy mocny przycisk
        z gotowym planem. Sam tekst „plan gotowy” ginął w pasku. */
     const planBtn = $("#progress-plan");
-    if (planBtn) planBtn.hidden = done < 4;
+    if (planBtn) planBtn.hidden = !planReady;
 
     const eta = $("#progress-eta");
     if (eta) {
@@ -608,7 +607,7 @@
        z kafelkami pokazujemy go dopiero, gdy plan jest gotowy: wcześniej
        zdradzał wynik, zanim klient go policzył. */
     const planBand = $("#plan-band");
-    if (planBand) planBand.hidden = done < 4;
+    if (planBand) planBand.hidden = !planReady;
 
     const over = $("#start-over");
     if (over) over.hidden = done === 0;
