@@ -1271,6 +1271,33 @@
       const top = Math.round(window.scrollY + target.getBoundingClientRect().top - offset);
       window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     });
+
+    /* Powrót do ukończonego modułu 1 od razu pokazuje podsumowanie, a nie
+       ekran z imieniem. Pola zostają uzupełnione z zapisu, więc „Zmień
+       odpowiedzi” wraca do kroku 3 z tymi samymi odpowiedziami. */
+    const savedRisk = store.data.risk;
+    if (savedRisk && isDone(1) && Array.isArray(savedRisk.factors)) {
+      const savedFactors = new Set(savedRisk.factors);
+      $$('input[name="factors"]', form).forEach((box) => {
+        box.checked = savedFactors.has(box.value);
+      });
+      const savedMuscle = $("#muscular");
+      if (savedMuscle) savedMuscle.checked = !!savedRisk.muscular;
+      paintStepProgress();
+      paintBmi();
+      const savedHeight = Number(savedRisk.height) || Number(heightEl && heightEl.value) || 175;
+      const savedWeight = Number(savedRisk.weight) || Number(weightEl && weightEl.value) || 70;
+      const restored = computeRisk({
+        bmi: Number(savedRisk.bmi) || riskBmi(savedHeight, savedWeight),
+        factors: [...savedFactors],
+        muscular: !!savedRisk.muscular,
+        gender: savedRisk.gender || savedGender || clientGender(),
+      });
+      renderRisk(restored);
+      setRiskResult(true);
+      const nextRisk = $("#risk-next");
+      if (nextRisk) nextRisk.hidden = false;
+    }
   }
 
   function computeRisk(d) {
