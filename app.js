@@ -5660,7 +5660,7 @@
      od animacji i warstw w module. */
   function initFocusMode() {
     const INPUTS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, select';
-    const HOSTS = ".share-ask, .work-ask, .exp-sum-row, .exp-row, .field, .plan-person, .plan-premium-form-row, .contact-callback-row, .what-if, .q-block, .quick-card, .factor-card, .card, .result";
+    const HOSTS = ".share-ask, .work-ask, .exp-sum-row, .exp-row, .field, .mini-field, .plan-person, .plan-premium-form-row, .contact-callback-row, .what-if, .q-block, .quick-card, .factor-card, .card, .result";
     const SKIP = { SCRIPT: 1, STYLE: 1, LINK: 1, NOSCRIPT: 1, TEMPLATE: 1 };
     let host = null;
     const dimmed = new Set();
@@ -5713,7 +5713,7 @@
       if (host) host.classList.remove("focus-host", "focus-host--sm");
       host = next;
       host.classList.add("focus-host");
-      host.classList.toggle("focus-host--sm", /\b(field|exp-row|exp-sum-row|share-ask|work-ask|plan-premium-form-row|contact-callback-row)\b/.test(host.className));
+      host.classList.toggle("focus-host--sm", /\b(field|mini-field|exp-row|exp-sum-row|share-ask|work-ask|plan-premium-form-row|contact-callback-row)\b/.test(host.className));
       document.body.classList.add("focus-mode");
       paintDim(host);
     }
