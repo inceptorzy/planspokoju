@@ -4928,3 +4928,53 @@ html[data-theme="dark"] .landing-aurora .tile.is-locked { background: rgba(255, 
   .landing-aurora .hero-lead,
   .landing-aurora .hero-deliver { color: #1b1b1b !important; }
 }
+
+/* ---------- Udział wydatków po Twojej stronie (moduł 2 i 3) ---------- */
+
+.share-ask {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  background: var(--card);
+}
+.share-ask h3 { font-size: 16px; margin-bottom: 4px; }
+.share-row { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.share-row input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+.share-row output {
+  min-width: 62px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--text-navy);
+  font-variant-numeric: tabular-nums;
+}
+.share-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.share-preset {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text-navy);
+  border-radius: 99px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.share-preset:hover { border-color: var(--navy); }
+.share-preset.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.share-preset:focus-visible { outline: 3px solid rgba(245, 166, 35, .55); outline-offset: 2px; }
+html[data-theme="dark"] .share-preset.is-on { background: var(--gold); border-color: var(--gold); color: #001a2e; }
+.share-line, .share-note { margin: 12px 0 0; font-size: 14px; color: var(--text-navy); font-weight: 600; }
+.share-note a, .share-line a { font-weight: 700; }
+@media (max-width: 520px) {
+  .share-row { gap: 10px; }
+  .share-row output { min-width: 52px; font-size: 19px; }
+}

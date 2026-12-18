@@ -428,6 +428,20 @@
     persist();
   }
 
+  /* Udział wydatków, które zostają po Twojej stronie. Domyślnie 100%:
+     singiel i jedyny żywiciel nic nie zmieniają. Suwak w module 2 pozwala
+     zmniejszyć udział do 50% co 5%. */
+  const sharePctOf = (data) => {
+    const raw = Number((data || store.data || {}).sharePct);
+    if (!isFinite(raw) || raw <= 0) return 100;
+    return clamp(Math.round(raw / 5) * 5, 50, 100);
+  };
+  const protectedExpenses = (data) => {
+    const d = data || store.data || {};
+    const total = Number(d.expensesTotal) || 0;
+    return Math.round((total * sharePctOf(d)) / 100);
+  };
+
   /* Wzrost i waga są potrzebne w module 1 i w module 4. Zapisujemy je po
      każdej zmianie, żeby kolejność modułów nie zmuszała do wpisywania ich
      dwa razy. */
@@ -1489,6 +1503,13 @@
     const workBtns = $$("[data-work]", form);
     const firmCard = $("#firm-costs");
     const workLumpNote = $("#work-lump-note");
+    /* Udział wydatków po Twojej stronie: suwak 50% do 100% co 5%. */
+    const shareRange = $("#share-range");
+    const shareOut = $("#share-out");
+    const shareAmount = $("#share-amount");
+    const sharePresets = $$("[data-share]", form);
+    const shareLine = $("#exp-share-line");
+    let sharePct = sharePctOf(store.data);
 
     /* Dwie serie pytań plus wynik: po każdej widać metę, więc lista nie ciągnie się w nieskończoność. */
     const expHead = $(".exp-step-head", form);
@@ -1548,6 +1569,47 @@
     let lastFamilyGross = 0;
     let lastBenefit = 0;
     let lastExcess = 0;
+
+    /* Suwak i podpisy pokazują udział oraz kwotę, która z niego wynika.
+       Ta sama kwota idzie potem do modułu 3, planu i podsumowania. */
+    function paintShare() {
+      if (shareRange) shareRange.value = String(sharePct);
+      if (shareOut) shareOut.textContent = sharePct + "%";
+      sharePresets.forEach((btn) => {
+        const on = Number(btn.dataset.share) === sharePct;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      const part = Math.round((total * sharePct) / 100);
+      if (shareAmount) {
+        shareAmount.textContent = total > 0
+          ? `${sharePct}% z ${money(total)} to ${money(part)} miesięcznie.`
+          : "Kwota pojawi się, gdy wpiszesz wydatki.";
+      }
+      if (shareLine) {
+        shareLine.hidden = !(total > 0);
+        shareLine.innerHTML = total > 0
+          ? sentenceLines(
+              `Do zabezpieczenia bierzemy ${sharePct}% wydatków, czyli ${money(part)} miesięcznie.` +
+              (sharePct < 100 ? ` Pozostałe ${money(total - part)} zostaje po stronie drugiej osoby.` : "")
+            )
+          : "";
+      }
+    }
+
+    function setShare(value) {
+      sharePct = clamp(Math.round(Number(value) / 5) * 5, 50, 100);
+      saveData({ sharePct });
+      paintShare();
+    }
+
+    if (shareRange) {
+      shareRange.addEventListener("input", () => setShare(shareRange.value));
+      shareRange.addEventListener("change", () => setShare(shareRange.value));
+    }
+    sharePresets.forEach((btn) => {
+      btn.addEventListener("click", () => setShare(btn.dataset.share));
+    });
 
     const detailInputs = (card) => $$("input[data-exp]", card);
     const totalInput = (card) => $("input[data-cat-total]", card);
@@ -2007,8 +2069,10 @@
         expensesByCategory: byCategory,
         expensesHarmful: Math.round(harmful),
         expensesExcess: Math.round(lastExcess),
+        sharePct,
       });
       saveInputs();
+      paintShare();
 
       result.hidden = false;
       /* Przy jednej sumie formularz schodzi z ekranu. Musi to stać się od razu:
@@ -2106,11 +2170,19 @@
     form.classList.toggle("is-lump", lumpMode);
 
     paintWork();
+    paintShare();
     showExpStep(1, false);
     // Wynik pokazujemy po powrocie tylko wtedy, gdy wszystkie kategorie są uzupełnione.
     if (store.data.expensesTotal && total > 0 && (lumpMode || trackedCards().every((card) => isFilled(card)))) {
       msg.hidden = true;
       showResult(false);
+    }
+    /* Link „Zmień” z modułu 3 prowadzi prosto do suwaka udziału. */
+    if (location.hash === "#udzial" && !result.hidden) {
+      expEdit.click();
+      const shareAsk = $("#share-ask");
+      if (shareAsk) shareAsk.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (shareRange) setTimeout(() => shareRange.focus({ preventScroll: true }), 250);
     }
   }
 
@@ -2343,11 +2415,28 @@
        modułu 2 pole czeka zablokowane, z linkiem do uzupełnienia. */
     const expensesReady = (store.data.expensesTotal || 0) > 0;
     const expSource = $("#exp-source");
+    const expShareNote = $("#exp-share-note");
     if (expensesReady) {
-      exp.value = inputMoney(store.data.expensesTotal);
+      /* Kwota do zabezpieczenia to udział z modułu 2, a nie całe wydatki.
+         Pole jest tylko podglądem: udział zmienia się suwakiem w module 2. */
+      const full = Math.round(Number(store.data.expensesTotal) || 0);
+      const part = protectedExpenses(store.data);
+      const sharePct = sharePctOf(store.data);
+      exp.value = inputMoney(part);
+      exp.disabled = true;
+      if (expSource) {
+        expSource.textContent = "Wspólne dla wszystkich sytuacji. Kwotę przenieśliśmy z modułu 2.";
+      }
+      if (expShareNote) {
+        expShareNote.hidden = false;
+        expShareNote.innerHTML = sharePct < 100
+          ? `Zabezpieczamy ${sharePct}% wydatków: ${money(part)} z ${money(full)} miesięcznie. <a href="modul-2-wydatki.html#udzial">Zmień</a>`
+          : `Zabezpieczamy całość wydatków: ${money(full)} miesięcznie. <a href="modul-2-wydatki.html#udzial">Zmień</a>`;
+      }
     } else {
       exp.value = "";
       exp.disabled = true;
+      if (expShareNote) expShareNote.hidden = true;
       if (expSource) {
         expSource.innerHTML = 'Kwoty jeszcze nie ma. <a href="modul-2-wydatki.html">Uzupełnij moduł 2: wydatki</a>, a wrócimy tu z gotową kwotą.';
       }

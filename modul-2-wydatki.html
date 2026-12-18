@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 2: Czy znasz kwotę swoich wydatków | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=235">
+<link rel="stylesheet" href="styles.css?v=236">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -95,6 +95,21 @@
                 <button class="work-btn" type="button" data-work="jdg" aria-pressed="false">Własna firma (JDG)</button>
               </div>
               <p class="hint" id="work-lump-note" hidden>W kwocie łącznej dolicz koszty firmy: ZUS, księgowość i inne stałe opłaty.</p>
+            </div>
+
+            <div class="share-ask" id="share-ask">
+              <h3 id="share-ask-title">Ile wydatków zostaje po Twojej stronie?</h3>
+              <p class="hint" id="share-ask-hint">Gdyby zabrakło Twojego dochodu, jaką część miesięcznych wydatków trzeba by dalej pokryć? To Twój udział. Singiel i jedyny żywiciel zostawiają 100%.</p>
+              <div class="share-row">
+                <input type="range" id="share-range" min="50" max="100" step="5" value="100" aria-labelledby="share-ask-title" aria-describedby="share-ask-hint share-amount">
+                <output id="share-out" for="share-range">100%</output>
+              </div>
+              <div class="share-presets" role="group" aria-label="Skróty udziału">
+                <button type="button" class="share-preset" data-share="50" aria-pressed="false">Połowa</button>
+                <button type="button" class="share-preset" data-share="75" aria-pressed="false">Większość</button>
+                <button type="button" class="share-preset" data-share="100" aria-pressed="false">Całość</button>
+              </div>
+              <p class="hint" id="share-amount"></p>
             </div>
 
             <section class="exp-cat work-costs" id="firm-costs" data-cat="firma" hidden>
@@ -372,6 +387,7 @@
           <b class="result-hero-value" id="exp-big">0 zł</b>
           <span id="exp-big-sub"></span>
         </div>
+        <p class="share-line" id="exp-share-line" hidden></p>
         <div class="stat-grid" id="exp-stats"></div>
 
         <div class="ask-card" id="exp-surprise" hidden>
@@ -468,6 +484,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=264"></script>
+<script src="app.js?v=265"></script>
 </body>
 </html>
