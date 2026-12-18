@@ -5340,3 +5340,33 @@ body.cost-intro-open { overflow: hidden; }
   .cost-intro .need-list li.is-step::before { left: 16px; top: 18px; }
   .cost-intro .need-nav .btn { width: 100%; }
 }
+
+/* Plan kosztów leczenia z modułu dodatkowego w podsumowaniu (moduł 4). */
+.plan-extra {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-left: 3px solid var(--gold);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .07);
+}
+.plan-extra[hidden] { display: none; }
+.handoff .plan-extra-kicker {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #f3dfb4;
+  max-width: none;
+}
+.handoff .plan-extra-scope { margin-top: 4px; font-size: 15px; font-weight: 600; color: #fff; }
+.plan-extra-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.plan-extra-list li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+  padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, .12);
+  font-size: 13.5px; color: rgba(255, 255, 255, .9);
+}
+.plan-extra-list li small { color: rgba(255, 255, 255, .6); font-size: 12px; }
+.plan-extra-list li b { color: #fff; font-weight: 600; white-space: nowrap; }
+.handoff .plan-extra-total { margin-top: 10px; font-size: 14px; color: rgba(255, 255, 255, .85); }
+.plan-extra-total b { color: #fff; font-size: 17px; }

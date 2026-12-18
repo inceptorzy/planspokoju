@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 4: Czy dostaniesz ochronę | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=253">
+<link rel="stylesheet" href="styles.css?v=254">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -310,6 +310,13 @@
             <span>Krótka rozmowa, bez zobowiązań.</span>
           </div>
 
+          <div class="plan-extra" id="plan-extra" hidden>
+            <p class="plan-extra-kicker">Koszty leczenia</p>
+            <p class="plan-extra-scope" id="plan-extra-scope"></p>
+            <ul class="plan-extra-list" id="plan-extra-list"></ul>
+            <p class="plan-extra-total">Razem miesięcznie: <b id="plan-extra-total">0 zł</b></p>
+          </div>
+
           <div class="plan-premium" id="plan-premium" hidden>
             <p class="plan-premium-kicker">Składka i kontakt</p>
             <h3>Składkę policzy doradca, na podstawie tego planu.</h3>
@@ -530,6 +537,6 @@
 
 <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
 
-<script src="app.js?v=290"></script>
+<script src="app.js?v=291"></script>
 </body>
 </html>

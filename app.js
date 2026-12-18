@@ -3910,8 +3910,16 @@
         CAPACITY_META[d.capacity.level]?.label || d.capacity.label,
       ]);
     }
+    const extra = extraPlanInfo();
+    if (extra) {
+      rows.push([
+        "Koszty leczenia",
+        `${extra.scope}: ${extra.people.map((person) => `${person.name} (${person.age} ${latLabel(person.age)})`).join(", ")}`,
+      ]);
+      rows.push(["Składka za koszty leczenia", `${money(extra.total)} miesięcznie`]);
+    }
     if (topPriority()) rows.push(["Twój priorytet", topPriority()]);
-    rows.push(["Składka", "do obliczenia przez doradcę"]);
+    rows.push(["Składka za ochronę", "do obliczenia przez doradcę"]);
     return rows;
   }
 
@@ -3960,6 +3968,27 @@
     $("#handoff-list").innerHTML = rows
       .map(([label, value]) => `<li><span>${label}</span><b>${value}</b></li>`)
       .join("");
+
+    /* Plan kosztów leczenia z modułu dodatkowego: zakres, osoby i składka.
+       Karta pokazuje się tylko wtedy, gdy klient kogoś wskazał. */
+    const extra = extraPlanInfo();
+    const extraBox = $("#plan-extra");
+    if (extraBox) {
+      extraBox.hidden = !extra;
+      if (extra) {
+        const scopeEl = $("#plan-extra-scope");
+        if (scopeEl) scopeEl.textContent = `Zakres: ${extra.scope}`;
+        const listEl = $("#plan-extra-list");
+        if (listEl) {
+          listEl.innerHTML = extra.people.map((person) => `<li>
+            <span>${escHtml(person.name)} <small>${escHtml(extraRoleLabel(person.role))}, ${person.age} ${latLabel(person.age)}</small></span>
+            <b>${money(person.premium)}</b>
+          </li>`).join("");
+        }
+        const totalEl = $("#plan-extra-total");
+        if (totalEl) totalEl.textContent = money(extra.total);
+      }
+    }
     buildPrintSheet();
   }
 
@@ -4088,6 +4117,23 @@
         </table>`;
     }
 
+    /* Koszty leczenia z modułu dodatkowego: osobna tabela w one-pagerze,
+       żeby zakres dla klienta i bliskich był widoczny na wydruku. */
+    const extra = extraPlanInfo();
+    let extraSection = "";
+    if (extra) {
+      extraSection = `<h2 class="ps-h2">Koszty leczenia: ${escHtml(extra.scope)}</h2>
+        <table class="ps-table">
+          <thead><tr><th>Osoba</th><th>Wiek</th><th class="num">Składka miesięczna</th></tr></thead>
+          <tbody>${extra.people.map((person) => `<tr>
+            <td>${escHtml(person.name)} <small>${escHtml(extraRoleLabel(person.role))}</small></td>
+            <td>${person.age} ${latLabel(person.age)}</td>
+            <td class="num">${money(person.premium)}</td>
+          </tr>`).join("")}
+          <tr><td><b>Razem miesięcznie</b></td><td></td><td class="num"><b>${money(extra.total)}</b></td></tr></tbody>
+        </table>`;
+    }
+
     const next = [
       "Składkę policzy doradca na podstawie tego podsumowania.",
       d.capacity && d.capacity.level !== "standard"
@@ -4120,6 +4166,7 @@
       </div>
       ${table}
       ${variantTable}
+      ${extraSection}
       <h2 class="ps-h2">Co dalej</h2>
       <ul class="ps-list">${next.map((item) => `<li>${item}</li>`).join("")}</ul>
       <div class="ps-foot">
@@ -4517,6 +4564,22 @@
 
   const PLAN_ROLE_LABEL = { self: "Ty", partner: "Małżonek lub partner", child: "Dziecko" };
 
+  /* Wybrany plan kosztów leczenia: kto jest objęty i ile to razem miesięcznie.
+     Zwraca null, gdy klient nie wskazał nikogo w module dodatkowym. */
+  function extraPlanInfo() {
+    const plan = store.data.extraPlan;
+    const people = plan && Array.isArray(plan.people) ? plan.people : [];
+    if (!people.length) return null;
+    const hasSelf = people.some((person) => person.role === "self");
+    const hasFamily = people.some((person) => person.role !== "self");
+    const scope = hasSelf && hasFamily ? "Ty i bliscy" : hasSelf ? "Ty" : "Bliscy";
+    return { plan, people, scope, total: Number(plan.total) || 0 };
+  }
+
+  function extraRoleLabel(role) {
+    return PLAN_ROLE_LABEL[role] || "Osoba";
+  }
+
   function initFamilyPlan() {
     const form = $("#family-form");
     if (!form) return;
@@ -4696,21 +4759,20 @@
     const box = $("#extra-plan");
     if (!box) return;
 
-    const plan = store.data.extraPlan;
-    const people = plan && Array.isArray(plan.people) ? plan.people : [];
-    if (!people.length) {
+    const extra = extraPlanInfo();
+    if (!extra) {
       box.hidden = true;
       return;
     }
 
     const names = $("#extra-plan-names");
     if (names) {
-      names.textContent = people
+      names.textContent = `${extra.scope}: ` + extra.people
         .map((person) => `${person.name} (${person.age} ${latLabel(person.age)})`)
         .join(", ");
     }
     const total = $("#extra-plan-total");
-    if (total) total.textContent = money(plan.total || 0);
+    if (total) total.textContent = money(extra.total);
     box.hidden = false;
   }
 
