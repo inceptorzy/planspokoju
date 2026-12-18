@@ -4986,3 +4986,183 @@ html[data-theme="dark"] .share-preset.is-on { background: var(--gold); border-co
   .share-row { gap: 10px; }
   .share-row output { min-width: 52px; font-size: 19px; }
 }
+
+/* =========================================================
+   Ożywienie: tryb skupienia, ilustracje, ruch wyniku
+   ========================================================= */
+
+@media screen {
+  /* 1. Tryb skupienia: aktywne okienko zostaje jasne, resztę przygaszamy. */
+  .focus-dim {
+    position: fixed; inset: 0; z-index: 95;
+    background: rgba(0, 27, 52, .42);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  body.focus-mode .focus-dim { opacity: 1; }
+  .focus-host {
+    position: relative; z-index: 96;
+    box-shadow: 0 0 0 2px var(--gold), 0 26px 60px -26px rgba(0, 27, 52, .65);
+    transition: box-shadow .25s ease;
+  }
+  /* Małe okienko (pole, wiersz kosztów): jasna otoczka bez przesuwania treści. */
+  .focus-host.focus-host--sm {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: -8px -10px;
+    box-shadow: 0 0 0 2px var(--gold), 0 18px 44px -18px rgba(0, 27, 52, .55);
+  }
+
+  /* 2. Ilustracje w barwach marki */
+  .illus { pointer-events: none; user-select: none; }
+  .hero { position: relative; }
+  .illus-hero {
+    position: absolute; right: -18px; top: -26px; width: 168px; opacity: .95;
+    animation: illus-float 7s ease-in-out infinite;
+  }
+  .illus-module { width: 74px; margin-bottom: 10px; opacity: .95; }
+  .illus-result {
+    position: absolute; right: 16px; bottom: 12px; width: 120px; opacity: .10;
+  }
+  .result { position: relative; }
+  .illus-plan {
+    position: absolute; right: 8px; top: 0; width: 150px; opacity: .16;
+  }
+  .plan-head { position: relative; }
+  .factor-card { position: relative; overflow: hidden; }
+  .illus-factor {
+    position: absolute; right: -12px; bottom: -14px; width: 104px; opacity: .12;
+  }
+  @keyframes illus-float {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-8px) rotate(1deg); }
+  }
+  @media (max-width: 900px) {
+    .illus-hero { display: none; }
+    .illus-plan { display: none; }
+    .illus-result { width: 88px; opacity: .08; }
+  }
+
+  /* 3. Ruch, który coś znaczy */
+  .result:not([hidden]) .result-title::after { animation: rule-draw .55s ease both; }
+  @keyframes rule-draw {
+    from { transform: scaleX(0); transform-origin: left; }
+    to { transform: scaleX(1); transform-origin: left; }
+  }
+  .result:not([hidden]) {
+    animation: result-in .38s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  @keyframes result-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  .factor-card.is-swap { animation: card-swap .26s ease both; }
+  @keyframes card-swap {
+    from { opacity: 0; transform: translateX(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  .cover-chart-bar i { animation: bar-grow .8s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes bar-grow {
+    from { transform: scaleX(0); transform-origin: left; }
+    to { transform: scaleX(1); transform-origin: left; }
+  }
+  .summary-tile { animation: tile-pop .4s ease both; }
+  .summary-tile:nth-child(2) { animation-delay: .07s; }
+  .summary-tile:nth-child(3) { animation-delay: .14s; }
+  .summary-tile:nth-child(4) { animation-delay: .21s; }
+  @keyframes tile-pop {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .module-done:not([hidden]) { animation: done-pop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes done-pop {
+    0% { transform: scale(.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* 4. Dotyk i najechanie */
+  .btn { transition: background .18s, transform .18s, box-shadow .18s; }
+  .btn:not(:disabled):active { transform: translateY(1px) scale(.985); }
+  .field input, .field select { transition: border-color .18s, box-shadow .18s, background .18s; }
+  .check, .who-card, .choice span { transition: border-color .15s, background .15s, transform .15s; }
+  .check:hover { border-color: var(--teal); }
+  .who-card:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .choice span:hover { border-color: var(--teal); }
+  .tile:not(.is-locked) .tile-body::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%);
+    transform: translateX(-120%); transition: transform .7s ease;
+  }
+  .tile:not(.is-locked):hover .tile-body::after { transform: translateX(120%); }
+  .tile-body { position: relative; overflow: hidden; }
+
+  /* 5. Tło, które nie jest białym kartonem */
+  .module { position: relative; }
+  .module::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 460px;
+    pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(560px 260px at 88% 0%, rgba(0, 92, 169, .08), transparent 70%),
+      radial-gradient(420px 220px at 4% 30%, rgba(245, 166, 35, .08), transparent 70%);
+  }
+  .module > .wrap { position: relative; z-index: 1; }
+  .card, .result {
+    background-image:
+      radial-gradient(520px 220px at 100% 0%, rgba(0, 92, 169, .045), transparent 70%),
+      radial-gradient(420px 200px at 0% 100%, rgba(245, 166, 35, .05), transparent 70%);
+  }
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .result {
+    background-image:
+      radial-gradient(520px 220px at 100% 0%, rgba(143, 194, 240, .08), transparent 70%),
+      radial-gradient(420px 200px at 0% 100%, rgba(245, 166, 35, .07), transparent 70%);
+  }
+  html[data-theme="dark"] .focus-dim { background: rgba(0, 12, 24, .58); }
+  html[data-theme="dark"] .focus-host.focus-host--sm { background: var(--card-2); }
+
+  /* 6. Pierścień pokrycia i pasek udziału wydatków */
+  .ring > div { position: relative; text-align: center; }
+  .gap-ring { transition: box-shadow .3s ease; }
+  .share-bar {
+    display: flex; height: 10px; border-radius: 99px; overflow: hidden;
+    margin-top: 14px; background: var(--paper-2);
+  }
+  .share-bar i { display: block; height: 100%; background: var(--navy); transition: width .35s ease; }
+  .share-bar span { display: block; height: 100%; background: var(--gold); transition: width .35s ease; }
+  .share-bar-legend {
+    display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px;
+    font-size: 12.5px; color: var(--ink-soft);
+  }
+  .share-bar-legend b { color: var(--ink); font-weight: 700; }
+  html[data-theme="dark"] .share-bar i { background: var(--text-navy); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .illus-hero,
+  .result:not([hidden]),
+  .result:not([hidden]) .result-title::after,
+  .factor-card.is-swap,
+  .cover-chart-bar i,
+  .summary-tile,
+  .module-done:not([hidden]) { animation: none !important; }
+  .focus-dim, .focus-host, .share-bar i, .share-bar span { transition: none !important; }
+  .tile:not(.is-locked) .tile-body::after { display: none; }
+}
+
+/* One-pager: ozdobny nagłówek dokumentu */
+@media print {
+  .ps-head {
+    border-bottom: 3px double #005ca9;
+    position: relative;
+  }
+  .ps-head::after {
+    content: ""; position: absolute; left: 0; bottom: -3px;
+    width: 42mm; height: 2.4pt; background: #f5a623;
+  }
+  .ps-emblem {
+    width: 15mm; height: auto; position: absolute; right: 0; top: -1mm; opacity: .9;
+  }
+  .ps-meta { padding-right: 18mm; }
+}

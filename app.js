@@ -66,6 +66,29 @@
     requestAnimationFrame(frame);
   }
 
+  /* Pierścień pokrycia w module 3 liczy się razem z dużą kwotą. */
+  function animateRing(el, pct) {
+    if (!el) return;
+    const val = $("b", el);
+    const target = Math.max(0, Math.min(100, Number(pct) || 0));
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !target) {
+      el.style.setProperty("--pct", String(target));
+      if (val) val.textContent = Math.round(target) + "%";
+      return;
+    }
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min(1, (now - start) / 900);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const v = target * eased;
+      el.style.setProperty("--pct", v.toFixed(1));
+      if (val) val.textContent = Math.round(v) + "%";
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
   /* =========================================================
      Zdarzenia: nazwa, strona, wariant testu, źródło.
      Bez cookies, bez identyfikatorów, bez odpowiedzi klienta.
@@ -955,6 +978,7 @@
           '<div class="factor-track" role="progressbar" aria-label="Postęp listy czynników" aria-valuemin="1" aria-valuemax="' + items.length + '" aria-valuenow="1"><i class="factor-fill"></i></div>' +
         '</div>' +
         '<div class="factor-card">' +
+          '<img class="illus illus-factor" src="assets/illus-drzewo.svg" alt="" aria-hidden="true">' +
           '<b class="factor-title" tabindex="-1"></b>' +
           '<p class="factor-desc"></p>' +
           '<div class="factor-btns">' +
@@ -974,6 +998,7 @@
       const stepBack = stepNav ? $("[data-step-back]", stepNav) : null;
       if (stepBack) stepBack.hidden = true;
 
+      const cardEl = $(".factor-card", player);
       const countEl = $(".factor-count", player);
       const titleEl = $(".factor-title", player);
       const descEl = $(".factor-desc", player);
@@ -1024,7 +1049,14 @@
         leftEl.textContent = left > 0
           ? "Zostało " + left + " " + plural(left, "pytanie", "pytania", "pytań")
           : "Wszystkie czynniki sprawdzone.";
-        if (withFocus) titleEl.focus({ preventScroll: true });
+        if (withFocus) {
+          if (cardEl) {
+            cardEl.classList.remove("is-swap");
+            void cardEl.offsetWidth;
+            cardEl.classList.add("is-swap");
+          }
+          titleEl.focus({ preventScroll: true });
+        }
       }
 
       player.addEventListener("click", (event) => {
@@ -1612,6 +1644,25 @@
         shareAmount.textContent = total > 0
           ? `${sharePct}% z ${money(total)} to ${money(part)} miesięcznie.`
           : "Kwota pojawi się, gdy wpiszesz wydatki.";
+      }
+      const shareBar = $("#share-bar");
+      if (shareBar) {
+        const on = total > 0;
+        shareBar.hidden = !on;
+        const you = $("i", shareBar);
+        const them = $("span", shareBar);
+        if (you) you.style.width = (on ? sharePct : 0) + "%";
+        if (them) them.style.width = (on ? 100 - sharePct : 0) + "%";
+      }
+      const shareLegend = $("#share-bar-legend");
+      if (shareLegend) {
+        shareLegend.hidden = !(total > 0 && sharePct < 100);
+        if (total > 0 && sharePct < 100) {
+          const youEl = $("#share-bar-you");
+          const themEl = $("#share-bar-them");
+          if (youEl) youEl.textContent = money(part) + " miesięcznie";
+          if (themEl) themEl.textContent = money(total - part) + " miesięcznie";
+        }
       }
       if (shareLine) {
         shareLine.hidden = !(total > 0);
@@ -2783,6 +2834,7 @@
       const biggestGap = Math.max(0, ...rows.map((r) => r.gap));
 
       countUp($("#gap-big"), biggestGap, money, 950);
+      animateRing($("#gap-ring"), pct);
       const gapBigSub = $("#gap-big-sub");
       if (gapBigSub) {
         gapBigSub.textContent = biggestGap > 0 && biggest
@@ -4006,6 +4058,7 @@
 
     sheet.innerHTML = `
       <div class="ps-head">
+        <img class="ps-emblem" src="assets/illus-tarcza.svg" alt="" aria-hidden="true">
         <div>
           <p class="ps-brand">Plan spokoju</p>
           <h1 class="ps-title">${who ? `Plan spokoju dla ${escHtml(who)}` : "Podsumowanie analizy ochrony"}</h1>
@@ -5592,10 +5645,84 @@
     });
   }
 
+  /* Tryb skupienia: gdy piszesz w polu, reszta strony ciemnieje, a okienko
+     z polem zostaje jasne. Wyjście: Esc, klik poza okienkiem albo Tab dalej. */
+  function initFocusMode() {
+    const dim = document.createElement("div");
+    dim.className = "focus-dim";
+    dim.setAttribute("aria-hidden", "true");
+    document.body.appendChild(dim);
+
+    const INPUTS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, select';
+    const HOSTS = ".share-ask, .work-ask, .exp-row, .field, .plan-person, .what-if, .q-block, .quick-card, .factor-card, .card, .result";
+    let host = null;
+
+    function clear() {
+      if (!host) return;
+      host.classList.remove("focus-host", "focus-host--sm");
+      host = null;
+      document.body.classList.remove("focus-mode");
+    }
+
+    function activate(target) {
+      if (!target || target.disabled || target.closest("#print-sheet")) return clear();
+      const next = target.closest(HOSTS);
+      if (!next) return clear();
+      if (next === host) return;
+      if (host) host.classList.remove("focus-host", "focus-host--sm");
+      host = next;
+      host.classList.add("focus-host");
+      host.classList.toggle("focus-host--sm", /\b(field|exp-row|share-ask|work-ask)\b/.test(host.className));
+      document.body.classList.add("focus-mode");
+    }
+
+    document.addEventListener("focusin", (event) => {
+      const target = event.target;
+      if (target && target.matches && target.matches(INPUTS)) activate(target);
+    });
+    document.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (!host) return;
+        if (!host.contains(document.activeElement)) clear();
+      }, 0);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !host) return;
+      clear();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (host && !host.contains(event.target)) clear();
+    }, true);
+  }
+
+  /* Ilustracje w barwach marki: w nagłówku modułu, na stronie głównej,
+     w wyniku i w planie. Każda strona dostaje swoją. */
+  function initIllustrations() {
+    const add = (parent, src, cls, prepend) => {
+      if (!parent || $("." + cls, parent)) return;
+      const img = document.createElement("img");
+      img.className = "illus " + cls;
+      img.src = "assets/" + src;
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.decoding = "async";
+      if (prepend) parent.insertBefore(img, parent.firstChild);
+      else parent.appendChild(img);
+    };
+    const page = document.body.dataset.page;
+    const moduleArt = { risk: "illus-tarcza.svg", expenses: "illus-spokoj.svg", gap: "illus-drzewo.svg", capacity: "illus-rodzina.svg", cost: "illus-tarcza.svg" };
+    const head = $(".module-head .module-head-main") || $(".module-head");
+    if (head && moduleArt[page]) add(head, moduleArt[page], "illus-module", true);
+    add($(".landing .hero"), "illus-spokoj.svg", "illus-hero", false);
+    add($(".handoff .plan-head"), "illus-rodzina.svg", "illus-plan", true);
+    add($(".result"), "illus-tarcza.svg", "illus-result", true);
+  }
+
   /* Sekcje wchodzą łagodnie, gdy pojawiają się na ekranie. Bez tego skryptu
      strona wygląda tak samo, tylko bez ruchu. */
   function initReveal() {
-    const targets = $$(".landing-grid > .hero, .landing-grid .tile, .extra-card, .advisor-card, .quick-card");
+    const targets = $$(".landing-grid > .hero, .landing-grid .tile, .extra-card, .advisor-card, .quick-card, .module-head");
     if (!targets.length) return;
     const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     targets.forEach((el, index) => {
@@ -5626,6 +5753,8 @@
     initTheme();
     paintGender();
     initAccordion();
+    initFocusMode();
+    initIllustrations();
     initTiles();
     initReveal();
     initWelcome();

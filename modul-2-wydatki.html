@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <title>Moduł 2: Czy znasz kwotę swoich wydatków | Plan spokoju</title>
-<link rel="stylesheet" href="styles.css?v=237">
+<link rel="stylesheet" href="styles.css?v=238">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -108,6 +108,11 @@
                 <button type="button" class="share-preset" data-share="50" aria-pressed="false">Połowa</button>
                 <button type="button" class="share-preset" data-share="75" aria-pressed="false">Większość</button>
                 <button type="button" class="share-preset" data-share="100" aria-pressed="false">Całość</button>
+              </div>
+              <div class="share-bar" id="share-bar" hidden aria-hidden="true"><i></i><span></span></div>
+              <div class="share-bar-legend" id="share-bar-legend" hidden>
+                <span>Twoja strona: <b id="share-bar-you">0 zł</b></span>
+                <span>Druga osoba: <b id="share-bar-them">0 zł</b></span>
               </div>
               <p class="hint" id="share-amount"></p>
             </div>
@@ -484,6 +489,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=271"></script>
+<script src="app.js?v=272"></script>
 </body>
 </html>
