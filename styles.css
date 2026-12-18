@@ -5684,3 +5684,6 @@ html[data-theme="dark"] .family-row { background: rgba(255, 255, 255, .04); }
   .path-big { font-size: clamp(26px, 8vw, 36px); }
   .cost-path .path-compare > div { padding: 14px; }
 }
+
+/* Kotwica „Zobacz ścieżkę leczenia” zatrzymuje się pod przyklejonym nagłówkiem. */
+.cost-path { scroll-margin-top: calc(var(--header-h, 96px) + 14px); }
