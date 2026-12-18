@@ -5096,7 +5096,10 @@ html[data-theme="dark"] .share-preset.is-on { background: var(--gold); border-co
     transform: translateX(-120%); transition: transform .7s ease;
   }
   .tile:not(.is-locked):hover .tile-body::after { transform: translateX(120%); }
-  .tile-body { position: relative; overflow: hidden; }
+  /* Treść kafelka leży na wierzchu pytania (absolute inset 0). Wcześniej
+     position: relative wrzucało ją do zwykłego układu i kafelek rósł
+     o niewidoczną treść, zostawiając puste miejsce. */
+  .tile-body { overflow: hidden; }
 
   /* 5. Tło, które nie jest białym kartonem */
   .module { position: relative; }
