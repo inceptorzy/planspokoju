@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Koszty leczenia: czy wiesz, ile może kosztować poważne zachorowanie | Plan spokoju</title>
 <meta name="description" content="Choroba to nie tylko pytanie o zdrowie, ale też rachunek. Zobacz, co obejmuje ochrona kosztów leczenia, ile kosztuje miesięcznie i jak wygląda leczenie za granicą.">
-<link rel="stylesheet" href="styles.css?v=256">
+<link rel="stylesheet" href="styles.css?v=257">
 <script>try{if(localStorage.getItem("planSpokoju.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <script src="gate.js?v=4"></script>
 </head>
@@ -140,11 +140,11 @@
       </section>
 
       <section class="cost-path" id="sciezka" aria-labelledby="sciezka-title">
-        <p class="eyebrow" style="color:var(--teal-dark)">Ścieżka leczenia</p>
-        <h2 id="sciezka-title">Od pierwszego wyniku do powrotu do domu.</h2>
-        <p class="lead" style="margin-top:8px;max-width:70ch">
-          Tak wygląda droga pacjenta krok po kroku. Po lewej to, co dzieje się w kolejce.
-          Po prawej to, co wnosi ochrona kosztów leczenia. Czas zależy od przypadku i placówki.
+        <p class="eyebrow">Ścieżka leczenia</p>
+        <h2 id="sciezka-title">114 dni w kolejce. 10 dni roboczych z ochroną.</h2>
+        <p class="lead">
+          To nie opinia, tylko dane z 2026 roku. Po lewej realia NFZ. Po prawej to, co daje
+          ochrona kosztów leczenia według OWU. Różnica w czasie jest ogromna.
         </p>
         <div class="path-track" id="path-track">
           <div class="path-rail" aria-hidden="true"><i id="path-rail-fill"></i></div>
@@ -153,48 +153,84 @@
               <span class="path-dot" aria-hidden="true">1</span>
               <div class="path-card">
                 <p class="path-when">Dzień 0</p>
-                <h3>Diagnoza</h3>
-                <p>Od chwili, gdy słyszysz diagnozę, liczy się każdy tydzień. Wtedy pojawia się pytanie: co dalej i jak szybko?</p>
+                <h3>Pierwsza wizyta onkologiczna</h3>
+                <p>Od podejrzenia nowotworu do rozmowy ze specjalistą. W kolejce NFZ to często ponad miesiąc.</p>
                 <div class="path-compare">
-                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Pierwszy termin zależy od oddziału i bywa odległy.</span></div>
-                  <div class="path-ok"><small>Z ochroną</small><span>Zgłoszenie uruchamia opiekuna sprawy i konkretny plan.</span></div>
+                  <div class="path-nfz">
+                    <small>W kolejce NFZ</small>
+                    <b class="path-big">44 dni</b>
+                    <span>średni czas oczekiwania na pierwszą wizytę onkologiczną w trybie normalnym. Z kartą DiLO w trybie pilnym: 22 dni.</span>
+                  </div>
+                  <div class="path-ok">
+                    <small>Z ochroną</small>
+                    <b class="path-big">5 dni roboczych</b>
+                    <span>konsultacja lekarza specjalisty. Zgłoszenie uruchamia opiekuna sprawy.</span>
+                  </div>
                 </div>
+                <p class="path-src">Źródło: Alivia Onkoskaner, styczeń 2026; OWU.</p>
               </div>
             </li>
             <li class="path-step" data-path>
               <span class="path-dot" aria-hidden="true">2</span>
               <div class="path-card">
-                <p class="path-when">Pierwsze dni</p>
-                <h3>Konsultacja specjalisty</h3>
-                <p>Specjalista porządkuje wyniki i mówi, jakie badania są potrzebne, zanim zacznie się leczenie.</p>
+                <p class="path-when">Diagnostyka</p>
+                <h3>Badania, które decydują o leczeniu</h3>
+                <p>Rezonans, tomografia, gastroskopia, kolonoskopia. Bez wyniku lekarz nie może zaplanować terapii.</p>
                 <div class="path-compare">
-                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Termin do specjalisty bywa rozłożony w czasie.</span></div>
-                  <div class="path-ok"><small>Z ochroną</small><span>Konsultacja lekarza specjalisty do 5 dni roboczych.</span></div>
+                  <div class="path-nfz">
+                    <small>W kolejce NFZ</small>
+                    <b class="path-big">114 dni</b>
+                    <span>na rezonans magnetyczny z opisem w trybie normalnym. Tomografia: 67 dni. Kolonoskopia: 263 dni. Gastroskopia: 147 dni.</span>
+                  </div>
+                  <div class="path-ok">
+                    <small>Z ochroną</small>
+                    <b class="path-big">10 dni roboczych</b>
+                    <span>na badania diagnostyczne. Bez czekania w kolejce i z organizacją po stronie Further.</span>
+                  </div>
                 </div>
+                <p class="path-src">Źródło: Alivia Onkoskaner, maj 2026; OWU.</p>
               </div>
             </li>
             <li class="path-step" data-path>
               <span class="path-dot" aria-hidden="true">3</span>
               <div class="path-card">
-                <p class="path-when">Kolejne tygodnie</p>
-                <h3>Badania i druga opinia</h3>
-                <p>Dokładna diagnostyka ustala stopień zaawansowania i wariant leczenia. Przy poważnej chorobie warto ją potwierdzić.</p>
+                <p class="path-when">Plan leczenia</p>
+                <h3>Druga opinia i wybór kliniki</h3>
+                <p>Przy poważnej diagnozie warto potwierdzić plan leczenia. W NFZ to konsylium i kolejny termin.</p>
                 <div class="path-compare">
-                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Badania i wizyty rozkładają się na wiele tygodni.</span></div>
-                  <div class="path-ok"><small>Z ochroną</small><span>Badania do 10 dni roboczych i druga opinia medyczna eksperta.</span></div>
+                  <div class="path-nfz">
+                    <small>W kolejce NFZ</small>
+                    <b class="path-big">7 tygodni</b>
+                    <span>maksymalny czas całej diagnostyki z kartą DiLO. Konsylium: do 2 tygodni od wpisania na listę oczekujących.</span>
+                  </div>
+                  <div class="path-ok">
+                    <small>Z ochroną</small>
+                    <b class="path-big">3 propozycje</b>
+                    <span>klinik dopasowanych do rozpoznania oraz druga opinia medyczna eksperta z tłumaczeniem dokumentów.</span>
+                  </div>
                 </div>
+                <p class="path-src">Źródło: NFZ, szybka ścieżka onkologiczna, 2026; OWU.</p>
               </div>
             </li>
             <li class="path-step" data-path>
               <span class="path-dot" aria-hidden="true">4</span>
               <div class="path-card">
-                <p class="path-when">Decyzja</p>
-                <h3>Wybór leczenia</h3>
-                <p>Lekarz proponuje ścieżkę: operację, leczenie zachowawcze albo terapię nierefundowaną. Tu pojawia się kwestia kosztów.</p>
+                <p class="path-when">Dostęp do terapii</p>
+                <h3>Nowoczesne leczenie</h3>
+                <p>Nie każda terapia jest w Polsce refundowana. Przy diagnozie nowotworu wybór bywa węższy niż w Europie Zachodniej.</p>
                 <div class="path-compare">
-                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Dostępne są procedury refundowane w danym momencie.</span></div>
-                  <div class="path-ok"><small>Z ochroną</small><span>Trzy propozycje klinik dopasowane do rozpoznania i suma 2 000 000 EUR.</span></div>
+                  <div class="path-nfz">
+                    <small>W kolejce NFZ</small>
+                    <b class="path-big">47 terapii</b>
+                    <span>bez refundacji. Pełną refundację ma 58 z 181 nowoczesnych terapii onkologicznych, a 76 tylko z ograniczeniami.</span>
+                  </div>
+                  <div class="path-ok">
+                    <small>Z ochroną</small>
+                    <b class="path-big">2 000 000 EUR</b>
+                    <span>suma na leczenie za granicą: nowotwory, neurochirurgia, operacje serca i przeszczepy.</span>
+                  </div>
                 </div>
+                <p class="path-src">Źródło: Oncoindex Fundacji Alivia, listopad 2026; OWU.</p>
               </div>
             </li>
             <li class="path-step" data-path>
@@ -202,11 +238,20 @@
               <div class="path-card">
                 <p class="path-when">Leczenie</p>
                 <h3>Zabieg i pobyt</h3>
-                <p>W leczeniu za granicą warunki pobytu też mają znaczenie: podróż, nocleg blisko szpitala, osoba towarzysząca.</p>
+                <p>Kolejka do świadczenia to jedno. Drugie to organizacja podróży, pobytu i osoby, która jedzie z Tobą.</p>
                 <div class="path-compare">
-                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Termin operacji zależy od planu oddziału.</span></div>
-                  <div class="path-ok"><small>Z ochroną</small><span>Podróż i hotel dla Ciebie i osoby towarzyszącej, 100 EUR za dzień w szpitalu do 60 dni.</span></div>
+                  <div class="path-nfz">
+                    <small>W kolejce NFZ</small>
+                    <b class="path-big">4,2 miesiąca</b>
+                    <span>średni czas oczekiwania na świadczenie zdrowotne w Polsce w 2025 roku. Chirurgia onkologiczna: 0,9 miesiąca.</span>
+                  </div>
+                  <div class="path-ok">
+                    <small>Z ochroną</small>
+                    <b class="path-big">4 do 6 tygodni</b>
+                    <span>od zgłoszenia do kwalifikacji do leczenia. Podróż i hotel dla Ciebie i osoby towarzyszącej oraz 100 EUR za dzień w szpitalu, do 60 dni.</span>
+                  </div>
                 </div>
+                <p class="path-src">Źródło: Barometr WHC „Polacy w kolejkach 2025”; OWU.</p>
               </div>
             </li>
             <li class="path-step" data-path>
@@ -214,19 +259,34 @@
               <div class="path-card">
                 <p class="path-when">Powrót</p>
                 <h3>Opieka po leczeniu</h3>
-                <p>Po powrocie zostaje kontrola stanu zdrowia i leki. To etap, o którym łatwo zapomnieć wcześniej.</p>
+                <p>Po powrocie zostają kontrole i leki. To etap, o którym łatwo zapomnieć, planując tylko sam zabieg.</p>
                 <div class="path-compare">
-                  <div class="path-nfz"><small>W kolejce NFZ</small><span>Dalsza opieka w Polsce zgodnie z kolejkami.</span></div>
-                  <div class="path-ok"><small>Z ochroną</small><span>Opieka kontrolna według planu szpitala i zwrot leków do 2 miesięcy.</span></div>
+                  <div class="path-nfz">
+                    <small>W kolejce NFZ</small>
+                    <b class="path-big">lista refundacyjna</b>
+                    <span>Leki tylko z listy refundacyjnej, z dopłatą pacjenta. Dalsza opieka wraca do kolejek NFZ.</span>
+                  </div>
+                  <div class="path-ok">
+                    <small>Z ochroną</small>
+                    <b class="path-big">50 000 EUR</b>
+                    <span>na zakup leków po powrocie do Polski, opieka kontrolna według planu szpitala i zwrot leków do 2 miesięcy.</span>
+                  </div>
                 </div>
+                <p class="path-src">Źródło: OWU i materiały dodatkowe.</p>
               </div>
             </li>
           </ol>
         </div>
-        <p class="hint" style="margin-top:14px;max-width:72ch">
-          Przykład poglądowy. Czas dostępu do świadczeń zależy od przypadku, oddziału i placówki.
-          Limity i zakres określa umowa oraz dokument potwierdzający ochronę.
-        </p>
+        <div class="path-sources">
+          <p><b>Skąd te liczby:</b></p>
+          <ul>
+            <li><a href="https://alivia.org.pl/aktualnosci/alivia-onkoskaner-2026" target="_blank" rel="noopener">Alivia Onkoskaner, styczeń 2026</a> i <a href="https://alivia.org.pl/aktualnosci/kolejki-do-badan" target="_blank" rel="noopener">maj 2026</a>: czasy oczekiwania na wizytę onkologiczną i badania.</li>
+            <li><a href="https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/masz-podejrzenie-nowotworu-sprawdz-czym-jest-szybka-sciezka-onkologiczna-i-karta-dilo,8976.html" target="_blank" rel="noopener">NFZ, szybka ścieżka onkologiczna i karta DiLO</a>, 2026.</li>
+            <li><a href="https://oncoindex.org/pl/polska/dla-eksperta" target="_blank" rel="noopener">Oncoindex Fundacji Alivia</a>, listopad 2026.</li>
+            <li><a href="https://businessinsider.com.pl/wiadomosci/oczekiwanie-na-swiadczenia-zdrowotne-w-polsce-kolejki-wciaz-rosna/4rp7cdw" target="_blank" rel="noopener">Barometr WHC „Polacy w kolejkach 2025”</a>, styczeń 2026.</li>
+          </ul>
+          <p class="path-note">Czasy NFZ są średnimi lub maksymalnymi terminami z podanych źródeł i zależą od województwa, oddziału i przypadku. Limity ochrony pochodzą z OWU i materiałów dodatkowych. Wiążące są warunki umowy.</p>
+        </div>
       </section>
 
       <nav class="cost-tabs" aria-label="Sekcje modułu">
@@ -776,6 +836,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=292"></script>
+<script src="app.js?v=293"></script>
 </body>
 </html>

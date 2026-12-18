@@ -5621,3 +5621,66 @@ html[data-theme="dark"] .family-row { background: rgba(255, 255, 255, .04); }
 @media (max-width: 720px) {
   .limit-cards { grid-template-columns: 1fr; }
 }
+
+/* Ścieżka leczenia: wysoki kontrast. Granatowa scena, realia NFZ na chłodno,
+   ochrona na złoto. Liczby mają być pierwsze, które widać. */
+.cost-path {
+  position: relative; overflow: hidden;
+  margin-top: clamp(34px, 5vw, 58px);
+  padding: clamp(24px, 3.6vw, 46px);
+  border-radius: 14px;
+  background:
+    radial-gradient(700px 380px at 88% 0%, rgba(74, 159, 224, .35) 0%, rgba(74, 159, 224, 0) 68%),
+    radial-gradient(520px 320px at 0% 100%, rgba(245, 166, 35, .16) 0%, rgba(245, 166, 35, 0) 70%),
+    linear-gradient(160deg, #001a2e 0%, #002a4b 55%, #003560 100%);
+  color: #fff;
+  isolation: isolate;
+}
+.cost-path .eyebrow { color: #f3dfb4; }
+.cost-path h2 { color: #fff; max-width: 24ch; }
+.cost-path > .lead { color: rgba(255, 255, 255, .84); max-width: 68ch; }
+.cost-path .path-rail { background: rgba(255, 255, 255, .14); }
+.cost-path .path-card {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: none;
+}
+.cost-path .path-when { color: #f3dfb4; }
+.cost-path .path-card h3 { color: #fff; }
+.cost-path .path-card > p { color: rgba(255, 255, 255, .8); }
+.cost-path .path-dot { background: #0a2b49; color: #fff; border-color: rgba(255, 255, 255, .25); }
+.cost-path .path-step.is-in .path-dot { background: var(--gold); color: #002440; border-color: #ffd894; }
+.cost-path .path-compare > div { border-radius: 10px; padding: 16px 18px; }
+.cost-path .path-nfz { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16); }
+.cost-path .path-nfz small { color: #ffb4a8; }
+.cost-path .path-nfz span { color: rgba(255, 255, 255, .78); }
+.cost-path .path-ok {
+  background: linear-gradient(135deg, #f5a623 0%, #ffd894 100%);
+  border: 0 !important;
+  color: #002440;
+  box-shadow: 0 18px 40px -24px rgba(245, 166, 35, .7);
+}
+.cost-path .path-ok small { color: #5a3a00; }
+.cost-path .path-ok span { color: #0a2b49; font-weight: 600; }
+.path-big {
+  display: block; margin: 4px 0 8px;
+  font-size: clamp(30px, 4.2vw, 52px); line-height: 1; font-weight: 700;
+  letter-spacing: -.02em;
+}
+.cost-path .path-nfz .path-big { color: #ffb4a8; }
+.cost-path .path-ok .path-big { color: #002440; }
+.path-src { margin-top: 12px; font-size: 11.5px; color: rgba(255, 255, 255, .55); }
+.path-sources {
+  margin-top: 26px; padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+  font-size: 12.5px; color: rgba(255, 255, 255, .72);
+}
+.path-sources p { margin: 0; }
+.path-sources ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.path-sources a { color: #ffd894; text-decoration: underline; }
+.path-sources a:hover { color: #fff; }
+.path-sources .path-note { margin-top: 10px; color: rgba(255, 255, 255, .55); font-size: 11.5px; max-width: 82ch; }
+@media (max-width: 640px) {
+  .path-big { font-size: clamp(26px, 8vw, 36px); }
+  .cost-path .path-compare > div { padding: 14px; }
+}

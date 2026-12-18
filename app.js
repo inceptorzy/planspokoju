@@ -4225,7 +4225,8 @@
     if (!section || !list) return;
     const items = Array.from(list.children).filter((el) => el.tagName === "LI");
     if (items.length < 2) return;
-    if (store.data.costIntroDone) return;
+    /* Pytania wracają przy każdym wejściu do modułu: to wprowadzenie,
+       które klient przechodzi po kolei, zanim zobaczy resztę strony. */
     const close = $(".cost-need .need-close");
     const heading = $("h2", section);
     if (heading) heading.id = "cost-intro-title";
