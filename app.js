@@ -4157,7 +4157,7 @@
     function paint() {
       items.forEach((item, index) => {
         item.classList.add("is-step");
-        item.style.setProperty("--need-n", String(index + 1));
+        item.style.counterReset = "need " + index;
         item.hidden = index !== at;
       });
       progress.textContent = `Pytanie ${at + 1} z ${items.length}`;
