@@ -4133,6 +4133,57 @@
     });
   }
 
+  /* Pytania otwierające moduł dodatkowy idą jedno po drugim. Po ostatnim
+     pytaniu pokazuje się zdanie, które łączy je z resztą modułu. */
+  function initCostQuestions() {
+    const list = $(".cost-need .need-list");
+    if (!list) return;
+    const items = Array.from(list.children).filter((el) => el.tagName === "LI");
+    if (items.length < 2) return;
+    const close = $(".cost-need .need-close");
+
+    const nav = document.createElement("div");
+    nav.className = "need-nav";
+    nav.innerHTML =
+      '<span class="need-progress" aria-live="polite"></span>' +
+      '<button class="btn accent small" type="button" data-need-next>Następne pytanie →</button>';
+    list.insertAdjacentElement("afterend", nav);
+    const progress = $(".need-progress", nav);
+    const nextBtn = $("[data-need-next]", nav);
+    let at = 0;
+
+    if (close) close.hidden = true;
+
+    function paint() {
+      items.forEach((item, index) => {
+        item.classList.add("is-step");
+        item.hidden = index !== at;
+      });
+      progress.textContent = `Pytanie ${at + 1} z ${items.length}`;
+      const last = at === items.length - 1;
+      nextBtn.hidden = last;
+      if (close) {
+        close.hidden = !last;
+        if (last) {
+          close.classList.remove("is-in");
+          void close.offsetWidth;
+          close.classList.add("is-in");
+        }
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (at >= items.length - 1) return;
+      at += 1;
+      paint();
+      const sum = $("summary", items[at]);
+      if (sum) sum.focus({ preventScroll: true });
+      items[at].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    paint();
+  }
+
   /* =========================================================
      Start
      ========================================================= */
@@ -5831,6 +5882,7 @@
     if (page === "gap") initGap();
     if (page === "gap") initRiskDrawer();
     if (page === "capacity") initCapacity();
+    if (page === "cost") initCostQuestions();
     if (page === "cost") initCostTabs();
     if (page === "cost") initCost();
     if (page === "cost") initFamilyPlan();

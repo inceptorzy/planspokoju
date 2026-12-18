@@ -5212,3 +5212,27 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
 @media (prefers-reduced-motion: reduce) {
   .is-dimmed { transition: none !important; }
 }
+
+/* Pytania otwierające moduł dodatkowy: jedno na raz, z licznikiem i przyciskiem. */
+.need-list li.is-step {
+  grid-column: 1 / -1;
+  animation: need-in .28s ease backwards;
+}
+@keyframes need-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.need-nav {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 10px 16px;
+  margin-top: 14px;
+}
+.need-progress {
+  font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text-navy-2);
+}
+.need-close.is-in { animation: need-in .4s ease backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .need-list li.is-step,
+  .need-close.is-in { animation: none; }
+}
