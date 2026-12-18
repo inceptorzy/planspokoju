@@ -5236,3 +5236,6 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
   .need-list li.is-step,
   .need-close.is-in { animation: none; }
 }
+
+/* Numer pytania idzie za kolejnością, także gdy widać tylko jedno. */
+.need-list li.is-step::before { content: var(--need-n); }
