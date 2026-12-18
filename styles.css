@@ -5178,3 +5178,14 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
 }
 .quick-card .focus-host.focus-host--sm label { color: #e6eef7; }
 .quick-card .focus-host.focus-host--sm input { color: #fff; }
+
+/* Grafika czynnika w karcie modułu 1: mały znak w prawym górnym rogu. */
+.illus.illus-factor {
+  top: 16px; right: 16px; bottom: auto;
+  width: 64px; height: auto; opacity: .95;
+}
+.factor-card .factor-title { padding-right: 78px; }
+@media (max-width: 520px) {
+  .illus.illus-factor { width: 52px; top: 14px; right: 14px; }
+  .factor-card .factor-title { padding-right: 64px; }
+}

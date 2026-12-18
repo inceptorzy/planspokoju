@@ -978,7 +978,7 @@
           '<div class="factor-track" role="progressbar" aria-label="Postęp listy czynników" aria-valuemin="1" aria-valuemax="' + items.length + '" aria-valuenow="1"><i class="factor-fill"></i></div>' +
         '</div>' +
         '<div class="factor-card">' +
-          '<img class="illus illus-factor" src="assets/illus-drzewo.svg" alt="" aria-hidden="true">' +
+          '<img class="illus illus-factor" alt="" aria-hidden="true">' +
           '<b class="factor-title" tabindex="-1"></b>' +
           '<p class="factor-desc"></p>' +
           '<div class="factor-btns">' +
@@ -999,8 +999,9 @@
       if (stepBack) stepBack.hidden = true;
 
       const cardEl = $(".factor-card", player);
-      const countEl = $(".factor-count", player);
-      const titleEl = $(".factor-title", player);
+              const FACTOR_ART = { smoking: 1, alcohol: 1, processed: 1, sweets: 1, frying: 1, inactivity: 1, shortSleep: 1, stress: 1, nightShift: 1, pesticides: 1, airRadon: 1, workDust: 1, familyCancer: 1, familyHeart: 1, familyDiabetes: 1, geneMutation: 1 };
+        const countEl = $(".factor-count", player);
+        const titleEl = $(".factor-title", player);
       const descEl = $(".factor-desc", player);
       const leftEl = $(".factor-left", player);
       const fillEl = $(".factor-fill", player);
@@ -1037,6 +1038,13 @@
         descEl.textContent = info.text;
 
         const box = $('input[type="checkbox"]', item.label);
+        /* Każdy czynnik ma swoją grafikę: papieros, kieliszek, księżyc,
+           serce i tak dalej. Nieznany czynnik dostaje ikonę stresu. */
+        const art = $(".illus-factor", cardEl);
+        if (art) {
+          const key = box ? box.value : "";
+          art.src = "assets/factors/factor-" + (FACTOR_ART[key] ? key : "stress") + ".svg";
+        }
         const chosen = answered.has(at) && !!box;
         yesBtn.setAttribute("aria-pressed", chosen && box.checked ? "true" : "false");
         noBtn.setAttribute("aria-pressed", chosen && !box.checked ? "true" : "false");
