@@ -5166,3 +5166,13 @@ html[data-theme="dark"] .share-preset.is-on { background: var(--gold); border-co
   }
   .ps-meta { padding-right: 18mm; }
 }
+
+/* Tryb skupienia na granatowej karcie szybkiego wyniku: okienko zostaje
+   ciemne, żeby jasny tekst pól i etykiet był czytelny. */
+.quick-card .focus-host.focus-host--sm,
+html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
+  background: #003b6c;
+  color: #fff;
+}
+.quick-card .focus-host.focus-host--sm label { color: #e6eef7; }
+.quick-card .focus-host.focus-host--sm input { color: #fff; }
