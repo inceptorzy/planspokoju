@@ -5792,10 +5792,22 @@
 
   /* Grafiki pytań ankiety w module 4: znak po prawej stronie nagłówka pytania. */
   function initQuestionIcons() {
-    const keys = ["prevDecision", "body", "sickLeave", "treatment", "current", "family", "riskySport", "riskyWork"];
-    $$(".q-block").forEach((block, index) => {
+    const rules = [
+      [/wniosek/i, "prevDecision"],
+      [/waga|wzrost/i, "body"],
+      [/zwolnienia/i, "sickLeave"],
+      [/leczenie w ostatnich/i, "treatment"],
+      [/aktualne leczenie/i, "current"],
+      [/choroby w rodzinie/i, "family"],
+      [/sporty/i, "riskySport"],
+      [/praca w trudnych/i, "riskyWork"],
+    ];
+    $$(".q-block").forEach((block) => {
       const head = $(".q-head", block);
-      const key = keys[index];
+      const title = $("h3", head || block);
+      const text = title ? title.textContent : "";
+      const rule = rules.find(([pattern]) => pattern.test(text));
+      const key = rule ? rule[1] : "";
       if (!head || !key || $(".q-art", head)) return;
       const img = document.createElement("img");
       img.className = "illus q-art";
