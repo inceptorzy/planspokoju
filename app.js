@@ -5790,6 +5790,23 @@
     }, true);
   }
 
+  /* Grafiki pytań ankiety w module 4: znak po prawej stronie nagłówka pytania. */
+  function initQuestionIcons() {
+    const keys = ["prevDecision", "body", "sickLeave", "treatment", "current", "family", "riskySport", "riskyWork"];
+    $$(".q-block").forEach((block, index) => {
+      const head = $(".q-head", block);
+      const key = keys[index];
+      if (!head || !key || $(".q-art", head)) return;
+      const img = document.createElement("img");
+      img.className = "illus q-art";
+      img.src = "assets/questions/q-" + key + ".svg?v=1";
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.decoding = "async";
+      head.appendChild(img);
+    });
+  }
+
   /* Grafiki kategorii wydatków w module 2: mały znak obok nazwy kategorii. */
   function initCategoryIcons() {
     $$(".exp-cat[data-cat]").forEach((cat) => {
@@ -5867,6 +5884,7 @@
     initFocusMode();
     initIllustrations();
     initCategoryIcons();
+    initQuestionIcons();
     initTiles();
     initReveal();
     initWelcome();

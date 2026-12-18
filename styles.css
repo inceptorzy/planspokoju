@@ -5249,3 +5249,10 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
   .exp-cat-head > div.has-art { column-gap: 10px; }
   .exp-cat-head > div.has-art .cat-art { width: 36px; }
 }
+
+/* Grafiki pytań ankiety w module 4: mały znak po prawej stronie nagłówka. */
+.q-head h3 { min-width: 0; }
+.q-head .q-art { width: 56px; height: auto; margin-left: auto; flex: none; }
+@media (max-width: 520px) {
+  .q-head .q-art { width: 44px; }
+}
