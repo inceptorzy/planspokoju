@@ -2607,12 +2607,10 @@
       scenarios.forEach((sc) => {
         sc.classList.toggle("is-calc", isOn(sc.dataset.scenario));
       });
-      /* Wynik jest na ekranie, więc przycisk nie ma czego jeszcze policzyć. */
+      /* Wynik jest na ekranie, więc przycisk nie ma czego jeszcze policzyć.
+         Pasek przejścia do modułu 4 pokazuje syncCalmGate, gdy odpowiedzi
+         na pytania po wyniku są kompletne. */
       button.hidden = true;
-      /* Przejście do modułu 4 pokazujemy razem z wynikiem, także wtedy, gdy
-         wynik wraca z zapisu po odświeżeniu strony. */
-      const nextBar = $("#gap-next");
-      if (nextBar) nextBar.hidden = false;
       syncResultView();
     }
 
@@ -2797,13 +2795,18 @@
       return "Rozważ wyższą kwotę ochrony.";
     }
 
+    /* Pytania pojawiają się po jednym: odpowiedziane zostaje z odpowiedzią,
+       a pod nim odsłania się następne. Wszystkie odpowiedzi są potrzebne,
+       żeby zakończyć moduł. */
     function renderCalm(rows) {
       const list = $("#gap-calm-list");
       if (!list) return;
-      list.innerHTML = rows.map((r) => {
+      const firstOpen = rows.findIndex((r) => !calm[r.id]);
+      const visible = firstOpen === -1 ? rows : rows.slice(0, firstOpen + 1);
+      list.innerHTML = visible.map((r) => {
         const period = yearsLabel(r.years);
         const chosen = calm[r.id] || "";
-        return `<div class="calm-item" data-calm="${r.id}">
+        return `<div class="calm-item${chosen ? " is-answered" : ""}" data-calm="${r.id}">
           <h4>${r.name}</h4>
           <p class="calm-question">${calmQuestion(r)}</p>
           <div class="ask-options">
@@ -2813,6 +2816,27 @@
           <p class="ask-answer"${chosen ? "" : " hidden"}>${chosen ? sentenceLines(calmAnswer(r, period, chosen)) : ""}</p>
         </div>`;
       }).join("");
+      const answered = rows.filter((r) => calm[r.id]).length;
+      const progress = $("#gap-calm-progress");
+      if (progress) {
+        progress.hidden = !rows.length;
+        progress.textContent = answered >= rows.length
+          ? `Odpowiedziano na wszystkie ${rows.length} ${plural(rows.length, "pytanie", "pytania", "pytań")}.`
+          : `Pytanie ${answered + 1} z ${rows.length}`;
+      }
+    }
+
+    /* Moduł kończy się dopiero po odpowiedzi na każde pytanie. Pasek
+       przejścia do modułu 4 i przycisk składki czekają na komplet. */
+    function syncCalmGate(rows) {
+      const all = rows.length === 0 || rows.every((r) => calm[r.id]);
+      const nextBar = $("#gap-next");
+      if (nextBar) nextBar.hidden = !all;
+      const done = $("#gap-calm-done");
+      if (done) done.hidden = !all;
+      const premiumAsk = $("#premium-ask");
+      if (premiumAsk) premiumAsk.hidden = !all;
+      if (all && shown && !store.progress[3]) complete(3);
     }
 
     function updateSummary() {
@@ -2872,6 +2896,7 @@
       actions.push(`Średnie pokrycie trzech sytuacji to <strong>${pct}%</strong>. Resztę domkniesz ochroną dopasowaną do budżetu.`);
       $("#gap-actions").innerHTML = actions.map((a) => `<li>${sentenceBreak(a)}</li>`).join("");
       renderCalm(rows);
+      syncCalmGate(rows);
 
       /* Pasek priorytetów ożywa razem z wynikiem: tylko przy policzonych
          sytuacjach, inaczej zostaje neutralny. */
@@ -2910,6 +2935,16 @@
       if (!item) return;
       calm[item.dataset.calm] = btn.dataset.calmAnswer;
       calc();
+      /* Nowe pytanie odsłania się pod odpowiedzią. Jeśli wypada poza ekran,
+         przewijamy do niego, żeby nie trzeba było szukać. */
+      const items = $$(".calm-item", summary);
+      const lastItem = items[items.length - 1];
+      if (lastItem) {
+        const rect = lastItem.getBoundingClientRect();
+        if (rect.bottom > window.innerHeight - 8) {
+          lastItem.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
     });
 
     button.addEventListener("click", () => {
@@ -2944,7 +2979,7 @@
       showCallBar();
       trackResult(3);
       renderVariantTabs();
-      complete(3);
+      /* complete(3) wywołuje syncCalmGate, gdy wszystkie pytania mają odpowiedź. */
       /* Przewijamy do kart scenariuszy, a nie do podsumowania: tuż pod paskami
          pokrycia widać czerwone pola „Tyle brakuje do spokoju”. */
       const anchor = $(".scenario-grid") || summary;

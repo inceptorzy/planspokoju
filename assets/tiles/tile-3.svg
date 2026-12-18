@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none" aria-hidden="true"><defs>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A74C9"/><stop offset="1" stop-color="#003B6C"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B94A"/><stop offset="1" stop-color="#F5A623"/></linearGradient>
+</defs><path d="M28 96c0-42 34-72 88-72s96 26 96 70-30 66-92 66S28 140 28 96z" fill="#E6F0F9"/>
+<circle cx="42" cy="40" r="5" fill="#F5A623"/><circle cx="202" cy="42" r="4" fill="#005CA9" fill-opacity=".45"/>
+<path d="M36 88C36 50 70 26 112 26s76 24 76 62z" fill="url(#g1)"/>
+<path d="M36 88c12 10 25 10 38 0 12 10 25 10 38 0 12 10 25 10 38 0 12 10 25 10 38 0" stroke="#003B6C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 88v50c0 12-8 18-18 18-9 0-15-6-15-14" stroke="#F5A623" stroke-width="7" stroke-linecap="round"/>
+<path d="M112 26v-8" stroke="#005CA9" stroke-width="6" stroke-linecap="round"/>
+<path d="M62 150l-6 12M86 150l-6 12M138 150l-6 12M162 150l-6 12" stroke="#7FB6E3" stroke-width="5" stroke-linecap="round"/>
+<rect x="52" y="118" width="40" height="32" rx="4" fill="#fff" stroke="#005CA9" stroke-width="5"/>
+<path d="M46 120l26-20 26 20" stroke="#005CA9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="66" y="132" width="12" height="18" fill="#F5A623"/>
+</svg>

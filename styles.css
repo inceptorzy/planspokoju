@@ -5256,3 +5256,38 @@ html[data-theme="dark"] .quick-card .focus-host.focus-host--sm {
 @media (max-width: 520px) {
   .q-head .q-art { width: 44px; }
 }
+
+/* Pytania po wyniku modułu 3: licznik i pytania odsłaniane po kolei. */
+.calm-progress {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #8a6a1f;
+}
+.calm-progress[hidden] { display: none; }
+.calm-item.is-answered { border-color: rgba(0, 92, 169, .28); }
+.calm-done {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent, #F5A623);
+  background: var(--card);
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.calm-done[hidden] { display: none; }
+
+/* Grafiki na kafelkach modułów na stronie wyboru. */
+.tile-art {
+  display: block;
+  width: min(100%, 190px);
+  height: auto;
+  margin: 0 auto 6px;
+  flex: none;
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .tile-art { width: min(100%, 140px); margin: 2px auto 6px; }
+}
