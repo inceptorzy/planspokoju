@@ -1,3 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" fill="none" stroke="#005CA9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M42 34h22v42H42z" fill="#F5A623" fill-opacity=".15"/><path d="M48 34V22h10v12M70 26h14v10H70zM78 36v10"/><path d="M84 52v4M78 62v4M90 62v4"/><path d="M28 78c8-10 8-16 8-22M18 70l6 6M38 70l-6 6" stroke="#F5A623"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" fill="none" stroke="#005CA9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="60" cy="50" r="44" fill="#E6F0F9"/>
+  <rect x="34" y="36" width="24" height="42" rx="5" fill="#BFDCF3" stroke="#005CA9" stroke-width="3.5"/>
+  <path d="M40 36V22h12v14" fill="#fff" stroke="#005CA9" stroke-width="3.5"/>
+  <path d="M64 26h16v10H64z" fill="#F5A623" fill-opacity=".7" stroke="#005CA9" stroke-width="3.5"/>
+  <path d="M72 36v10" stroke="#005CA9" stroke-width="3.5"/>
+  <path d="M82 50l6 6M78 62l8 4M86 40l6 2" stroke="#005CA9" stroke-width="3.5"/>
+  <path d="M98 74c10-8 10-18 4-26M98 74c-2-12 2-18 8-24" stroke="#005CA9" stroke-width="3.5" fill="none"/>
+  <circle cx="102" cy="40" r="3" fill="#F5A623"/>
+  <path d="M20 82h34" stroke="#005CA9" stroke-width="3.5"/>
+  <circle cx="22" cy="38" r="2.5" fill="#F5A623"/>
 </svg>

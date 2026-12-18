@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" fill="none" stroke="#005CA9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M20 44h56v14a24 24 0 0 1-24 24H44a24 24 0 0 1-24-24z" fill="#F5A623" fill-opacity=".15"/><path d="M76 52h26"/><path d="M34 34c-4-6 4-10 0-16M50 34c-4-6 4-10 0-16M66 34c-4-6 4-10 0-16" stroke="#F5A623"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" fill="none" stroke="#005CA9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="60" cy="50" r="44" fill="#E6F0F9"/>
+  <path d="M16 42h56v14a22 22 0 0 1-22 22h-12a22 22 0 0 1-22-22z" fill="#003B6C" fill-opacity=".12" stroke="#005CA9" stroke-width="3.5"/>
+  <ellipse cx="44" cy="42" rx="28" ry="8" fill="#fff" stroke="#005CA9" stroke-width="3.5"/>
+  <ellipse cx="44" cy="42" rx="12" ry="4" fill="#F5A623"/>
+  <path d="M72 48h30" stroke="#005CA9" stroke-width="6"/>
+  <path d="M28 28c-5-6 5-10 0-16M44 28c-5-6 5-10 0-16M60 28c-5-6 5-10 0-16" stroke="#F5A623" stroke-width="3.5" fill="none"/>
+  <path d="M34 86c2-6 8-6 10 0M44 88c2-5 6-5 8 0" stroke="#F5A623" stroke-width="3"/>
+  <circle cx="102" cy="30" r="3" fill="#F5A623"/>
 </svg>

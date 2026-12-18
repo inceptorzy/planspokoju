@@ -1043,7 +1043,7 @@
         const art = $(".illus-factor", cardEl);
         if (art) {
           const key = box ? box.value : "";
-          art.src = "assets/factors/factor-" + (FACTOR_ART[key] ? key : "stress") + ".svg";
+          art.src = "assets/factors/factor-" + (FACTOR_ART[key] ? key : "stress") + ".svg?v=2";
         }
         const chosen = answered.has(at) && !!box;
         yesBtn.setAttribute("aria-pressed", chosen && box.checked ? "true" : "false");
