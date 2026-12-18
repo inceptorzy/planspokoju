@@ -5615,3 +5615,9 @@ body.cost-intro-open { overflow: hidden; }
 .family-row { padding: 10px 12px; border: 1px solid rgba(0, 92, 169, .16); border-radius: 8px; background: rgba(255, 255, 255, .55); }
 html[data-theme="dark"] .family-row { background: rgba(255, 255, 255, .04); }
 .family-total b { font-size: 32px; }
+
+/* Mapa świadczeń: cztery karty w układzie 2 na 2. */
+.limit-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 720px) {
+  .limit-cards { grid-template-columns: 1fr; }
+}
