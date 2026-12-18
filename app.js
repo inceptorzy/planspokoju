@@ -5668,6 +5668,16 @@
       if (!target || target.disabled || target.closest("#print-sheet")) return clear();
       const next = target.closest(HOSTS);
       if (!next) return clear();
+      /* Okienko musi dać się wynieść nad przygaszoną stronę. Gdy któryś
+         z rodziców tworzy własny kontekst ułożenia (transform, filtr,
+         przezroczystość), tryb skupienia zamazałby samo okienko, więc
+         w takim miejscu go nie włączamy. */
+      for (let p = next.parentElement; p && p !== document.body; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.transform !== "none" || cs.filter !== "none" || cs.perspective !== "none" || cs.opacity !== "1" || cs.isolation === "isolate" || /paint|layout|strict|content/.test(cs.contain)) {
+          return clear();
+        }
+      }
       if (next === host) return;
       if (host) host.classList.remove("focus-host", "focus-host--sm");
       host = next;
