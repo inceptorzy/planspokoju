@@ -462,6 +462,12 @@
     const total = Number(d.expensesTotal) || 0;
     return Math.round((total * sharePctOf(d)) / 100);
   };
+  const protectedExpensesInfo = (data) => {
+    const d = data || store.data || {};
+    const full = Math.round(Number(d.expensesTotal) || 0);
+    const pct = sharePctOf(d);
+    return { full, pct, part: Math.round((full * pct) / 100) };
+  };
 
   /* Wzrost i waga są potrzebne w module 1 i w module 4. Zapisujemy je po
      każdej zmianie, żeby kolejność modułów nie zmuszała do wpisywania ich
@@ -3788,7 +3794,8 @@
       rows.push(["Ryzyko zdrowotne", `${d.risk.overall}/100 (${d.risk.level})`]);
     }
     if (d.expensesTotal) {
-      rows.push(["Wydatki miesięczne", money(d.expensesTotal)]);
+      const { full, pct, part } = protectedExpensesInfo(d);
+      rows.push(["Wydatki miesięczne", pct < 100 ? `${money(part)} (${pct}% z ${money(full)})` : money(part)]);
     }
     if (d.expensesHarmful) {
       rows.push(["Przyjemności", money(d.expensesHarmful)]);
@@ -3838,7 +3845,7 @@
     if (grid) {
       const items = [
         ["Czynniki ryzyka", d.risk ? `${d.risk.totalFactors} z ${d.risk.of || RISK_TOTAL}` : "brak danych"],
-        ["Wydatki miesięczne", d.expensesTotal ? money(d.expensesTotal) : "brak danych"],
+        ["Wydatki miesięczne", d.expensesTotal ? money(protectedExpenses(d)) : "brak danych"],
         ["Największa luka", d.gap && d.gap.capitalGap != null ? money(d.gap.capitalGap) : "brak danych"],
         ["Ścieżka wniosku", d.capacity ? CAPACITY_META[d.capacity.level].label : "brak danych"],
       ];
@@ -3894,6 +3901,7 @@
     const who = genitiveName(name);
     const capMeta = d.capacity ? CAPACITY_META[d.capacity.level] : null;
     const statusLabel = (status) => (RISK_STATUS[status] || {}).label || status;
+    const expInfo = protectedExpensesInfo(d);
 
     const blocks = [
       {
@@ -3907,9 +3915,12 @@
       {
         n: "02",
         label: "Wydatki miesięczne",
-        value: d.expensesTotal ? money(d.expensesTotal) : "brak danych",
+        value: d.expensesTotal ? money(expInfo.part) : "brak danych",
         lines: d.expensesTotal
-          ? [`W skali roku: ${money(d.expensesTotal * 12)}`,
+          ? [...(expInfo.pct < 100
+              ? [`Zabezpieczamy ${expInfo.pct}% wydatków (${money(expInfo.full)} miesięcznie).`]
+              : []),
+             `W skali roku: ${money(expInfo.part * 12)}`,
              ...(d.expensesHarmful ? [`Przyjemności: ${money(d.expensesHarmful)} miesięcznie. Część tej kwoty możesz przeznaczyć na ochronę.`] : [])]
           : ["Moduł wydatków nie został wypełniony."],
       },
